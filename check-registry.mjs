@@ -1,5 +1,5 @@
 // Usage (inside an unzipped project):  node check-registry.mjs [--all]
-// Reads the lockfile (bun.lock, pnpm-lock.yaml or package-lock.json), then asks the CONFIGURED npm registry
+// Reads the lockfile (bun.lock or package-lock.json), then asks the CONFIGURED npm registry
 // whether each pinned name@version is visible. Prints how many are missing, so you know up front whether
 // `install --frozen-lockfile` can work in this environment. Only registry metadata is requested; nothing is installed.
 import { readFileSync, existsSync, writeFileSync } from 'node:fs';
@@ -11,8 +11,6 @@ const pairs = new Map();
 const add = (n, v) => { if (n && v && /^\d/.test(v) && !n.startsWith('@repo/')) pairs.set(`${n}@${v}`, [n, v]); };
 if (existsSync('bun.lock')) {
   for (const m of readFileSync('bun.lock', 'utf8').matchAll(/^\s*"[^"]+":\s*\["((?:@[^\/"]+\/)?[^@"]+)@([^"]+)"/gm)) add(m[1], m[2]);
-} else if (existsSync('pnpm-lock.yaml')) {
-  for (const m of readFileSync('pnpm-lock.yaml', 'utf8').matchAll(/^ {2}'?((?:@[^\/'\s]+\/)?[^@'\s]+)@(\d[^':\s(]*)/gm)) add(m[1], m[2]);
 } else if (existsSync('package-lock.json')) {
   const j = JSON.parse(readFileSync('package-lock.json', 'utf8'));
   for (const [k, v] of Object.entries(j.packages || {})) if (k.includes('node_modules/')) add(k.split('node_modules/').pop(), v.version);
