@@ -1,0 +1,1761 @@
+{
+ "template": "loan-underwriting",
+ "model": "Personal loan underwriting",
+ "vectors": [
+  {
+   "name": "good salary, good score",
+   "inputs": {
+    "Requested Amount": 12000,
+    "Term Months": 36,
+    "Annual Income": 54000,
+    "Monthly Obligations": 900,
+    "Credit Score": 780,
+    "Score Factors": [],
+    "Income Source": "employed",
+    "Date of Birth": "1988-04-12",
+    "Application Date": "2025-03-01"
+   },
+   "expected": {
+    "v1": {
+     "Credit Band": "A",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 4.9,
+     "Monthly Instalment": 359.11,
+     "Debt To Income": 0.2798,
+     "Outcome": "approve",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "automatic",
+      "four eyes": false
+     }
+    },
+    "v2": {
+     "Credit Band": "A",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 4.9,
+     "Monthly Instalment": 359.11,
+     "Debt To Income": 0.2798,
+     "Outcome": "approve",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "automatic",
+      "four eyes": false
+     }
+    },
+    "v3": {
+     "Credit Band": "A",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 4.9,
+     "Monthly Instalment": 359.11,
+     "Debt To Income": 0.2798,
+     "Outcome": "approve",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "automatic",
+      "four eyes": false
+     }
+    }
+   }
+  },
+  {
+   "name": "score 760: band A begins",
+   "inputs": {
+    "Requested Amount": 12000,
+    "Term Months": 36,
+    "Annual Income": 54000,
+    "Monthly Obligations": 900,
+    "Credit Score": 760,
+    "Score Factors": [],
+    "Income Source": "employed",
+    "Date of Birth": "1988-04-12",
+    "Application Date": "2025-03-01"
+   },
+   "expected": {
+    "v1": {
+     "Credit Band": "A",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 4.9,
+     "Monthly Instalment": 359.11,
+     "Debt To Income": 0.2798,
+     "Outcome": "approve",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "automatic",
+      "four eyes": false
+     }
+    },
+    "v2": {
+     "Credit Band": "A",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 4.9,
+     "Monthly Instalment": 359.11,
+     "Debt To Income": 0.2798,
+     "Outcome": "approve",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "automatic",
+      "four eyes": false
+     }
+    },
+    "v3": {
+     "Credit Band": "A",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 4.9,
+     "Monthly Instalment": 359.11,
+     "Debt To Income": 0.2798,
+     "Outcome": "approve",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "automatic",
+      "four eyes": false
+     }
+    }
+   }
+  },
+  {
+   "name": "score 759: still band B in v1, A in v3",
+   "inputs": {
+    "Requested Amount": 12000,
+    "Term Months": 36,
+    "Annual Income": 54000,
+    "Monthly Obligations": 900,
+    "Credit Score": 759,
+    "Score Factors": [],
+    "Income Source": "employed",
+    "Date of Birth": "1988-04-12",
+    "Application Date": "2025-03-01"
+   },
+   "expected": {
+    "v1": {
+     "Credit Band": "B",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 6.4,
+     "Monthly Instalment": 367.24,
+     "Debt To Income": 0.2816,
+     "Outcome": "approve",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "automatic",
+      "four eyes": false
+     }
+    },
+    "v2": {
+     "Credit Band": "B",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 6.4,
+     "Monthly Instalment": 367.24,
+     "Debt To Income": 0.2816,
+     "Outcome": "approve",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "automatic",
+      "four eyes": false
+     }
+    },
+    "v3": {
+     "Credit Band": "A",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 4.9,
+     "Monthly Instalment": 359.11,
+     "Debt To Income": 0.2798,
+     "Outcome": "approve",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "automatic",
+      "four eyes": false
+     }
+    }
+   }
+  },
+  {
+   "name": "score 740",
+   "inputs": {
+    "Requested Amount": 12000,
+    "Term Months": 36,
+    "Annual Income": 54000,
+    "Monthly Obligations": 900,
+    "Credit Score": 740,
+    "Score Factors": [],
+    "Income Source": "employed",
+    "Date of Birth": "1988-04-12",
+    "Application Date": "2025-03-01"
+   },
+   "expected": {
+    "v1": {
+     "Credit Band": "B",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 6.4,
+     "Monthly Instalment": 367.24,
+     "Debt To Income": 0.2816,
+     "Outcome": "approve",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "automatic",
+      "four eyes": false
+     }
+    },
+    "v2": {
+     "Credit Band": "B",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 6.4,
+     "Monthly Instalment": 367.24,
+     "Debt To Income": 0.2816,
+     "Outcome": "approve",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "automatic",
+      "four eyes": false
+     }
+    },
+    "v3": {
+     "Credit Band": "A",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 4.9,
+     "Monthly Instalment": 359.11,
+     "Debt To Income": 0.2798,
+     "Outcome": "approve",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "automatic",
+      "four eyes": false
+     }
+    }
+   }
+  },
+  {
+   "name": "score 739",
+   "inputs": {
+    "Requested Amount": 12000,
+    "Term Months": 36,
+    "Annual Income": 54000,
+    "Monthly Obligations": 900,
+    "Credit Score": 739,
+    "Score Factors": [],
+    "Income Source": "employed",
+    "Date of Birth": "1988-04-12",
+    "Application Date": "2025-03-01"
+   },
+   "expected": {
+    "v1": {
+     "Credit Band": "B",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 6.4,
+     "Monthly Instalment": 367.24,
+     "Debt To Income": 0.2816,
+     "Outcome": "approve",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "automatic",
+      "four eyes": false
+     }
+    },
+    "v2": {
+     "Credit Band": "B",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 6.4,
+     "Monthly Instalment": 367.24,
+     "Debt To Income": 0.2816,
+     "Outcome": "approve",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "automatic",
+      "four eyes": false
+     }
+    },
+    "v3": {
+     "Credit Band": "B",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 6.4,
+     "Monthly Instalment": 367.24,
+     "Debt To Income": 0.2816,
+     "Outcome": "approve",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "automatic",
+      "four eyes": false
+     }
+    }
+   }
+  },
+  {
+   "name": "score 700: band B begins",
+   "inputs": {
+    "Requested Amount": 12000,
+    "Term Months": 36,
+    "Annual Income": 54000,
+    "Monthly Obligations": 900,
+    "Credit Score": 700,
+    "Score Factors": [],
+    "Income Source": "employed",
+    "Date of Birth": "1988-04-12",
+    "Application Date": "2025-03-01"
+   },
+   "expected": {
+    "v1": {
+     "Credit Band": "B",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 6.4,
+     "Monthly Instalment": 367.24,
+     "Debt To Income": 0.2816,
+     "Outcome": "approve",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "automatic",
+      "four eyes": false
+     }
+    },
+    "v2": {
+     "Credit Band": "B",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 6.4,
+     "Monthly Instalment": 367.24,
+     "Debt To Income": 0.2816,
+     "Outcome": "approve",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "automatic",
+      "four eyes": false
+     }
+    },
+    "v3": {
+     "Credit Band": "B",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 6.4,
+     "Monthly Instalment": 367.24,
+     "Debt To Income": 0.2816,
+     "Outcome": "approve",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "automatic",
+      "four eyes": false
+     }
+    }
+   }
+  },
+  {
+   "name": "score 699",
+   "inputs": {
+    "Requested Amount": 12000,
+    "Term Months": 36,
+    "Annual Income": 54000,
+    "Monthly Obligations": 900,
+    "Credit Score": 699,
+    "Score Factors": [],
+    "Income Source": "employed",
+    "Date of Birth": "1988-04-12",
+    "Application Date": "2025-03-01"
+   },
+   "expected": {
+    "v1": {
+     "Credit Band": "C",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 9.2,
+     "Monthly Instalment": 382.71,
+     "Debt To Income": 0.285,
+     "Outcome": "approve",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "automatic",
+      "four eyes": false
+     }
+    },
+    "v2": {
+     "Credit Band": "C",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 9.2,
+     "Monthly Instalment": 382.71,
+     "Debt To Income": 0.285,
+     "Outcome": "approve",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "automatic",
+      "four eyes": false
+     }
+    },
+    "v3": {
+     "Credit Band": "C",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 9.2,
+     "Monthly Instalment": 382.71,
+     "Debt To Income": 0.285,
+     "Outcome": "approve",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "automatic",
+      "four eyes": false
+     }
+    }
+   }
+  },
+  {
+   "name": "score 640",
+   "inputs": {
+    "Requested Amount": 12000,
+    "Term Months": 36,
+    "Annual Income": 54000,
+    "Monthly Obligations": 900,
+    "Credit Score": 640,
+    "Score Factors": [],
+    "Income Source": "employed",
+    "Date of Birth": "1988-04-12",
+    "Application Date": "2025-03-01"
+   },
+   "expected": {
+    "v1": {
+     "Credit Band": "C",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 9.2,
+     "Monthly Instalment": 382.71,
+     "Debt To Income": 0.285,
+     "Outcome": "approve",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "automatic",
+      "four eyes": false
+     }
+    },
+    "v2": {
+     "Credit Band": "C",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 9.2,
+     "Monthly Instalment": 382.71,
+     "Debt To Income": 0.285,
+     "Outcome": "approve",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "automatic",
+      "four eyes": false
+     }
+    },
+    "v3": {
+     "Credit Band": "C",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 9.2,
+     "Monthly Instalment": 382.71,
+     "Debt To Income": 0.285,
+     "Outcome": "approve",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "automatic",
+      "four eyes": false
+     }
+    }
+   }
+  },
+  {
+   "name": "score 639: refer",
+   "inputs": {
+    "Requested Amount": 12000,
+    "Term Months": 36,
+    "Annual Income": 54000,
+    "Monthly Obligations": 900,
+    "Credit Score": 639,
+    "Score Factors": [],
+    "Income Source": "employed",
+    "Date of Birth": "1988-04-12",
+    "Application Date": "2025-03-01"
+   },
+   "expected": {
+    "v1": {
+     "Credit Band": "D",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 13.9,
+     "Monthly Instalment": 409.55,
+     "Debt To Income": 0.291,
+     "Outcome": "refer",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "reviewer",
+      "four eyes": false
+     }
+    },
+    "v2": {
+     "Credit Band": "D",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 13.9,
+     "Monthly Instalment": 409.55,
+     "Debt To Income": 0.291,
+     "Outcome": "refer",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "reviewer",
+      "four eyes": false
+     }
+    },
+    "v3": {
+     "Credit Band": "D",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 13.9,
+     "Monthly Instalment": 409.55,
+     "Debt To Income": 0.291,
+     "Outcome": "refer",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "reviewer",
+      "four eyes": false
+     }
+    }
+   }
+  },
+  {
+   "name": "score 560",
+   "inputs": {
+    "Requested Amount": 8000,
+    "Term Months": 36,
+    "Annual Income": 54000,
+    "Monthly Obligations": 900,
+    "Credit Score": 560,
+    "Score Factors": [],
+    "Income Source": "employed",
+    "Date of Birth": "1988-04-12",
+    "Application Date": "2025-03-01"
+   },
+   "expected": {
+    "v1": {
+     "Credit Band": "D",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 13.9,
+     "Monthly Instalment": 273.03,
+     "Debt To Income": 0.2607,
+     "Outcome": "refer",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "reviewer",
+      "four eyes": false
+     }
+    },
+    "v2": {
+     "Credit Band": "D",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 13.9,
+     "Monthly Instalment": 273.03,
+     "Debt To Income": 0.2607,
+     "Outcome": "refer",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "reviewer",
+      "four eyes": false
+     }
+    },
+    "v3": {
+     "Credit Band": "D",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 13.9,
+     "Monthly Instalment": 273.03,
+     "Debt To Income": 0.2607,
+     "Outcome": "refer",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "reviewer",
+      "four eyes": false
+     }
+    }
+   }
+  },
+  {
+   "name": "score 559: declined for the factors of the report",
+   "inputs": {
+    "Requested Amount": 12000,
+    "Term Months": 36,
+    "Annual Income": 54000,
+    "Monthly Obligations": 900,
+    "Credit Score": 559,
+    "Score Factors": [
+     "delinquent_obligations",
+     "too_many_inquiries"
+    ],
+    "Income Source": "employed",
+    "Date of Birth": "1988-04-12",
+    "Application Date": "2025-03-01"
+   },
+   "expected": {
+    "v1": {
+     "Credit Band": "E",
+     "Ineligibility Reasons": [
+      "credit_history"
+     ],
+     "Offered Rate": 24.9,
+     "Monthly Instalment": 476.48,
+     "Debt To Income": 0.3059,
+     "Outcome": "decline",
+     "Principal Reasons": [
+      "delinquent_obligations",
+      "too_many_inquiries"
+     ],
+     "Authority": {
+      "role": "none",
+      "four eyes": false
+     }
+    },
+    "v2": {
+     "Credit Band": "E",
+     "Ineligibility Reasons": [
+      "credit_history"
+     ],
+     "Offered Rate": 24.9,
+     "Monthly Instalment": 476.48,
+     "Debt To Income": 0.3059,
+     "Outcome": "decline",
+     "Principal Reasons": [
+      "delinquent_obligations",
+      "too_many_inquiries"
+     ],
+     "Authority": {
+      "role": "none",
+      "four eyes": false
+     }
+    },
+    "v3": {
+     "Credit Band": "E",
+     "Ineligibility Reasons": [
+      "credit_history"
+     ],
+     "Offered Rate": 24.9,
+     "Monthly Instalment": 476.48,
+     "Debt To Income": 0.3059,
+     "Outcome": "decline",
+     "Principal Reasons": [
+      "delinquent_obligations",
+      "too_many_inquiries"
+     ],
+     "Authority": {
+      "role": "none",
+      "four eyes": false
+     }
+    }
+   }
+  },
+  {
+   "name": "best score",
+   "inputs": {
+    "Requested Amount": 12000,
+    "Term Months": 36,
+    "Annual Income": 54000,
+    "Monthly Obligations": 900,
+    "Credit Score": 850,
+    "Score Factors": [],
+    "Income Source": "employed",
+    "Date of Birth": "1988-04-12",
+    "Application Date": "2025-03-01"
+   },
+   "expected": {
+    "v1": {
+     "Credit Band": "A",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 4.9,
+     "Monthly Instalment": 359.11,
+     "Debt To Income": 0.2798,
+     "Outcome": "approve",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "automatic",
+      "four eyes": false
+     }
+    },
+    "v2": {
+     "Credit Band": "A",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 4.9,
+     "Monthly Instalment": 359.11,
+     "Debt To Income": 0.2798,
+     "Outcome": "approve",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "automatic",
+      "four eyes": false
+     }
+    },
+    "v3": {
+     "Credit Band": "A",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 4.9,
+     "Monthly Instalment": 359.11,
+     "Debt To Income": 0.2798,
+     "Outcome": "approve",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "automatic",
+      "four eyes": false
+     }
+    }
+   }
+  },
+  {
+   "name": "worst score, large: the Florida cap holds",
+   "inputs": {
+    "Requested Amount": 25000.01,
+    "Term Months": 36,
+    "Annual Income": 240000,
+    "Monthly Obligations": 900,
+    "Credit Score": 300,
+    "Score Factors": [
+     "insufficient_number_of_credit_references"
+    ],
+    "Income Source": "employed",
+    "Date of Birth": "1988-04-12",
+    "Application Date": "2025-03-01"
+   },
+   "expected": {
+    "v1": {
+     "Credit Band": "E",
+     "Ineligibility Reasons": [
+      "credit_history"
+     ],
+     "Offered Rate": 18,
+     "Monthly Instalment": 903.81,
+     "Debt To Income": 0.0902,
+     "Outcome": "decline",
+     "Principal Reasons": [
+      "insufficient_number_of_credit_references"
+     ],
+     "Authority": {
+      "role": "none",
+      "four eyes": false
+     }
+    },
+    "v2": {
+     "Credit Band": "E",
+     "Ineligibility Reasons": [
+      "credit_history"
+     ],
+     "Offered Rate": 18,
+     "Monthly Instalment": 903.81,
+     "Debt To Income": 0.0902,
+     "Outcome": "decline",
+     "Principal Reasons": [
+      "insufficient_number_of_credit_references"
+     ],
+     "Authority": {
+      "role": "none",
+      "four eyes": false
+     }
+    },
+    "v3": {
+     "Credit Band": "E",
+     "Ineligibility Reasons": [
+      "credit_history"
+     ],
+     "Offered Rate": 18,
+     "Monthly Instalment": 903.81,
+     "Debt To Income": 0.0902,
+     "Outcome": "decline",
+     "Principal Reasons": [
+      "insufficient_number_of_credit_references"
+     ],
+     "Authority": {
+      "role": "none",
+      "four eyes": false
+     }
+    }
+   }
+  },
+  {
+   "name": "thin file",
+   "inputs": {
+    "Requested Amount": 12000,
+    "Term Months": 36,
+    "Annual Income": 54000,
+    "Monthly Obligations": 900,
+    "Credit Score": null,
+    "Score Factors": [],
+    "Income Source": "employed",
+    "Date of Birth": "1988-04-12",
+    "Application Date": "2025-03-01"
+   },
+   "expected": {
+    "v1": {
+     "Credit Band": "THIN",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 14.9,
+     "Monthly Instalment": 415.4,
+     "Debt To Income": 0.2923,
+     "Outcome": "refer",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "reviewer",
+      "four eyes": false
+     }
+    },
+    "v2": {
+     "Credit Band": "THIN",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 15.9,
+     "Monthly Instalment": 421.29,
+     "Debt To Income": 0.2936,
+     "Outcome": "refer",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "reviewer",
+      "four eyes": false
+     }
+    },
+    "v3": {
+     "Credit Band": "THIN",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 15.9,
+     "Monthly Instalment": 421.29,
+     "Debt To Income": 0.2936,
+     "Outcome": "refer",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "reviewer",
+      "four eyes": false
+     }
+    }
+   }
+  },
+  {
+   "name": "thin file, large amount, good income",
+   "inputs": {
+    "Requested Amount": 60000,
+    "Term Months": 84,
+    "Annual Income": 180000,
+    "Monthly Obligations": 900,
+    "Credit Score": null,
+    "Score Factors": [],
+    "Income Source": "employed",
+    "Date of Birth": "1988-04-12",
+    "Application Date": "2025-03-01"
+   },
+   "expected": {
+    "v1": {
+     "Credit Band": "THIN",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 15.25,
+     "Monthly Instalment": 1166.24,
+     "Debt To Income": 0.1377,
+     "Outcome": "refer",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "senior_reviewer",
+      "four eyes": true
+     }
+    },
+    "v2": {
+     "Credit Band": "THIN",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 16.25,
+     "Monthly Instalment": 1200.28,
+     "Debt To Income": 0.14,
+     "Outcome": "refer",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "senior_reviewer",
+      "four eyes": true
+     }
+    },
+    "v3": {
+     "Credit Band": "THIN",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 16.25,
+     "Monthly Instalment": 1200.28,
+     "Debt To Income": 0.14,
+     "Outcome": "refer",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "senior_reviewer",
+      "four eyes": true
+     }
+    }
+   }
+  },
+  {
+   "name": "amounts with tenths of a cent of rounding",
+   "inputs": {
+    "Requested Amount": 10000.1,
+    "Term Months": 36,
+    "Annual Income": 54000,
+    "Monthly Obligations": 0.2,
+    "Credit Score": 780,
+    "Score Factors": [],
+    "Income Source": "employed",
+    "Date of Birth": "1988-04-12",
+    "Application Date": "2025-03-01"
+   },
+   "expected": {
+    "v1": {
+     "Credit Band": "A",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 4.9,
+     "Monthly Instalment": 299.26,
+     "Debt To Income": 0.0665,
+     "Outcome": "approve",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "automatic",
+      "four eyes": false
+     }
+    },
+    "v2": {
+     "Credit Band": "A",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 4.9,
+     "Monthly Instalment": 299.26,
+     "Debt To Income": 0.0665,
+     "Outcome": "approve",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "automatic",
+      "four eyes": false
+     }
+    },
+    "v3": {
+     "Credit Band": "A",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 4.9,
+     "Monthly Instalment": 299.26,
+     "Debt To Income": 0.0665,
+     "Outcome": "approve",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "automatic",
+      "four eyes": false
+     }
+    }
+   }
+  },
+  {
+   "name": "term 37: the long grid",
+   "inputs": {
+    "Requested Amount": 12000,
+    "Term Months": 37,
+    "Annual Income": 54000,
+    "Monthly Obligations": 900,
+    "Credit Score": 780,
+    "Score Factors": [],
+    "Income Source": "employed",
+    "Date of Birth": "1988-04-12",
+    "Application Date": "2025-03-01"
+   },
+   "expected": {
+    "v1": {
+     "Credit Band": "A",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 5.4,
+     "Monthly Instalment": 352.8,
+     "Debt To Income": 0.2784,
+     "Outcome": "approve",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "automatic",
+      "four eyes": false
+     }
+    },
+    "v2": {
+     "Credit Band": "A",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 5.4,
+     "Monthly Instalment": 352.8,
+     "Debt To Income": 0.2784,
+     "Outcome": "approve",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "automatic",
+      "four eyes": false
+     }
+    },
+    "v3": {
+     "Credit Band": "A",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 5.4,
+     "Monthly Instalment": 352.8,
+     "Debt To Income": 0.2784,
+     "Outcome": "approve",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "automatic",
+      "four eyes": false
+     }
+    }
+   }
+  },
+  {
+   "name": "small ticket surcharge",
+   "inputs": {
+    "Requested Amount": 1999.99,
+    "Term Months": 12,
+    "Annual Income": 54000,
+    "Monthly Obligations": 900,
+    "Credit Score": 780,
+    "Score Factors": [],
+    "Income Source": "employed",
+    "Date of Birth": "1988-04-12",
+    "Application Date": "2025-03-01"
+   },
+   "expected": {
+    "v1": {
+     "Credit Band": "A",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 6.4,
+     "Monthly Instalment": 172.5,
+     "Debt To Income": 0.2383,
+     "Outcome": "approve",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "automatic",
+      "four eyes": false
+     }
+    },
+    "v2": {
+     "Credit Band": "A",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 6.4,
+     "Monthly Instalment": 172.5,
+     "Debt To Income": 0.2383,
+     "Outcome": "approve",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "automatic",
+      "four eyes": false
+     }
+    },
+    "v3": {
+     "Credit Band": "A",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 6.4,
+     "Monthly Instalment": 172.5,
+     "Debt To Income": 0.2383,
+     "Outcome": "approve",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "automatic",
+      "four eyes": false
+     }
+    }
+   }
+  },
+  {
+   "name": "exactly 2000: none",
+   "inputs": {
+    "Requested Amount": 2000,
+    "Term Months": 12,
+    "Annual Income": 54000,
+    "Monthly Obligations": 900,
+    "Credit Score": 780,
+    "Score Factors": [],
+    "Income Source": "employed",
+    "Date of Birth": "1988-04-12",
+    "Application Date": "2025-03-01"
+   },
+   "expected": {
+    "v1": {
+     "Credit Band": "A",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 4.9,
+     "Monthly Instalment": 171.12,
+     "Debt To Income": 0.238,
+     "Outcome": "approve",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "automatic",
+      "four eyes": false
+     }
+    },
+    "v2": {
+     "Credit Band": "A",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 4.9,
+     "Monthly Instalment": 171.12,
+     "Debt To Income": 0.238,
+     "Outcome": "approve",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "automatic",
+      "four eyes": false
+     }
+    },
+    "v3": {
+     "Credit Band": "A",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 4.9,
+     "Monthly Instalment": 171.12,
+     "Debt To Income": 0.238,
+     "Outcome": "approve",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "automatic",
+      "four eyes": false
+     }
+    }
+   }
+  },
+  {
+   "name": "no verifiable income",
+   "inputs": {
+    "Requested Amount": 12000,
+    "Term Months": 36,
+    "Annual Income": 54000,
+    "Monthly Obligations": 900,
+    "Credit Score": 780,
+    "Score Factors": [],
+    "Income Source": "none",
+    "Date of Birth": "1988-04-12",
+    "Application Date": "2025-03-01"
+   },
+   "expected": {
+    "v1": {
+     "Credit Band": "A",
+     "Ineligibility Reasons": [
+      "unable_to_verify_income"
+     ],
+     "Offered Rate": 4.9,
+     "Monthly Instalment": 359.11,
+     "Debt To Income": 0.2798,
+     "Outcome": "decline",
+     "Principal Reasons": [
+      "unable_to_verify_income"
+     ],
+     "Authority": {
+      "role": "none",
+      "four eyes": false
+     }
+    },
+    "v2": {
+     "Credit Band": "A",
+     "Ineligibility Reasons": [
+      "unable_to_verify_income"
+     ],
+     "Offered Rate": 4.9,
+     "Monthly Instalment": 359.11,
+     "Debt To Income": 0.2798,
+     "Outcome": "decline",
+     "Principal Reasons": [
+      "unable_to_verify_income"
+     ],
+     "Authority": {
+      "role": "none",
+      "four eyes": false
+     }
+    },
+    "v3": {
+     "Credit Band": "A",
+     "Ineligibility Reasons": [
+      "unable_to_verify_income"
+     ],
+     "Offered Rate": 4.9,
+     "Monthly Instalment": 359.11,
+     "Debt To Income": 0.2798,
+     "Outcome": "decline",
+     "Principal Reasons": [
+      "unable_to_verify_income"
+     ],
+     "Authority": {
+      "role": "none",
+      "four eyes": false
+     }
+    }
+   }
+  },
+  {
+   "name": "self-employed",
+   "inputs": {
+    "Requested Amount": 12000,
+    "Term Months": 36,
+    "Annual Income": 54000,
+    "Monthly Obligations": 900,
+    "Credit Score": 705,
+    "Score Factors": [],
+    "Income Source": "self-employed",
+    "Date of Birth": "1988-04-12",
+    "Application Date": "2025-03-01"
+   },
+   "expected": {
+    "v1": {
+     "Credit Band": "B",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 7.15,
+     "Monthly Instalment": 371.35,
+     "Debt To Income": 0.2825,
+     "Outcome": "approve",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "automatic",
+      "four eyes": false
+     }
+    },
+    "v2": {
+     "Credit Band": "B",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 7.15,
+     "Monthly Instalment": 371.35,
+     "Debt To Income": 0.2825,
+     "Outcome": "approve",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "automatic",
+      "four eyes": false
+     }
+    },
+    "v3": {
+     "Credit Band": "B",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 7.15,
+     "Monthly Instalment": 371.35,
+     "Debt To Income": 0.2825,
+     "Outcome": "approve",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "automatic",
+      "four eyes": false
+     }
+    }
+   }
+  },
+  {
+   "name": "retired at 83: the same as a salary",
+   "inputs": {
+    "Requested Amount": 12000,
+    "Term Months": 84,
+    "Annual Income": 54000,
+    "Monthly Obligations": 900,
+    "Credit Score": 780,
+    "Score Factors": [],
+    "Income Source": "other income",
+    "Date of Birth": "1941-04-12",
+    "Application Date": "2025-03-01"
+   },
+   "expected": {
+    "v1": {
+     "Credit Band": "A",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 5.4,
+     "Monthly Instalment": 171.87,
+     "Debt To Income": 0.2382,
+     "Outcome": "approve",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "automatic",
+      "four eyes": false
+     }
+    },
+    "v2": {
+     "Credit Band": "A",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 5.4,
+     "Monthly Instalment": 171.87,
+     "Debt To Income": 0.2382,
+     "Outcome": "approve",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "automatic",
+      "four eyes": false
+     }
+    },
+    "v3": {
+     "Credit Band": "A",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 5.4,
+     "Monthly Instalment": 171.87,
+     "Debt To Income": 0.2382,
+     "Outcome": "approve",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "automatic",
+      "four eyes": false
+     }
+    }
+   }
+  },
+  {
+   "name": "turns 18 the day of the application",
+   "inputs": {
+    "Requested Amount": 3000,
+    "Term Months": 36,
+    "Annual Income": 24000,
+    "Monthly Obligations": 200,
+    "Credit Score": 780,
+    "Score Factors": [],
+    "Income Source": "employed",
+    "Date of Birth": "2007-03-01",
+    "Application Date": "2025-03-01"
+   },
+   "expected": {
+    "v1": {
+     "Credit Band": "A",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 4.9,
+     "Monthly Instalment": 89.78,
+     "Debt To Income": 0.1449,
+     "Outcome": "approve",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "automatic",
+      "four eyes": false
+     }
+    },
+    "v2": {
+     "Credit Band": "A",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 4.9,
+     "Monthly Instalment": 89.78,
+     "Debt To Income": 0.1449,
+     "Outcome": "approve",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "automatic",
+      "four eyes": false
+     }
+    },
+    "v3": {
+     "Credit Band": "A",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 4.9,
+     "Monthly Instalment": 89.78,
+     "Debt To Income": 0.1449,
+     "Outcome": "approve",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "automatic",
+      "four eyes": false
+     }
+    }
+   }
+  },
+  {
+   "name": "17 until tomorrow",
+   "inputs": {
+    "Requested Amount": 3000,
+    "Term Months": 36,
+    "Annual Income": 24000,
+    "Monthly Obligations": 200,
+    "Credit Score": 780,
+    "Score Factors": [],
+    "Income Source": "employed",
+    "Date of Birth": "2007-03-02",
+    "Application Date": "2025-03-01"
+   },
+   "expected": {
+    "v1": {
+     "Credit Band": "A",
+     "Ineligibility Reasons": [
+      "not_of_legal_age"
+     ],
+     "Offered Rate": 4.9,
+     "Monthly Instalment": 89.78,
+     "Debt To Income": 0.1449,
+     "Outcome": "decline",
+     "Principal Reasons": [
+      "not_of_legal_age"
+     ],
+     "Authority": {
+      "role": "none",
+      "four eyes": false
+     }
+    },
+    "v2": {
+     "Credit Band": "A",
+     "Ineligibility Reasons": [
+      "not_of_legal_age"
+     ],
+     "Offered Rate": 4.9,
+     "Monthly Instalment": 89.78,
+     "Debt To Income": 0.1449,
+     "Outcome": "decline",
+     "Principal Reasons": [
+      "not_of_legal_age"
+     ],
+     "Authority": {
+      "role": "none",
+      "four eyes": false
+     }
+    },
+    "v3": {
+     "Credit Band": "A",
+     "Ineligibility Reasons": [
+      "not_of_legal_age"
+     ],
+     "Offered Rate": 4.9,
+     "Monthly Instalment": 89.78,
+     "Debt To Income": 0.1449,
+     "Outcome": "decline",
+     "Principal Reasons": [
+      "not_of_legal_age"
+     ],
+     "Authority": {
+      "role": "none",
+      "four eyes": false
+     }
+    }
+   }
+  },
+  {
+   "name": "born on February 29",
+   "inputs": {
+    "Requested Amount": 3000,
+    "Term Months": 36,
+    "Annual Income": 24000,
+    "Monthly Obligations": 200,
+    "Credit Score": 780,
+    "Score Factors": [],
+    "Income Source": "employed",
+    "Date of Birth": "2004-02-29",
+    "Application Date": "2022-02-28"
+   },
+   "expected": {
+    "v1": {
+     "Credit Band": "A",
+     "Ineligibility Reasons": [
+      "not_of_legal_age"
+     ],
+     "Offered Rate": 4.9,
+     "Monthly Instalment": 89.78,
+     "Debt To Income": 0.1449,
+     "Outcome": "decline",
+     "Principal Reasons": [
+      "not_of_legal_age"
+     ],
+     "Authority": {
+      "role": "none",
+      "four eyes": false
+     }
+    },
+    "v2": {
+     "Credit Band": "A",
+     "Ineligibility Reasons": [
+      "not_of_legal_age"
+     ],
+     "Offered Rate": 4.9,
+     "Monthly Instalment": 89.78,
+     "Debt To Income": 0.1449,
+     "Outcome": "decline",
+     "Principal Reasons": [
+      "not_of_legal_age"
+     ],
+     "Authority": {
+      "role": "none",
+      "four eyes": false
+     }
+    },
+    "v3": {
+     "Credit Band": "A",
+     "Ineligibility Reasons": [
+      "not_of_legal_age"
+     ],
+     "Offered Rate": 4.9,
+     "Monthly Instalment": 89.78,
+     "Debt To Income": 0.1449,
+     "Outcome": "decline",
+     "Principal Reasons": [
+      "not_of_legal_age"
+     ],
+     "Authority": {
+      "role": "none",
+      "four eyes": false
+     }
+    }
+   }
+  },
+  {
+   "name": "every reason at once: four are told",
+   "inputs": {
+    "Requested Amount": 12000,
+    "Term Months": 84,
+    "Annual Income": 0,
+    "Monthly Obligations": 900,
+    "Credit Score": 400,
+    "Score Factors": [
+     "delinquent_obligations",
+     "too_many_inquiries"
+    ],
+    "Income Source": "none",
+    "Date of Birth": "2010-01-01",
+    "Application Date": "2025-03-01"
+   },
+   "expected": {
+    "v1": {
+     "Credit Band": "E",
+     "Ineligibility Reasons": [
+      "not_of_legal_age",
+      "unable_to_verify_income",
+      "credit_history",
+      "income_insufficient"
+     ],
+     "Offered Rate": 24.9,
+     "Monthly Instalment": 302.97,
+     "Debt To Income": 9.9999,
+     "Outcome": "decline",
+     "Principal Reasons": [
+      "not_of_legal_age",
+      "unable_to_verify_income",
+      "income_insufficient",
+      "delinquent_obligations"
+     ],
+     "Authority": {
+      "role": "none",
+      "four eyes": false
+     }
+    },
+    "v2": {
+     "Credit Band": "E",
+     "Ineligibility Reasons": [
+      "not_of_legal_age",
+      "unable_to_verify_income",
+      "credit_history",
+      "income_insufficient"
+     ],
+     "Offered Rate": 24.9,
+     "Monthly Instalment": 302.97,
+     "Debt To Income": 9.9999,
+     "Outcome": "decline",
+     "Principal Reasons": [
+      "not_of_legal_age",
+      "unable_to_verify_income",
+      "income_insufficient",
+      "delinquent_obligations"
+     ],
+     "Authority": {
+      "role": "none",
+      "four eyes": false
+     }
+    },
+    "v3": {
+     "Credit Band": "E",
+     "Ineligibility Reasons": [
+      "not_of_legal_age",
+      "unable_to_verify_income",
+      "credit_history",
+      "income_insufficient"
+     ],
+     "Offered Rate": 24.9,
+     "Monthly Instalment": 302.97,
+     "Debt To Income": 9.9999,
+     "Outcome": "decline",
+     "Principal Reasons": [
+      "not_of_legal_age",
+      "unable_to_verify_income",
+      "income_insufficient",
+      "delinquent_obligations"
+     ],
+     "Authority": {
+      "role": "none",
+      "four eyes": false
+     }
+    }
+   }
+  },
+  {
+   "name": "debt to income between the limits",
+   "inputs": {
+    "Requested Amount": 20000,
+    "Term Months": 48,
+    "Annual Income": 54000,
+    "Monthly Obligations": 1350,
+    "Credit Score": 780,
+    "Score Factors": [],
+    "Income Source": "employed",
+    "Date of Birth": "1988-04-12",
+    "Application Date": "2025-03-01"
+   },
+   "expected": {
+    "v1": {
+     "Credit Band": "A",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 5.4,
+     "Monthly Instalment": 464.22,
+     "Debt To Income": 0.4032,
+     "Outcome": "refer",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "reviewer",
+      "four eyes": false
+     }
+    },
+    "v2": {
+     "Credit Band": "A",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 5.4,
+     "Monthly Instalment": 464.22,
+     "Debt To Income": 0.4032,
+     "Outcome": "refer",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "reviewer",
+      "four eyes": false
+     }
+    },
+    "v3": {
+     "Credit Band": "A",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 5.4,
+     "Monthly Instalment": 464.22,
+     "Debt To Income": 0.4032,
+     "Outcome": "refer",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "reviewer",
+      "four eyes": false
+     }
+    }
+   }
+  },
+  {
+   "name": "income of exactly 12000",
+   "inputs": {
+    "Requested Amount": 3000,
+    "Term Months": 24,
+    "Annual Income": 12000,
+    "Monthly Obligations": 100,
+    "Credit Score": 780,
+    "Score Factors": [],
+    "Income Source": "employed",
+    "Date of Birth": "1988-04-12",
+    "Application Date": "2025-03-01"
+   },
+   "expected": {
+    "v1": {
+     "Credit Band": "A",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 4.9,
+     "Monthly Instalment": 131.48,
+     "Debt To Income": 0.2315,
+     "Outcome": "approve",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "automatic",
+      "four eyes": false
+     }
+    },
+    "v2": {
+     "Credit Band": "A",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 4.9,
+     "Monthly Instalment": 131.48,
+     "Debt To Income": 0.2315,
+     "Outcome": "approve",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "automatic",
+      "four eyes": false
+     }
+    },
+    "v3": {
+     "Credit Band": "A",
+     "Ineligibility Reasons": [
+      "income_insufficient"
+     ],
+     "Offered Rate": 4.9,
+     "Monthly Instalment": 131.48,
+     "Debt To Income": 0.2315,
+     "Outcome": "decline",
+     "Principal Reasons": [
+      "income_insufficient"
+     ],
+     "Authority": {
+      "role": "none",
+      "four eyes": false
+     }
+    }
+   }
+  },
+  {
+   "name": "largest loan, preferred customer",
+   "inputs": {
+    "Requested Amount": 150000,
+    "Term Months": 84,
+    "Annual Income": 240000,
+    "Monthly Obligations": 1500,
+    "Credit Score": 780,
+    "Score Factors": [],
+    "Income Source": "employed",
+    "Date of Birth": "1988-04-12",
+    "Application Date": "2025-03-01"
+   },
+   "expected": {
+    "v1": {
+     "Credit Band": "A",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 5.35,
+     "Monthly Instalment": 2144.84,
+     "Debt To Income": 0.1822,
+     "Outcome": "approve",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "senior_reviewer",
+      "four eyes": true
+     }
+    },
+    "v2": {
+     "Credit Band": "A",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 5.35,
+     "Monthly Instalment": 2144.84,
+     "Debt To Income": 0.1822,
+     "Outcome": "approve",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "senior_reviewer",
+      "four eyes": true
+     }
+    },
+    "v3": {
+     "Credit Band": "A",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 5.35,
+     "Monthly Instalment": 2144.84,
+     "Debt To Income": 0.1822,
+     "Outcome": "approve",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "senior_reviewer",
+      "four eyes": true
+     }
+    }
+   }
+  },
+  {
+   "name": "50,000.01 crosses two thresholds",
+   "inputs": {
+    "Requested Amount": 50000.01,
+    "Term Months": 60,
+    "Annual Income": 130000,
+    "Monthly Obligations": 900,
+    "Credit Score": 690,
+    "Score Factors": [],
+    "Income Source": "employed",
+    "Date of Birth": "1988-04-12",
+    "Application Date": "2025-03-01"
+   },
+   "expected": {
+    "v1": {
+     "Credit Band": "C",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 10.75,
+     "Monthly Instalment": 1080.9,
+     "Debt To Income": 0.1829,
+     "Outcome": "approve",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "senior_reviewer",
+      "four eyes": true
+     }
+    },
+    "v2": {
+     "Credit Band": "C",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 10.75,
+     "Monthly Instalment": 1080.9,
+     "Debt To Income": 0.1829,
+     "Outcome": "approve",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "senior_reviewer",
+      "four eyes": true
+     }
+    },
+    "v3": {
+     "Credit Band": "C",
+     "Ineligibility Reasons": [],
+     "Offered Rate": 10.75,
+     "Monthly Instalment": 1080.9,
+     "Debt To Income": 0.1829,
+     "Outcome": "approve",
+     "Principal Reasons": [],
+     "Authority": {
+      "role": "senior_reviewer",
+      "four eyes": true
+     }
+    }
+   }
+  }
+ ]
+}

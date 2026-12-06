@@ -24,6 +24,7 @@ export const TENANT_PERMISSIONS = [
   'backoffice:read', 'backoffice:manage', 'backoffice:publish',
   'forms:read', 'forms:manage', 'forms:publish',
   'workflows:read', 'workflows:manage', 'workflows:publish',
+  'decisions:read', 'decisions:manage', 'decisions:publish', 'decisions:approve', 'decisions:evaluate',
   'templates:manage', 'variables:read', 'variables:manage',
   'integrations:read', 'integrations:manage', 'integrations:use',
   'api_clients:manage', 'webhooks:manage',
@@ -35,7 +36,7 @@ export type TenantPermission = (typeof TENANT_PERMISSIONS)[number];
 
 const READ_ONLY_OVERSIGHT: TenantPermission[] = [
   'workspace:read', 'members:read', 'roles:read', 'clients:read', 'forms:read', 'workflows:read', 'variables:read',
-  'integrations:read', 'cases:read', 'cases:read_all', 'audit:read', 'audit:export', 'experience:read', 'backoffice:read',
+  'integrations:read', 'cases:read', 'cases:read_all', 'audit:read', 'audit:export', 'experience:read', 'backoffice:read', 'decisions:read',
 ];
 
 export const ROLE_PERMISSIONS: Record<SystemRole, readonly TenantPermission[]> = {
@@ -43,7 +44,7 @@ export const ROLE_PERMISSIONS: Record<SystemRole, readonly TenantPermission[]> =
   compliance_officer: [
     'workspace:read', 'members:read', 'roles:read', 'clients:read', 'clients:update', 'forms:read', 'workflows:read', 'workflows:publish',
     'integrations:read', 'cases:read', 'cases:read_all', 'cases:create', 'tasks:work', 'tasks:assign', 'cases:approve_high_risk',
-    'screening:adjudicate', 'cases:export', 'audit:read', 'audit:export', 'data_requests:manage',
+    'screening:adjudicate', 'cases:export', 'audit:read', 'audit:export', 'data_requests:manage', 'decisions:read', 'decisions:approve',
   ],
   senior_reviewer: [
     'workspace:read', 'members:read', 'clients:read', 'forms:read', 'workflows:read', 'cases:read', 'cases:read_all',
@@ -55,11 +56,11 @@ export const ROLE_PERMISSIONS: Record<SystemRole, readonly TenantPermission[]> =
     'workspace:read', 'members:read', 'roles:read', 'forms:read', 'forms:manage', 'forms:publish', 'workflows:read',
     'workflows:manage', 'workflows:publish', 'templates:manage', 'variables:read', 'variables:manage',
     'integrations:read', 'integrations:use', 'experience:read', 'experience:manage', 'experience:publish',
-    'backoffice:read', 'backoffice:manage', 'backoffice:publish',
+    'backoffice:read', 'backoffice:manage', 'backoffice:publish', 'decisions:read', 'decisions:manage', 'decisions:publish',
   ],
   integration_manager: [
     'workspace:read', 'workflows:read', 'variables:read', 'integrations:read', 'integrations:manage', 'integrations:use',
-    'api_clients:manage', 'webhooks:manage', 'clients:provision', 'clients:records', 'experience:read', 'cases:signal', 'events:publish',
+    'api_clients:manage', 'webhooks:manage', 'clients:provision', 'clients:records', 'experience:read', 'cases:signal', 'events:publish', 'decisions:read', 'decisions:evaluate',
   ],
   support_agent: ['workspace:read', 'clients:read', 'clients:update', 'cases:read', 'cases:lookup'],
   auditor: READ_ONLY_OVERSIGHT,

@@ -1,0 +1,2004 @@
+{
+ "template": "card-dispute",
+ "model": "Card dispute triage",
+ "vectors": [
+  {
+   "name": "small duplicate",
+   "inputs": {
+    "Statement Date": "2025-01-10",
+    "Dispute Date": "2025-02-01",
+    "Amount": 24.99,
+    "Card Type": "debit",
+    "Reason": "duplicate",
+    "Point Of Sale": true,
+    "Days To Report": null,
+    "Disputes Last Year": 0,
+    "Account Age": "P1460D"
+   },
+   "expected": {
+    "v1": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 0,
+     "Provisional Credit": 24.99,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-02-11",
+     "Resolve By": "2025-05-02",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "automatic",
+      "sla": "PT0S"
+     }
+    },
+    "v2": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 0,
+     "Provisional Credit": 24.99,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-02-06",
+     "Resolve By": "2025-05-02",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "automatic",
+      "sla": "PT0S"
+     }
+    },
+    "v3": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 0,
+     "Provisional Credit": 24.99,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-02-06",
+     "Resolve By": "2025-05-02",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "automatic",
+      "sla": "PT0S"
+     }
+    }
+   }
+  },
+  {
+   "name": "exactly 50: automatic in v1",
+   "inputs": {
+    "Statement Date": "2025-01-10",
+    "Dispute Date": "2025-02-01",
+    "Amount": 50,
+    "Card Type": "debit",
+    "Reason": "duplicate",
+    "Point Of Sale": true,
+    "Days To Report": null,
+    "Disputes Last Year": 0,
+    "Account Age": "P1460D"
+   },
+   "expected": {
+    "v1": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 0,
+     "Provisional Credit": 50,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-02-11",
+     "Resolve By": "2025-05-02",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "automatic",
+      "sla": "PT0S"
+     }
+    },
+    "v2": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 0,
+     "Provisional Credit": 50,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-02-06",
+     "Resolve By": "2025-05-02",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "automatic",
+      "sla": "PT0S"
+     }
+    },
+    "v3": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 0,
+     "Provisional Credit": 50,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-02-06",
+     "Resolve By": "2025-05-02",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "disputes",
+      "sla": "P3D"
+     }
+    }
+   }
+  },
+  {
+   "name": "50.01: a person",
+   "inputs": {
+    "Statement Date": "2025-01-10",
+    "Dispute Date": "2025-02-01",
+    "Amount": 50.01,
+    "Card Type": "debit",
+    "Reason": "duplicate",
+    "Point Of Sale": true,
+    "Days To Report": null,
+    "Disputes Last Year": 0,
+    "Account Age": "P1460D"
+   },
+   "expected": {
+    "v1": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 0,
+     "Provisional Credit": 50.01,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-02-11",
+     "Resolve By": "2025-05-02",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "disputes",
+      "sla": "P3D"
+     }
+    },
+    "v2": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 0,
+     "Provisional Credit": 50.01,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-02-06",
+     "Resolve By": "2025-05-02",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "disputes",
+      "sla": "P3D"
+     }
+    },
+    "v3": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 0,
+     "Provisional Credit": 50.01,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-02-06",
+     "Resolve By": "2025-05-02",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "disputes",
+      "sla": "P3D"
+     }
+    }
+   }
+  },
+  {
+   "name": "exactly 30: automatic always",
+   "inputs": {
+    "Statement Date": "2025-01-10",
+    "Dispute Date": "2025-02-01",
+    "Amount": 30,
+    "Card Type": "debit",
+    "Reason": "duplicate",
+    "Point Of Sale": true,
+    "Days To Report": null,
+    "Disputes Last Year": 0,
+    "Account Age": "P1460D"
+   },
+   "expected": {
+    "v1": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 0,
+     "Provisional Credit": 30,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-02-11",
+     "Resolve By": "2025-05-02",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "automatic",
+      "sla": "PT0S"
+     }
+    },
+    "v2": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 0,
+     "Provisional Credit": 30,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-02-06",
+     "Resolve By": "2025-05-02",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "automatic",
+      "sla": "PT0S"
+     }
+    },
+    "v3": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 0,
+     "Provisional Credit": 30,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-02-06",
+     "Resolve By": "2025-05-02",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "automatic",
+      "sla": "PT0S"
+     }
+    }
+   }
+  },
+  {
+   "name": "30.01: automatic until v3",
+   "inputs": {
+    "Statement Date": "2025-01-10",
+    "Dispute Date": "2025-02-01",
+    "Amount": 30.01,
+    "Card Type": "debit",
+    "Reason": "duplicate",
+    "Point Of Sale": true,
+    "Days To Report": null,
+    "Disputes Last Year": 0,
+    "Account Age": "P1460D"
+   },
+   "expected": {
+    "v1": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 0,
+     "Provisional Credit": 30.01,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-02-11",
+     "Resolve By": "2025-05-02",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "automatic",
+      "sla": "PT0S"
+     }
+    },
+    "v2": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 0,
+     "Provisional Credit": 30.01,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-02-06",
+     "Resolve By": "2025-05-02",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "automatic",
+      "sla": "PT0S"
+     }
+    },
+    "v3": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 0,
+     "Provisional Credit": 30.01,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-02-06",
+     "Resolve By": "2025-05-02",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "disputes",
+      "sla": "P3D"
+     }
+    }
+   }
+  },
+  {
+   "name": "duplicate on day 90",
+   "inputs": {
+    "Statement Date": "2025-01-10",
+    "Dispute Date": "2025-04-10",
+    "Amount": 24.99,
+    "Card Type": "debit",
+    "Reason": "duplicate",
+    "Point Of Sale": true,
+    "Days To Report": null,
+    "Disputes Last Year": 0,
+    "Account Age": "P1460D"
+   },
+   "expected": {
+    "v1": {
+     "Days Elapsed": 90,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 0,
+     "Provisional Credit": 24.99,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-04-20",
+     "Resolve By": "2025-07-09",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "automatic",
+      "sla": "PT0S"
+     }
+    },
+    "v2": {
+     "Days Elapsed": 90,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 0,
+     "Provisional Credit": 24.99,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-04-15",
+     "Resolve By": "2025-07-09",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "automatic",
+      "sla": "PT0S"
+     }
+    },
+    "v3": {
+     "Days Elapsed": 90,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 0,
+     "Provisional Credit": 24.99,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-04-15",
+     "Resolve By": "2025-07-09",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "automatic",
+      "sla": "PT0S"
+     }
+    }
+   }
+  },
+  {
+   "name": "duplicate on day 91",
+   "inputs": {
+    "Statement Date": "2025-01-10",
+    "Dispute Date": "2025-04-11",
+    "Amount": 24.99,
+    "Card Type": "debit",
+    "Reason": "duplicate",
+    "Point Of Sale": true,
+    "Days To Report": null,
+    "Disputes Last Year": 0,
+    "Account Age": "P1460D"
+   },
+   "expected": {
+    "v1": {
+     "Days Elapsed": 91,
+     "In Time": false,
+     "Signals": 0,
+     "Client Liability": 24.99,
+     "Provisional Credit": 0,
+     "Amount Not Collectable": 0,
+     "Credit Due": null,
+     "Resolve By": "2025-07-10",
+     "Evidence": [],
+     "Route": {
+      "queue": "reject",
+      "sla": "PT0S"
+     }
+    },
+    "v2": {
+     "Days Elapsed": 91,
+     "In Time": false,
+     "Signals": 0,
+     "Client Liability": 24.99,
+     "Provisional Credit": 0,
+     "Amount Not Collectable": 0,
+     "Credit Due": null,
+     "Resolve By": "2025-07-10",
+     "Evidence": [],
+     "Route": {
+      "queue": "reject",
+      "sla": "PT0S"
+     }
+    },
+    "v3": {
+     "Days Elapsed": 91,
+     "In Time": false,
+     "Signals": 0,
+     "Client Liability": 24.99,
+     "Provisional Credit": 0,
+     "Amount Not Collectable": 0,
+     "Credit Due": null,
+     "Resolve By": "2025-07-10",
+     "Evidence": [],
+     "Route": {
+      "queue": "reject",
+      "sla": "PT0S"
+     }
+    }
+   }
+  },
+  {
+   "name": "before the statement is sent",
+   "inputs": {
+    "Statement Date": "2025-01-10",
+    "Dispute Date": "2025-01-09",
+    "Amount": 24.99,
+    "Card Type": "debit",
+    "Reason": "duplicate",
+    "Point Of Sale": true,
+    "Days To Report": null,
+    "Disputes Last Year": 0,
+    "Account Age": "P1460D"
+   },
+   "expected": {
+    "v1": {
+     "Days Elapsed": -1,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 0,
+     "Provisional Credit": 24.99,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-01-19",
+     "Resolve By": "2025-04-09",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "automatic",
+      "sla": "PT0S"
+     }
+    },
+    "v2": {
+     "Days Elapsed": -1,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 0,
+     "Provisional Credit": 24.99,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-01-14",
+     "Resolve By": "2025-04-09",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "automatic",
+      "sla": "PT0S"
+     }
+    },
+    "v3": {
+     "Days Elapsed": -1,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 0,
+     "Provisional Credit": 24.99,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-01-14",
+     "Resolve By": "2025-04-09",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "automatic",
+      "sla": "PT0S"
+     }
+    }
+   }
+  },
+  {
+   "name": "cancelled on day 60",
+   "inputs": {
+    "Statement Date": "2025-01-10",
+    "Dispute Date": "2025-03-11",
+    "Amount": 120,
+    "Card Type": "debit",
+    "Reason": "cancelled",
+    "Point Of Sale": true,
+    "Days To Report": null,
+    "Disputes Last Year": 0,
+    "Account Age": "P1460D"
+   },
+   "expected": {
+    "v1": {
+     "Days Elapsed": 60,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 0,
+     "Provisional Credit": 120,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-03-21",
+     "Resolve By": "2025-06-09",
+     "Evidence": [
+      "written_confirmation",
+      "cancellation_notice"
+     ],
+     "Route": {
+      "queue": "disputes",
+      "sla": "P3D"
+     }
+    },
+    "v2": {
+     "Days Elapsed": 60,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 0,
+     "Provisional Credit": 120,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-03-16",
+     "Resolve By": "2025-06-09",
+     "Evidence": [
+      "written_confirmation",
+      "cancellation_notice"
+     ],
+     "Route": {
+      "queue": "disputes",
+      "sla": "P3D"
+     }
+    },
+    "v3": {
+     "Days Elapsed": 60,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 0,
+     "Provisional Credit": 120,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-03-16",
+     "Resolve By": "2025-06-09",
+     "Evidence": [
+      "written_confirmation",
+      "cancellation_notice"
+     ],
+     "Route": {
+      "queue": "disputes",
+      "sla": "P3D"
+     }
+    }
+   }
+  },
+  {
+   "name": "cancelled on day 61: late in v1 only",
+   "inputs": {
+    "Statement Date": "2025-01-10",
+    "Dispute Date": "2025-03-12",
+    "Amount": 120,
+    "Card Type": "debit",
+    "Reason": "cancelled",
+    "Point Of Sale": true,
+    "Days To Report": null,
+    "Disputes Last Year": 0,
+    "Account Age": "P1460D"
+   },
+   "expected": {
+    "v1": {
+     "Days Elapsed": 61,
+     "In Time": false,
+     "Signals": 0,
+     "Client Liability": 120,
+     "Provisional Credit": 0,
+     "Amount Not Collectable": 0,
+     "Credit Due": null,
+     "Resolve By": "2025-06-10",
+     "Evidence": [],
+     "Route": {
+      "queue": "reject",
+      "sla": "PT0S"
+     }
+    },
+    "v2": {
+     "Days Elapsed": 61,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 0,
+     "Provisional Credit": 120,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-03-17",
+     "Resolve By": "2025-06-10",
+     "Evidence": [
+      "written_confirmation",
+      "cancellation_notice"
+     ],
+     "Route": {
+      "queue": "disputes",
+      "sla": "P3D"
+     }
+    },
+    "v3": {
+     "Days Elapsed": 61,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 0,
+     "Provisional Credit": 120,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-03-17",
+     "Resolve By": "2025-06-10",
+     "Evidence": [
+      "written_confirmation",
+      "cancellation_notice"
+     ],
+     "Route": {
+      "queue": "disputes",
+      "sla": "P3D"
+     }
+    }
+   }
+  },
+  {
+   "name": "cancelled on day 91: late always",
+   "inputs": {
+    "Statement Date": "2025-01-10",
+    "Dispute Date": "2025-04-11",
+    "Amount": 120,
+    "Card Type": "debit",
+    "Reason": "cancelled",
+    "Point Of Sale": true,
+    "Days To Report": null,
+    "Disputes Last Year": 0,
+    "Account Age": "P1460D"
+   },
+   "expected": {
+    "v1": {
+     "Days Elapsed": 91,
+     "In Time": false,
+     "Signals": 0,
+     "Client Liability": 120,
+     "Provisional Credit": 0,
+     "Amount Not Collectable": 0,
+     "Credit Due": null,
+     "Resolve By": "2025-07-10",
+     "Evidence": [],
+     "Route": {
+      "queue": "reject",
+      "sla": "PT0S"
+     }
+    },
+    "v2": {
+     "Days Elapsed": 91,
+     "In Time": false,
+     "Signals": 0,
+     "Client Liability": 120,
+     "Provisional Credit": 0,
+     "Amount Not Collectable": 0,
+     "Credit Due": null,
+     "Resolve By": "2025-07-10",
+     "Evidence": [],
+     "Route": {
+      "queue": "reject",
+      "sla": "PT0S"
+     }
+    },
+    "v3": {
+     "Days Elapsed": 91,
+     "In Time": false,
+     "Signals": 0,
+     "Client Liability": 120,
+     "Provisional Credit": 0,
+     "Amount Not Collectable": 0,
+     "Credit Due": null,
+     "Resolve By": "2025-07-10",
+     "Evidence": [],
+     "Route": {
+      "queue": "reject",
+      "sla": "PT0S"
+     }
+    }
+   }
+  },
+  {
+   "name": "across a leap day: day 120",
+   "inputs": {
+    "Statement Date": "2024-01-01",
+    "Dispute Date": "2024-04-30",
+    "Amount": 300,
+    "Card Type": "debit",
+    "Reason": "not received",
+    "Point Of Sale": true,
+    "Days To Report": null,
+    "Disputes Last Year": 0,
+    "Account Age": "P1460D"
+   },
+   "expected": {
+    "v1": {
+     "Days Elapsed": 120,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 0,
+     "Provisional Credit": 300,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2024-05-10",
+     "Resolve By": "2024-07-29",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "disputes",
+      "sla": "P3D"
+     }
+    },
+    "v2": {
+     "Days Elapsed": 120,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 0,
+     "Provisional Credit": 300,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2024-05-05",
+     "Resolve By": "2024-07-29",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "disputes",
+      "sla": "P3D"
+     }
+    },
+    "v3": {
+     "Days Elapsed": 120,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 0,
+     "Provisional Credit": 300,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2024-05-05",
+     "Resolve By": "2024-07-29",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "disputes",
+      "sla": "P3D"
+     }
+    }
+   }
+  },
+  {
+   "name": "across a leap day: day 121",
+   "inputs": {
+    "Statement Date": "2024-01-01",
+    "Dispute Date": "2024-05-01",
+    "Amount": 300,
+    "Card Type": "debit",
+    "Reason": "not received",
+    "Point Of Sale": true,
+    "Days To Report": null,
+    "Disputes Last Year": 0,
+    "Account Age": "P1460D"
+   },
+   "expected": {
+    "v1": {
+     "Days Elapsed": 121,
+     "In Time": false,
+     "Signals": 0,
+     "Client Liability": 300,
+     "Provisional Credit": 0,
+     "Amount Not Collectable": 0,
+     "Credit Due": null,
+     "Resolve By": "2024-07-30",
+     "Evidence": [],
+     "Route": {
+      "queue": "reject",
+      "sla": "PT0S"
+     }
+    },
+    "v2": {
+     "Days Elapsed": 121,
+     "In Time": false,
+     "Signals": 0,
+     "Client Liability": 300,
+     "Provisional Credit": 0,
+     "Amount Not Collectable": 0,
+     "Credit Due": null,
+     "Resolve By": "2024-07-30",
+     "Evidence": [],
+     "Route": {
+      "queue": "reject",
+      "sla": "PT0S"
+     }
+    },
+    "v3": {
+     "Days Elapsed": 121,
+     "In Time": false,
+     "Signals": 0,
+     "Client Liability": 300,
+     "Provisional Credit": 0,
+     "Amount Not Collectable": 0,
+     "Credit Due": null,
+     "Resolve By": "2024-07-30",
+     "Evidence": [],
+     "Route": {
+      "queue": "reject",
+      "sla": "PT0S"
+     }
+    }
+   }
+  },
+  {
+   "name": "unauthorized, card not lost: no liability",
+   "inputs": {
+    "Statement Date": "2025-01-10",
+    "Dispute Date": "2025-02-01",
+    "Amount": 410,
+    "Card Type": "debit",
+    "Reason": "unauthorized",
+    "Point Of Sale": true,
+    "Days To Report": null,
+    "Disputes Last Year": 0,
+    "Account Age": "P1460D"
+   },
+   "expected": {
+    "v1": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 0,
+     "Provisional Credit": 410,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-02-11",
+     "Resolve By": "2025-05-02",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "fraud",
+      "sla": "PT4H"
+     }
+    },
+    "v2": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 0,
+     "Provisional Credit": 410,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-02-06",
+     "Resolve By": "2025-05-02",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "fraud",
+      "sla": "PT4H"
+     }
+    },
+    "v3": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 0,
+     "Provisional Credit": 410,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-02-06",
+     "Resolve By": "2025-05-02",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "fraud",
+      "sla": "PT4H"
+     }
+    }
+   }
+  },
+  {
+   "name": "lost card told in 2 business days: $50",
+   "inputs": {
+    "Statement Date": "2025-01-10",
+    "Dispute Date": "2025-02-01",
+    "Amount": 410,
+    "Card Type": "debit",
+    "Reason": "unauthorized",
+    "Point Of Sale": true,
+    "Days To Report": 2,
+    "Disputes Last Year": 0,
+    "Account Age": "P1460D"
+   },
+   "expected": {
+    "v1": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 50,
+     "Provisional Credit": 360,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-02-11",
+     "Resolve By": "2025-05-02",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "fraud",
+      "sla": "PT4H"
+     }
+    },
+    "v2": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 50,
+     "Provisional Credit": 360,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-02-06",
+     "Resolve By": "2025-05-02",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "fraud",
+      "sla": "PT4H"
+     }
+    },
+    "v3": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 50,
+     "Provisional Credit": 360,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-02-06",
+     "Resolve By": "2025-05-02",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "fraud",
+      "sla": "PT4H"
+     }
+    }
+   }
+  },
+  {
+   "name": "lost card told on day 3: $500",
+   "inputs": {
+    "Statement Date": "2025-01-10",
+    "Dispute Date": "2025-02-01",
+    "Amount": 1900,
+    "Card Type": "debit",
+    "Reason": "unauthorized",
+    "Point Of Sale": true,
+    "Days To Report": 3,
+    "Disputes Last Year": 0,
+    "Account Age": "P1460D"
+   },
+   "expected": {
+    "v1": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 500,
+     "Provisional Credit": 1400,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-02-11",
+     "Resolve By": "2025-05-02",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "fraud",
+      "sla": "PT4H"
+     }
+    },
+    "v2": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 500,
+     "Provisional Credit": 1400,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-02-06",
+     "Resolve By": "2025-05-02",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "fraud",
+      "sla": "PT4H"
+     }
+    },
+    "v3": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 500,
+     "Provisional Credit": 1400,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-02-06",
+     "Resolve By": "2025-05-02",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "fraud",
+      "sla": "PT4H"
+     }
+    }
+   }
+  },
+  {
+   "name": "liability is never more than the payment",
+   "inputs": {
+    "Statement Date": "2025-01-10",
+    "Dispute Date": "2025-02-01",
+    "Amount": 32.5,
+    "Card Type": "debit",
+    "Reason": "unauthorized",
+    "Point Of Sale": true,
+    "Days To Report": 9,
+    "Disputes Last Year": 0,
+    "Account Age": "P1460D"
+   },
+   "expected": {
+    "v1": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 32.5,
+     "Provisional Credit": 0,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-02-11",
+     "Resolve By": "2025-05-02",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "fraud",
+      "sla": "PT4H"
+     }
+    },
+    "v2": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 32.5,
+     "Provisional Credit": 0,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-02-06",
+     "Resolve By": "2025-05-02",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "fraud",
+      "sla": "PT4H"
+     }
+    },
+    "v3": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 32.5,
+     "Provisional Credit": 0,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-02-06",
+     "Resolve By": "2025-05-02",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "fraud",
+      "sla": "PT4H"
+     }
+    }
+   }
+  },
+  {
+   "name": "credit card: $50 at most, nothing collected",
+   "inputs": {
+    "Statement Date": "2025-01-10",
+    "Dispute Date": "2025-02-01",
+    "Amount": 410,
+    "Card Type": "credit",
+    "Reason": "unauthorized",
+    "Point Of Sale": false,
+    "Days To Report": null,
+    "Disputes Last Year": 0,
+    "Account Age": "P1460D"
+   },
+   "expected": {
+    "v1": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 50,
+     "Provisional Credit": 0,
+     "Amount Not Collectable": 410,
+     "Credit Due": "2025-03-03",
+     "Resolve By": "2025-04-02",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "fraud",
+      "sla": "PT4H"
+     }
+    },
+    "v2": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 50,
+     "Provisional Credit": 0,
+     "Amount Not Collectable": 410,
+     "Credit Due": "2025-03-03",
+     "Resolve By": "2025-04-02",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "fraud",
+      "sla": "PT4H"
+     }
+    },
+    "v3": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 50,
+     "Provisional Credit": 0,
+     "Amount Not Collectable": 410,
+     "Credit Due": "2025-03-03",
+     "Resolve By": "2025-04-02",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "fraud",
+      "sla": "PT4H"
+     }
+    }
+   }
+  },
+  {
+   "name": "unauthorized after 121 days: a person, not a rejection",
+   "inputs": {
+    "Statement Date": "2025-01-10",
+    "Dispute Date": "2025-05-12",
+    "Amount": 410,
+    "Card Type": "debit",
+    "Reason": "unauthorized",
+    "Point Of Sale": true,
+    "Days To Report": null,
+    "Disputes Last Year": 0,
+    "Account Age": "P1460D"
+   },
+   "expected": {
+    "v1": {
+     "Days Elapsed": 122,
+     "In Time": false,
+     "Signals": 0,
+     "Client Liability": 410,
+     "Provisional Credit": 0,
+     "Amount Not Collectable": 0,
+     "Credit Due": null,
+     "Resolve By": "2025-08-10",
+     "Evidence": [],
+     "Route": {
+      "queue": "fraud",
+      "sla": "PT4H"
+     }
+    },
+    "v2": {
+     "Days Elapsed": 122,
+     "In Time": false,
+     "Signals": 0,
+     "Client Liability": 410,
+     "Provisional Credit": 0,
+     "Amount Not Collectable": 0,
+     "Credit Due": null,
+     "Resolve By": "2025-08-10",
+     "Evidence": [],
+     "Route": {
+      "queue": "fraud",
+      "sla": "PT4H"
+     }
+    },
+    "v3": {
+     "Days Elapsed": 122,
+     "In Time": false,
+     "Signals": 0,
+     "Client Liability": 410,
+     "Provisional Credit": 0,
+     "Amount Not Collectable": 0,
+     "Credit Due": null,
+     "Resolve By": "2025-08-10",
+     "Evidence": [],
+     "Route": {
+      "queue": "fraud",
+      "sla": "PT4H"
+     }
+    }
+   }
+  },
+  {
+   "name": "credit card, not as described",
+   "inputs": {
+    "Statement Date": "2025-01-10",
+    "Dispute Date": "2025-02-01",
+    "Amount": 700,
+    "Card Type": "credit",
+    "Reason": "not as described",
+    "Point Of Sale": false,
+    "Days To Report": null,
+    "Disputes Last Year": 0,
+    "Account Age": "P1460D"
+   },
+   "expected": {
+    "v1": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 0,
+     "Provisional Credit": 0,
+     "Amount Not Collectable": 700,
+     "Credit Due": "2025-03-03",
+     "Resolve By": "2025-04-02",
+     "Evidence": [
+      "written_confirmation",
+      "merchant_contact",
+      "photos"
+     ],
+     "Route": {
+      "queue": "disputes",
+      "sla": "P3D"
+     }
+    },
+    "v2": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 0,
+     "Provisional Credit": 0,
+     "Amount Not Collectable": 700,
+     "Credit Due": "2025-03-03",
+     "Resolve By": "2025-04-02",
+     "Evidence": [
+      "written_confirmation",
+      "merchant_contact",
+      "photos"
+     ],
+     "Route": {
+      "queue": "disputes",
+      "sla": "P3D"
+     }
+    },
+    "v3": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 0,
+     "Provisional Credit": 0,
+     "Amount Not Collectable": 700,
+     "Credit Due": "2025-03-03",
+     "Resolve By": "2025-04-02",
+     "Evidence": [
+      "written_confirmation",
+      "merchant_contact",
+      "photos"
+     ],
+     "Route": {
+      "queue": "disputes",
+      "sla": "P3D"
+     }
+    }
+   }
+  },
+  {
+   "name": "debit card, not as described",
+   "inputs": {
+    "Statement Date": "2025-01-10",
+    "Dispute Date": "2025-02-01",
+    "Amount": 700,
+    "Card Type": "debit",
+    "Reason": "not as described",
+    "Point Of Sale": true,
+    "Days To Report": null,
+    "Disputes Last Year": 0,
+    "Account Age": "P1460D"
+   },
+   "expected": {
+    "v1": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 0,
+     "Provisional Credit": 700,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-02-11",
+     "Resolve By": "2025-05-02",
+     "Evidence": [
+      "written_confirmation",
+      "photos"
+     ],
+     "Route": {
+      "queue": "disputes",
+      "sla": "P3D"
+     }
+    },
+    "v2": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 0,
+     "Provisional Credit": 700,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-02-06",
+     "Resolve By": "2025-05-02",
+     "Evidence": [
+      "written_confirmation",
+      "photos"
+     ],
+     "Route": {
+      "queue": "disputes",
+      "sla": "P3D"
+     }
+    },
+    "v3": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 0,
+     "Provisional Credit": 700,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-02-06",
+     "Resolve By": "2025-05-02",
+     "Evidence": [
+      "written_confirmation",
+      "photos"
+     ],
+     "Route": {
+      "queue": "disputes",
+      "sla": "P3D"
+     }
+    }
+   }
+  },
+  {
+   "name": "not a point of sale: 45 days to resolve",
+   "inputs": {
+    "Statement Date": "2025-01-10",
+    "Dispute Date": "2025-02-01",
+    "Amount": 1200,
+    "Card Type": "debit",
+    "Reason": "not received",
+    "Point Of Sale": false,
+    "Days To Report": null,
+    "Disputes Last Year": 0,
+    "Account Age": "P1460D"
+   },
+   "expected": {
+    "v1": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 0,
+     "Provisional Credit": 1200,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-02-11",
+     "Resolve By": "2025-03-18",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "disputes",
+      "sla": "P1D"
+     }
+    },
+    "v2": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 0,
+     "Provisional Credit": 1200,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-02-06",
+     "Resolve By": "2025-03-18",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "disputes",
+      "sla": "P1D"
+     }
+    },
+    "v3": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 0,
+     "Provisional Credit": 1200,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-02-06",
+     "Resolve By": "2025-03-18",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "disputes",
+      "sla": "P1D"
+     }
+    }
+   }
+  },
+  {
+   "name": "exactly 1000",
+   "inputs": {
+    "Statement Date": "2025-01-10",
+    "Dispute Date": "2025-02-01",
+    "Amount": 1000,
+    "Card Type": "debit",
+    "Reason": "not received",
+    "Point Of Sale": true,
+    "Days To Report": null,
+    "Disputes Last Year": 0,
+    "Account Age": "P1460D"
+   },
+   "expected": {
+    "v1": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 0,
+     "Provisional Credit": 1000,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-02-11",
+     "Resolve By": "2025-05-02",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "disputes",
+      "sla": "P3D"
+     }
+    },
+    "v2": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 0,
+     "Provisional Credit": 1000,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-02-06",
+     "Resolve By": "2025-05-02",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "disputes",
+      "sla": "P3D"
+     }
+    },
+    "v3": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 0,
+     "Provisional Credit": 1000,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-02-06",
+     "Resolve By": "2025-05-02",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "disputes",
+      "sla": "P3D"
+     }
+    }
+   }
+  },
+  {
+   "name": "1000.01: one day",
+   "inputs": {
+    "Statement Date": "2025-01-10",
+    "Dispute Date": "2025-02-01",
+    "Amount": 1000.01,
+    "Card Type": "debit",
+    "Reason": "not received",
+    "Point Of Sale": true,
+    "Days To Report": null,
+    "Disputes Last Year": 0,
+    "Account Age": "P1460D"
+   },
+   "expected": {
+    "v1": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 0,
+     "Provisional Credit": 1000.01,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-02-11",
+     "Resolve By": "2025-05-02",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "disputes",
+      "sla": "P1D"
+     }
+    },
+    "v2": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 0,
+     "Provisional Credit": 1000.01,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-02-06",
+     "Resolve By": "2025-05-02",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "disputes",
+      "sla": "P1D"
+     }
+    },
+    "v3": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 0,
+     "Provisional Credit": 1000.01,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-02-06",
+     "Resolve By": "2025-05-02",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "disputes",
+      "sla": "P1D"
+     }
+    }
+   }
+  },
+  {
+   "name": "two disputes: a signal in v3",
+   "inputs": {
+    "Statement Date": "2025-01-10",
+    "Dispute Date": "2025-02-01",
+    "Amount": 40,
+    "Card Type": "debit",
+    "Reason": "duplicate",
+    "Point Of Sale": true,
+    "Days To Report": null,
+    "Disputes Last Year": 2,
+    "Account Age": "P1460D"
+   },
+   "expected": {
+    "v1": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 0,
+     "Provisional Credit": 40,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-02-11",
+     "Resolve By": "2025-05-02",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "automatic",
+      "sla": "PT0S"
+     }
+    },
+    "v2": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 0,
+     "Provisional Credit": 40,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-02-06",
+     "Resolve By": "2025-05-02",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "automatic",
+      "sla": "PT0S"
+     }
+    },
+    "v3": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 1,
+     "Client Liability": 0,
+     "Provisional Credit": 40,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-02-06",
+     "Resolve By": "2025-05-02",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "disputes",
+      "sla": "P3D"
+     }
+    }
+   }
+  },
+  {
+   "name": "three disputes",
+   "inputs": {
+    "Statement Date": "2025-01-10",
+    "Dispute Date": "2025-02-01",
+    "Amount": 640,
+    "Card Type": "debit",
+    "Reason": "duplicate",
+    "Point Of Sale": true,
+    "Days To Report": null,
+    "Disputes Last Year": 3,
+    "Account Age": "P1460D"
+   },
+   "expected": {
+    "v1": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 1,
+     "Client Liability": 0,
+     "Provisional Credit": 640,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-02-11",
+     "Resolve By": "2025-05-02",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "disputes",
+      "sla": "P3D"
+     }
+    },
+    "v2": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 1,
+     "Client Liability": 0,
+     "Provisional Credit": 640,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-02-06",
+     "Resolve By": "2025-05-02",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "disputes",
+      "sla": "P3D"
+     }
+    },
+    "v3": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 1,
+     "Client Liability": 0,
+     "Provisional Credit": 640,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-02-06",
+     "Resolve By": "2025-05-02",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "disputes",
+      "sla": "P3D"
+     }
+    }
+   }
+  },
+  {
+   "name": "account of 179 days",
+   "inputs": {
+    "Statement Date": "2025-01-10",
+    "Dispute Date": "2025-02-01",
+    "Amount": 640,
+    "Card Type": "debit",
+    "Reason": "duplicate",
+    "Point Of Sale": true,
+    "Days To Report": null,
+    "Disputes Last Year": 0,
+    "Account Age": "P179D"
+   },
+   "expected": {
+    "v1": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 1,
+     "Client Liability": 0,
+     "Provisional Credit": 640,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-02-11",
+     "Resolve By": "2025-05-02",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "disputes",
+      "sla": "P3D"
+     }
+    },
+    "v2": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 1,
+     "Client Liability": 0,
+     "Provisional Credit": 640,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-02-06",
+     "Resolve By": "2025-05-02",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "disputes",
+      "sla": "P3D"
+     }
+    },
+    "v3": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 1,
+     "Client Liability": 0,
+     "Provisional Credit": 640,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-02-06",
+     "Resolve By": "2025-05-02",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "disputes",
+      "sla": "P3D"
+     }
+    }
+   }
+  },
+  {
+   "name": "account of exactly 180 days",
+   "inputs": {
+    "Statement Date": "2025-01-10",
+    "Dispute Date": "2025-02-01",
+    "Amount": 640,
+    "Card Type": "debit",
+    "Reason": "duplicate",
+    "Point Of Sale": true,
+    "Days To Report": null,
+    "Disputes Last Year": 0,
+    "Account Age": "P180D"
+   },
+   "expected": {
+    "v1": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 0,
+     "Provisional Credit": 640,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-02-11",
+     "Resolve By": "2025-05-02",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "disputes",
+      "sla": "P3D"
+     }
+    },
+    "v2": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 0,
+     "Provisional Credit": 640,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-02-06",
+     "Resolve By": "2025-05-02",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "disputes",
+      "sla": "P3D"
+     }
+    },
+    "v3": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 0,
+     "Client Liability": 0,
+     "Provisional Credit": 640,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-02-06",
+     "Resolve By": "2025-05-02",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "disputes",
+      "sla": "P3D"
+     }
+    }
+   }
+  },
+  {
+   "name": "new account: 20 days to credit",
+   "inputs": {
+    "Statement Date": "2025-01-10",
+    "Dispute Date": "2025-02-01",
+    "Amount": 640,
+    "Card Type": "debit",
+    "Reason": "duplicate",
+    "Point Of Sale": true,
+    "Days To Report": null,
+    "Disputes Last Year": 0,
+    "Account Age": "P30D"
+   },
+   "expected": {
+    "v1": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 1,
+     "Client Liability": 0,
+     "Provisional Credit": 640,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-02-21",
+     "Resolve By": "2025-05-02",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "disputes",
+      "sla": "P3D"
+     }
+    },
+    "v2": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 1,
+     "Client Liability": 0,
+     "Provisional Credit": 640,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-02-21",
+     "Resolve By": "2025-05-02",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "disputes",
+      "sla": "P3D"
+     }
+    },
+    "v3": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 1,
+     "Client Liability": 0,
+     "Provisional Credit": 640,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-02-21",
+     "Resolve By": "2025-05-02",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "disputes",
+      "sla": "P3D"
+     }
+    }
+   }
+  },
+  {
+   "name": "new client, repeated, large: investigated and credited",
+   "inputs": {
+    "Statement Date": "2025-01-10",
+    "Dispute Date": "2025-02-01",
+    "Amount": 5400,
+    "Card Type": "debit",
+    "Reason": "unauthorized",
+    "Point Of Sale": true,
+    "Days To Report": 1,
+    "Disputes Last Year": 4,
+    "Account Age": "P60D"
+   },
+   "expected": {
+    "v1": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 3,
+     "Client Liability": 50,
+     "Provisional Credit": 5350,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-02-11",
+     "Resolve By": "2025-05-02",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "investigations",
+      "sla": "P5D"
+     }
+    },
+    "v2": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 3,
+     "Client Liability": 50,
+     "Provisional Credit": 5350,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-02-06",
+     "Resolve By": "2025-05-02",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "investigations",
+      "sla": "P5D"
+     }
+    },
+    "v3": {
+     "Days Elapsed": 22,
+     "In Time": true,
+     "Signals": 3,
+     "Client Liability": 50,
+     "Provisional Credit": 5350,
+     "Amount Not Collectable": 0,
+     "Credit Due": "2025-02-06",
+     "Resolve By": "2025-05-02",
+     "Evidence": [
+      "written_confirmation"
+     ],
+     "Route": {
+      "queue": "investigations",
+      "sla": "P5D"
+     }
+    }
+   }
+  }
+ ]
+}

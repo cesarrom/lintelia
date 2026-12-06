@@ -25,7 +25,7 @@ test.beforeAll(async () => {
   lead = await addMember(bank, { roles: ['senior_reviewer'], label: 'lead' });
   client = await addClient(bank, { name: 'Casey Customer' });
   expectStatus(await bank.adminApi.put(`/clients/${client.user.userId}/records/accounts`, {
-    records: [{ key: 'cur-1', data: { name: 'Everyday account', type: 'current', number: '•• 1111', balance: 100, currency: 'GBP', status: 'active' } }],
+    records: [{ key: 'cur-1', data: { name: 'Everyday account', type: 'current', number: '•• 1111', balance: 100, currency: 'USD', status: 'active' } }],
   }), 200);
 });
 test.afterAll(async () => { await deleteTenant(bank); });

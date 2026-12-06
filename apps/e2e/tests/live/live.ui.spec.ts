@@ -33,11 +33,11 @@ test.describe('LIVE-01 The banking app follows the bank\'s systems', { tag: ['@c
     const casey = await bankingCustomer(inst.bank, system, { name: 'Casey Customer', current: 1500, savings: 0 });
     await useSession(page, casey.session);
     await page.goto(inst.bank.url('/portal'));
-    await expect(page.getByTestId('hero-value')).toHaveText('£1,500.00');
+    await expect(page.getByTestId('hero-value')).toHaveText('$1,500.00');
     await connected(page);
 
-    expectStatus(await system.put(`/clients/ext:${casey.externalId}/records/accounts/cur-1`, { data: { name: 'Everyday account', type: 'current', number: '•• 1111', balance: 1750.25, currency: 'GBP', status: 'active' } }), 200);
-    await expect(page.getByTestId('hero-value')).toHaveText('£1,750.25', { timeout: 8_000 });
+    expectStatus(await system.put(`/clients/ext:${casey.externalId}/records/accounts/cur-1`, { data: { name: 'Everyday account', type: 'current', number: '•• 1111', balance: 1750.25, currency: 'USD', status: 'active' } }), 200);
+    await expect(page.getByTestId('hero-value')).toHaveText('$1,750.25', { timeout: 8_000 });
 
     const notify = await publishWorkflow(inst.bank.adminApi, `schemaVersion: "1"
 name: "Salary arrived"
@@ -45,7 +45,7 @@ description: tells the client
 inputs: []
 steps:
   - { id: start, name: Start, type: start, events: [{ name: finished, outputs: [], next: [hello] }] }
-  - { id: hello, name: Tell, type: client.notify, config: { title: Your salary arrived, body: "£3,240.00 from Northwind Ltd", tone: success }, events: [{ name: done, outputs: [], next: [done] }] }
+  - { id: hello, name: Tell, type: client.notify, config: { title: Your salary arrived, body: "$3,240.00 from Northwind Ltd", tone: success }, events: [{ name: done, outputs: [], next: [done] }] }
 ${decision('done')}
 `);
     expectStatus(await inst.bank.adminApi.post(`/workflows/${notify}/executions`, { inputs: { email: casey.email, fullName: 'Casey Customer' } }), 202);

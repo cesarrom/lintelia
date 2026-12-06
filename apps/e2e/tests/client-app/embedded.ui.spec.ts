@@ -67,7 +67,7 @@ test.describe('APP-09 Embed the app in the bank\'s own site', { tag: ['@client',
     await page.goto(`${website.origin}/online-banking`);
     const app = page.frameLocator('iframe[title="Online banking"]');
     await expect(app.getByTestId('client-app')).toBeVisible({ timeout: 30_000 });
-    await expect(app.getByTestId('hero-value')).toHaveText('£1,300.00');
+    await expect(app.getByTestId('hero-value')).toHaveText('$1,300.00');
     await expect(app.getByTestId('app-user')).toHaveText('Emma Embedded');
     await expect.poll(() => page.evaluate(() => (window as any).sdkEvents)).toContain('ready:home');
 

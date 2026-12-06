@@ -2,7 +2,7 @@
 /**
  * `bun e2e` — make the end-to-end suite happen (docs/testing/e2e.md §Running the suite).
  *
- *   bun e2e [--attach | --force] [--headed | --headless] [--keep] [playwright args…] [-- playwright args…]
+ *   bun e2e [--attach | --force] [--headed | --headless] [--keep] [--no-mobile] [playwright args…] [-- playwright args…]
  *
  * The stack:
  *  - every service of the e2e profile is up          → attach to it (what `--attach` asks for explicitly);
@@ -14,7 +14,9 @@
  *  - `--force`                                        → stop the stack and anything else on its ports, start it
  *                                                       again from scratch, run.
  * The browser tests run in visible windows when this machine can show them (a display and a browser with a UI),
- * headless otherwise; `--headed` / `--headless` decide instead. Any other argument goes to Playwright (a file, `--grep
+ * headless otherwise; `--headed` / `--headless` decide instead. A full run has three parts: the tests, then the heavy ones and
+ * those that kill the worker, then the exported React Native app (installed from the npm registry, compiled, started with
+ * `expo start` and used; `--no-mobile` leaves it out). Any other argument goes to Playwright (a file, `--grep
  * @FIA-04`, `--project=api`, `--retries=1`…). A full run (no filter) also rewrites docs/testing/flow-status.md.
  */
 import { existsSync, readdirSync, readFileSync, readlinkSync } from 'node:fs';
@@ -45,7 +47,7 @@ const fail = (lines: string[], code = 2): never => {
 
 // --- arguments -----------------------------------------------------------------------------------------------------------
 
-const OWN_FLAGS = ['--attach', '--force', '--headed', '--headless', '--keep', '--help', '-h'];
+const OWN_FLAGS = ['--attach', '--force', '--headed', '--headless', '--keep', '--no-mobile', '--help', '-h'];
 const argv = process.argv.slice(2);
 const separator = argv.indexOf('--');
 const before = separator >= 0 ? argv.slice(0, separator) : argv;
@@ -284,10 +286,23 @@ console.log('');
 
 const env: Record<string, string | undefined> = { ...process.env, [VISUAL_DECISION_ENV]: JSON.stringify(visual), E2E_START_STACK: undefined };
 const run = spawnSync('bunx', ['playwright', 'test', ...playwrightArgs], { cwd: E2E_DIR, stdio: 'inherit', env });
-const code = run.status ?? 1;
+let code = run.status ?? 1;
+// The tests that load the stack heavily or kill its services run alone, after the others (`bun e2e:chaos` runs only them).
+const apart = process.env.E2E_CHAOS === '1' || process.env.E2E_MOBILE === '1';
+if (!filtered && !apart) {
+  info('now the heavy tests and those that kill the worker, one at a time (project chaos)');
+  const chaos = spawnSync('bunx', ['playwright', 'test'], { cwd: E2E_DIR, stdio: 'inherit', env: { ...env, E2E_CHAOS: '1', [VISUAL_DECISION_ENV]: JSON.stringify({ ...visual, enabled: false }) } });
+  code = code || (chaos.status ?? 1);
+  // The mobile app: exported, installed, compiled, started and used, last because it takes every core (`--no-mobile` leaves it out).
+  if (!has('--no-mobile')) {
+    info('now the exported React Native app: installed, compiled for iOS and Android, started and used (project mobile)');
+    const mobile = spawnSync('bunx', ['playwright', 'test'], { cwd: E2E_DIR, stdio: 'inherit', env: { ...env, E2E_MOBILE: '1', [VISUAL_DECISION_ENV]: JSON.stringify({ ...visual, enabled: false }) } });
+    code = code || (mobile.status ?? 1);
+  }
+}
 
 console.log('');
-if (!filtered) {
+if (!filtered && !apart) {
   spawnSync('node', ['scripts/flow-status.mjs'], { cwd: E2E_DIR, stdio: 'inherit' });
 } else {
   info(dim('a filtered run: docs/testing/flow-status.md is left as it was (a full `bun e2e` rewrites it)'));

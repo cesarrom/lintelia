@@ -16,6 +16,11 @@ import { resolveVisual, visualLaunchArgs } from './support/visual/detect';
  */
 const startStack = !!process.env.E2E_START_STACK;
 const visual = resolveVisual();
+/** `E2E_CHAOS=1`: only the tests that load the stack heavily or kill its services, one at a time (`bun e2e` runs them after the rest). */
+const chaos = process.env.E2E_CHAOS === '1';
+/** `E2E_MOBILE=1`: only the exported mobile app: installed, type-checked, compiled for both platforms and used (`bun e2e:mobile`; minutes, needs the npm registry). */
+const mobile = process.env.E2E_MOBILE === '1';
+const apart = chaos ? '-chaos' : mobile ? '-mobile' : '';
 
 export default defineConfig({
   testDir: './tests',
@@ -29,8 +34,8 @@ export default defineConfig({
   globalSetup: './support/global-setup.ts',
   reporter: [
     ['list'],
-    ['html', { open: 'never', outputFolder: 'playwright-report' }],
-    ['json', { outputFile: 'test-results/results.json' }],
+    ['html', { open: 'never', outputFolder: `playwright-report${apart}` }],
+    ['json', { outputFile: `test-results${apart}/results.json` }],
     // Visual mode only: a window with the live progress of the whole run (support/visual/monitor.ts).
     ['./support/visual/monitor.ts'],
   ],
@@ -40,7 +45,8 @@ export default defineConfig({
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
-  projects: [
+  ...(apart ? { outputDir: `test-results${apart}`, workers: 1 } : {}),
+  projects: chaos ? [{ name: 'chaos', testMatch: /.*\.(chaos|heavy)\.spec\.ts$/ }] : mobile ? [{ name: 'mobile', testMatch: /.*\.mobile\.spec\.ts$/, use: { viewport: { width: 393, height: 852 }, launchOptions: { args: ['--disable-web-security'], ...(process.env.E2E_CHROMIUM_PATH ? { executablePath: process.env.E2E_CHROMIUM_PATH } : {}) } } }] : [
     { name: 'api', testMatch: /.*\.api\.spec\.ts$/ },
     // `E2E_DEMO=1`: the sales-material stories (tests/demo), recorded by demo/record.sh. Absent from normal runs.
     ...(process.env.E2E_DEMO === '1'

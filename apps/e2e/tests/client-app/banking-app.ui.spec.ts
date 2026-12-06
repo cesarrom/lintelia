@@ -76,7 +76,7 @@ test.describe('APP-05 A newcomer signs up and opens an account in the app', { ta
     await expect(page.getByTestId('journey-done-title')).toHaveText('Your account is open');
     await page.getByTestId('journey-finish').click();
     await expect(page.getByTestId('account-card')).toHaveCount(1);
-    await expect(page.getByTestId('account-balance')).toHaveText('£0.00');
+    await expect(page.getByTestId('account-balance')).toHaveText('$0.00');
     await expect(page.getByTestId('app-nav').filter({ hasText: 'Cards' })).toBeVisible();
     await page.getByTestId('app-nav').filter({ hasText: 'Cards' }).click();
     await expect(page.getByTestId('payment-card')).toHaveAttribute('data-status', 'ordered');
@@ -89,7 +89,7 @@ test.describe('APP-04 Everyday banking in the app', { tag: ['@client', '@APP-04'
     const casey = await bankingCustomer(inst.bank, system, { name: 'Casey Customer', current: 1200, savings: 300 });
     await useSession(page, casey.session);
     await page.goto(inst.bank.url('/portal'));
-    await expect(page.getByTestId('hero-value')).toHaveText('£1,500.00');
+    await expect(page.getByTestId('hero-value')).toHaveText('$1,500.00');
     await expect(page.getByTestId('transaction')).toContainText(['Coffee House']);
 
     await page.getByTestId('quick-action').filter({ hasText: 'Move money' }).click();
@@ -104,15 +104,15 @@ test.describe('APP-04 Everyday banking in the app', { tag: ['@client', '@APP-04'
     await page.getByLabel('Amount').fill('200');
     await page.getByLabel('Reference').fill('Savings top-up');
     await page.getByTestId('screen-button-continue').click();
-    await expect(page.getByTestId('screen-content')).toContainText('£200.00 from Everyday account to Rainy day saver');
+    await expect(page.getByTestId('screen-content')).toContainText('$200.00 from Everyday account to Rainy day saver');
     await page.getByTestId('screen-button-move').click();
     // Seven steps run before the result (debits, credits, transactions, the notification): slower on a busy machine.
     await expect(page.getByTestId('journey-done-title')).toHaveText('Money moved', { timeout: 30_000 });
     await page.getByTestId('journey-finish').click();
 
     await expect(page).toHaveURL(/\/portal\/p\/accounts$/);
-    await expect(page.locator('[data-account="cur-1"]').getByTestId('account-balance')).toHaveText('£1,000.00');
-    await expect(page.locator('[data-account="sav-1"]').getByTestId('account-balance')).toHaveText('£500.00');
+    await expect(page.locator('[data-account="cur-1"]').getByTestId('account-balance')).toHaveText('$1,000.00');
+    await expect(page.locator('[data-account="sav-1"]').getByTestId('account-balance')).toHaveText('$500.00');
     await expect(page.getByTestId('transaction').filter({ hasText: 'Savings top-up' })).toHaveCount(2);
 
     await page.getByTestId('app-nav').filter({ hasText: 'Cards' }).click();
@@ -126,7 +126,7 @@ test.describe('APP-04 Everyday banking in the app', { tag: ['@client', '@APP-04'
     await page.getByTestId('app-nav').filter({ hasText: 'Accounts' }).click();
     await page.locator('[data-account="sav-1"]').click();
     await expect(page).toHaveURL(/\/portal\/p\/account\?key=sav-1$/);
-    await expect(page.getByTestId('detail-balance')).toHaveText('£500.00');
+    await expect(page.getByTestId('detail-balance')).toHaveText('$500.00');
   });
 
   test('on a phone: the terms first, then tab bar, "More" for the other pages, notifications', async ({ browser }) => {

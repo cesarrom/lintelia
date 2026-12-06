@@ -19,6 +19,7 @@ let inst: Institution;
 const pages: Record<string, Page> = {};
 
 test.beforeAll(async ({ browser }) => {
+  test.setTimeout(180_000);
   inst = await prepareInstitution({
     members: {
       designer: 'flow_designer', rm: 'relationship_manager', analyst: 'reviewer', investigator: 'senior_reviewer',

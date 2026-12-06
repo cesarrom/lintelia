@@ -50,6 +50,8 @@ export const env = {
     loanpro: process.env.E2E_FAKE_LOANPRO_URL ?? 'http://localhost:9410',
     quickbooks: process.env.E2E_FAKE_QUICKBOOKS_URL ?? 'http://localhost:9411',
     sheets: process.env.E2E_FAKE_SHEETS_URL ?? 'http://localhost:9412',
+    kms: process.env.E2E_FAKE_KMS_URL ?? 'http://localhost:9413',
+    expoPush: process.env.E2E_FAKE_EXPO_PUSH_URL ?? 'http://localhost:9414',
   },
   /** External database a tenant connects as a data source (created by global setup). */
   externalDatabase: {

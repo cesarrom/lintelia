@@ -48,7 +48,7 @@ test.describe('APP-04 Banking journeys', { tag: ['@client', '@APP-04'] }, () => 
     state = await press(me, state, 'continue', { fromAccount: 'cur-1', deposit: 5000 }, (s) => s.screen?.title === 'That is more than you have available');
     state = await press(me, state, 'back', {}, (s) => s.screen?.stage === 'fund' && s.screen?.fields.length > 0);
     state = await press(me, state, 'continue', { fromAccount: 'cur-1', deposit: 400 }, (s) => s.screen?.stage === 'confirm');
-    expect(state.screen.content).toContain('First deposit of **£400.00** from your **Everyday account**');
+    expect(state.screen.content).toContain('First deposit of **$400.00** from your **Everyday account**');
     expectStatus(await submitScreen(me, state, 'open', {}), 422); // the terms
     state = await press(me, state, 'open', { terms: true }, (s) => s.state === 'done');
     expect(state.message.title).toBe('Your savings account is open');
@@ -72,7 +72,7 @@ test.describe('APP-04 Banking journeys', { tag: ['@client', '@APP-04'] }, () => 
     expect(tooSmall.body.errors).toEqual([{ field: 'amount', message: 'Amount: at least 1000' }]);
     state = await press(me, state, 'continue', { amount: 5000, term: '24', purpose: 'A car', payTo: 'cur-1' }, (s) => s.screen?.stage === 'finances');
     state = await press(me, state, 'continue', { employment: 'Employed full-time', income: 42000, outgoings: 900 }, (s) => s.screen?.stage === 'offer');
-    expect(state.screen.content).toContain('**£5,000.00** over **24 months**');
+    expect(state.screen.content).toContain('**$5,000.00** over **24 months**');
     state = await press(me, state, 'accept', { agree: true }, (s) => s.state === 'done');
     expect(state).toMatchObject({ case: { status: 'approved', outcome: 'loan_paid_out' }, message: { title: 'Your loan is paid out' } });
     let accounts = (await data(me, ['records:accounts'])).records.accounts;
@@ -85,7 +85,7 @@ test.describe('APP-04 Banking journeys', { tag: ['@client', '@APP-04'] }, () => 
     state = await press(me, state, 'continue', { employment: 'Employed full-time', income: 90000, outgoings: 1200 }, (s) => s.screen?.stage === 'offer');
     state = await press(me, state, 'accept', { agree: true }, (s) => s.state === 'waiting');
     const task = await review(state.case.id, 'approve', 'Income verified');
-    expect(task.title).toContain('£20,000.00 over 60 months');
+    expect(task.title).toContain('$20,000.00 over 60 months');
     state = await waitForJourney(me, state.case.id, (s) => s.state === 'done');
     expect(state.case.status).toBe('approved');
     accounts = (await data(me, ['records:accounts'])).records.accounts;
@@ -133,9 +133,9 @@ test.describe('APP-05 Journeys checked by the team', { tag: ['@client', '@review
     const me = Api.as(casey.session);
     let state = await start(me, 'contact_us');
     state = await press(me, state, 'send', { topic: 'Cards', message: 'Can I raise my contactless limit?' }, (s) => s.state === 'waiting');
-    const task = await review(state.case.id, 'answered', 'Yes — Cards → Limits in the app, up to £100.');
+    const task = await review(state.case.id, 'answered', 'Yes — Cards → Limits in the app, up to $100.');
     expect(task.description).toBe('Can I raise my contactless limit?');
     state = await waitForJourney(me, state.case.id, (s) => s.state === 'done');
-    expect(state.message).toMatchObject({ title: 'We answered your message about Cards', body: 'Yes — Cards → Limits in the app, up to £100.' });
+    expect(state.message).toMatchObject({ title: 'We answered your message about Cards', body: 'Yes — Cards → Limits in the app, up to $100.' });
   });
 });

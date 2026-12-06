@@ -45,7 +45,7 @@ test.describe('APP-04 Run a journey: screens, checks, branching, records and mes
     const me = Api.as(casey.session);
     let state = await startJourney(me, 'transfer');
     expect(state).toMatchObject({ state: 'screen', journey: { key: 'transfer' }, stages: [{ key: 'details', status: 'current' }, { key: 'confirm', status: 'todo' }] });
-    expect(state.screen.fields.find((f: any) => f.key === 'fromAccount').options).toEqual(expect.arrayContaining([{ value: 'cur-1', label: 'Everyday account · £1,000.00' }]));
+    expect(state.screen.fields.find((f: any) => f.key === 'fromAccount').options).toEqual(expect.arrayContaining([{ value: 'cur-1', label: 'Everyday account · $1,000.00' }]));
 
     const invalid = await submitScreen(me, state, 'continue', { fromAccount: 'cur-1' });
     expectStatus(invalid, 422);
@@ -56,18 +56,18 @@ test.describe('APP-04 Run a journey: screens, checks, branching, records and mes
     // More than the balance: the workflow branches to a "not possible" screen.
     state = (await submitScreen(me, state, 'continue', { fromAccount: 'cur-1', toAccount: 'sav-1', amount: 5000 })).body;
     state = state.screen?.title === "We can't make this transfer" ? state : await waitForJourney(me, state.case.id, (s) => s.screen?.title === "We can't make this transfer");
-    expect(state.screen.content).toContain('£1,000.00 available in your Everyday account');
+    expect(state.screen.content).toContain('$1,000.00 available in your Everyday account');
     state = (await submitScreen(me, state, 'back')).body;
     state = state.screen?.fields?.length ? state : await waitForJourney(me, state.case.id, (s) => s.screen?.fields?.length > 0);
     expect(state.screen.values).toMatchObject({ fromAccount: 'cur-1', toAccount: 'sav-1', amount: 5000 });
 
     state = (await submitScreen(me, state, 'continue', { fromAccount: 'cur-1', toAccount: 'sav-1', amount: 250.5, reference: 'Holiday' })).body;
     state = state.screen?.stage === 'confirm' ? state : await waitForJourney(me, state.case.id, (s) => s.screen?.stage === 'confirm');
-    expect(state.screen.content).toContain('£250.50');
+    expect(state.screen.content).toContain('$250.50');
     expect(state.stages.map((s: any) => s.status)).toEqual(['done', 'current']);
     state = (await submitScreen(me, state, 'move')).body;
     state = state.state === 'done' ? state : await waitForJourney(me, state.case.id, (s) => s.state === 'done');
-    expect(state).toMatchObject({ case: { status: 'completed', outcome: 'transferred' }, message: { title: 'Money moved', body: '£250.50 is now in your Rainy day saver.' } });
+    expect(state).toMatchObject({ case: { status: 'completed', outcome: 'transferred' }, message: { title: 'Money moved', body: '$250.50 is now in your Rainy day saver.' } });
 
     const data = (await me.post('/me/app/data', { sources: ['records:accounts', 'records:transactions', 'notifications', 'cases'] })).body;
     expect(Object.fromEntries(data.records.accounts.map((a: any) => [a.key, a.balance]))).toEqual({ 'cur-1': 749.5, 'sav-1': 450.5 });

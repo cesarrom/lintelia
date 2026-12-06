@@ -56,31 +56,31 @@ test.describe('APP-12 Pay with a QR code: the API reads the code again', { tag: 
     state = (await submitScreen(me, state, 'continue', { code: withAmount, amount: 999 })).body;
     state = await until(me, state, (s) => s.screen?.stage === 'confirm');
     expect(state.screen.title).toBe('Pay Corner Cafe');
-    expect(state.screen.content).toContain('**£12.50** to **Corner Cafe**, London');
+    expect(state.screen.content).toContain('**$12.50** to **Corner Cafe**, London');
 
     // Another currency: the workflow explains, the client scans another code.
     state = (await submitScreen(me, state, 'back')).body;
     state = await until(me, state, (s) => s.screen?.title === 'Scan to pay');
-    state = (await submitScreen(me, state, 'continue', { code: emvPayload({ payee: 'NYC Deli', city: 'New York', account: 'DELI', amount: 5, currency: 'USD', country: 'US' }) })).body;
+    state = (await submitScreen(me, state, 'continue', { code: emvPayload({ payee: 'NYC Deli', city: 'New York', account: 'DELI', amount: 5, currency: 'GBP', country: 'US' }) })).body;
     state = await until(me, state, (s) => s.screen?.title === "We can't make this payment");
-    expect(state.screen.content).toContain('asks for a payment in USD');
+    expect(state.screen.content).toContain('asks for a payment in GBP');
     state = (await submitScreen(me, state, 'again')).body;
     state = await until(me, state, (s) => s.screen?.title === 'Scan to pay');
 
     // More than the balance.
     state = (await submitScreen(me, state, 'continue', { code: open, amount: 5000 })).body;
     state = await until(me, state, (s) => s.screen?.title === "We can't make this payment");
-    expect(state.screen.content).toContain('more than the £1,000.00 in your Everyday account');
+    expect(state.screen.content).toContain('more than the $1,000.00 in your Everyday account');
     state = (await submitScreen(me, state, 'again')).body;
     state = await until(me, state, (s) => s.screen?.title === 'Scan to pay');
 
     // The amount typed, a note and a category; pay.
     state = (await submitScreen(me, state, 'continue', { code: open, amount: 40, note: 'Flowers', category: 'Shopping' })).body;
     state = await until(me, state, (s) => s.screen?.stage === 'confirm');
-    expect(state.screen.content).toContain('**£40.00** to **Market Stall**, Bristol');
+    expect(state.screen.content).toContain('**$40.00** to **Market Stall**, Bristol');
     state = (await submitScreen(me, state, 'pay')).body;
     state = await until(me, state, (s) => s.state === 'done');
-    expect(state).toMatchObject({ case: { status: 'completed', outcome: 'paid' }, message: { title: 'Paid Market Stall', body: '£40.00 from your Everyday account.' } });
+    expect(state).toMatchObject({ case: { status: 'completed', outcome: 'paid' }, message: { title: 'Paid Market Stall', body: '$40.00 from your Everyday account.' } });
 
     const data = (await me.post('/me/app/data', { sources: ['records:accounts', 'records:transactions'] })).body;
     expect(data.records.accounts.find((a: any) => a.key === 'cur-1').balance).toBe(960);
@@ -88,7 +88,7 @@ test.describe('APP-12 Pay with a QR code: the API reads the code again', { tag: 
 
     // What the code said is in the case, for the back office and later steps.
     const kase = (await Api.as(inst.bank.admin).get(`/cases/${state.case.id}`)).body;
-    expect(kase.data.codeDetails).toMatchObject({ format: 'emv', valid: true, payee: 'Market Stall', city: 'Bristol', account: 'STALL-7', currency: 'GBP' });
+    expect(kase.data.codeDetails).toMatchObject({ format: 'emv', valid: true, payee: 'Market Stall', city: 'Bristol', account: 'STALL-7', currency: 'USD' });
   });
 });
 

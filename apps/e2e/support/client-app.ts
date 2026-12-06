@@ -74,12 +74,12 @@ export async function bankingCustomer(bank: TenantHandle, system: Api, opts: { n
   expectStatus(await system.patch(`/clients/ext:${externalId}/profile`, { addSegments: ['customer'] }), 200);
   expectStatus(await system.put(`/clients/ext:${externalId}/records/accounts`, {
     records: [
-      { key: 'cur-1', data: { name: 'Everyday account', type: 'current', number: '•• 1111', balance: opts.current ?? 1500, currency: 'GBP', status: 'active' } },
-      { key: 'sav-1', data: { name: 'Rainy day saver', type: 'savings', number: '•• 2222', balance: opts.savings ?? 500, currency: 'GBP', rate: 3.1, status: 'active' } },
+      { key: 'cur-1', data: { name: 'Everyday account', type: 'current', number: '•• 1111', balance: opts.current ?? 1500, currency: 'USD', status: 'active' } },
+      { key: 'sav-1', data: { name: 'Rainy day saver', type: 'savings', number: '•• 2222', balance: opts.savings ?? 500, currency: 'USD', rate: 3.1, status: 'active' } },
     ],
   }), 200);
   expectStatus(await system.put(`/clients/ext:${externalId}/records/cards/card-1`, { data: { name: 'Debit card', type: 'debit', network: 'visa', last4: '4242', status: 'active', expiry: '09/29', holder: opts.name ?? 'Casey Customer' } }), 200);
-  expectStatus(await system.put(`/clients/ext:${externalId}/records/transactions/tx-1`, { data: { account: 'cur-1', date: new Date().toISOString(), description: 'Coffee House', amount: -3.2, currency: 'GBP', category: 'Dining out' } }), 200);
+  expectStatus(await system.put(`/clients/ext:${externalId}/records/transactions/tx-1`, { data: { account: 'cur-1', date: new Date().toISOString(), description: 'Coffee House', amount: -3.2, currency: 'USD', category: 'Dining out' } }), 200);
   if (opts.acceptedTerms !== false) expectStatus(await Api.as(session).post('/me/app/consents', { consents: BANKING_CONSENTS }), [200, 201]);
   return { session, clientId, externalId, email };
 }

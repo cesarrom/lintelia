@@ -50,14 +50,14 @@ test.describe('APP-12 Pay with a QR code in the app', { tag: ['@client', '@APP-1
     await expect(overlay.getByTestId('field-amount')).toHaveCount(0);
     await overlay.getByTestId('scan-photo').setInputFiles(qrImage(CAFE));
     await expect(overlay.getByTestId('scan-result')).toContainText('Pay Corner Cafe');
-    await expect(overlay.getByTestId('scan-amount')).toHaveText('£12.50');
+    await expect(overlay.getByTestId('scan-amount')).toHaveText('$12.50');
     await expect(overlay.getByTestId('field-note')).toBeVisible();
     await expect(overlay.getByTestId('field-amount')).toHaveCount(0); // the code carries its amount
 
     // The code has everything: the screen continues by itself after a short countdown.
     await expect(overlay.getByTestId('auto-submit')).toContainText('Continue in');
     await expect(overlay.getByTestId('screen-title')).toHaveText('Pay Corner Cafe', { timeout: 20_000 });
-    await expect(overlay.getByTestId('screen-content')).toContainText('£12.50 to Corner Cafe, London');
+    await expect(overlay.getByTestId('screen-content')).toContainText('$12.50 to Corner Cafe, London');
     await overlay.getByTestId('screen-button-pay').click();
     await expect(overlay.getByTestId('journey-done-title')).toHaveText('Paid Corner Cafe', { timeout: 30_000 });
     await overlay.getByTestId('journey-finish').click();
@@ -65,7 +65,7 @@ test.describe('APP-12 Pay with a QR code in the app', { tag: ['@client', '@APP-1
     // Done: the overlay closes on the accounts page, with the new balance and the payment.
     await expect(overlay).toHaveCount(0);
     await expect(page).toHaveURL(/\/portal\/p\/accounts$/);
-    await expect(page.locator('[data-account="cur-1"]').getByTestId('account-balance')).toHaveText('£987.50');
+    await expect(page.locator('[data-account="cur-1"]').getByTestId('account-balance')).toHaveText('$987.50');
     await expect(page.getByTestId('transaction').filter({ hasText: 'Corner Cafe' })).toHaveCount(1);
     // The accounts page also shows the client's own code, to get paid.
     await expect(page.getByTestId('qr-code').getByTestId('qr-svg')).toHaveAttribute('data-payload', /^000201.*Casey Customer/);
@@ -85,7 +85,7 @@ test.describe('APP-12 Pay with a QR code in the app', { tag: ['@client', '@APP-1
     await overlay.getByTestId('scan-manual').fill(STALL);
     await overlay.getByTestId('scan-manual-use').click();
     await expect(overlay.getByTestId('scan-result')).toContainText('Pay Market Stall');
-    await expect(overlay.getByTestId('currency-amount')).toHaveText('£');
+    await expect(overlay.getByTestId('currency-amount')).toHaveText('$');
     // Note and category share a row (half-width fields).
     const note = await overlay.getByTestId('field-note').boundingBox();
     const category = await overlay.getByTestId('field-category').boundingBox();
@@ -150,7 +150,7 @@ test.describe('APP-12 Pay with a QR code in the app', { tag: ['@client', '@APP-1
       await expect(overlay).toHaveAttribute('data-mode', 'fullscreen', { timeout: 20_000 });
       await overlay.getByTestId('scan-camera').click();
       await expect(overlay.getByTestId('scan-result')).toContainText('Pay Bakery', { timeout: 20_000 });
-      await expect(overlay.getByTestId('scan-amount')).toHaveText('£3.20');
+      await expect(overlay.getByTestId('scan-amount')).toHaveText('$3.20');
       await expect(overlay.getByTestId('screen-title')).toHaveText('Pay Bakery', { timeout: 15_000 });
       await overlay.getByTestId('screen-button-pay').click();
       await expect(overlay.getByTestId('journey-done-title')).toHaveText('Paid Bakery', { timeout: 30_000 });
@@ -188,10 +188,10 @@ test.describe('APP-12 Designers brand the app', { tag: ['@flow-designer', '@APP-
     await settings.getByLabel('Accent colour', { exact: true }).fill('#be185d');
     await expect(settings.locator('[data-check="accent"]')).toHaveAttribute('data-ok', 'true');
 
-    // Region: amounts in US dollars.
+    // Region: amounts in pounds.
     await page.getByTestId('studio-setting').filter({ hasText: 'Region' }).click();
-    await page.getByTestId('settings-inspector').getByLabel('Currency').selectOption('USD');
-    await expect(preview.getByTestId('hero-value')).toContainText('$');
+    await page.getByTestId('settings-inspector').getByLabel('Currency').selectOption('GBP');
+    await expect(preview.getByTestId('hero-value')).toContainText('£');
 
     // Journeys: how they open.
     await page.getByTestId('studio-tab-journeys').click();
@@ -209,7 +209,7 @@ test.describe('APP-12 Screens with sliders, calculated values, conditional field
     const workflowId = await publishWorkflow(designer, screenBlocksWorkflowYaml(`Screen blocks UI ${Date.now()}`));
     const draft = structuredClone((await designer.get('/client-apps/current')).body.draft);
     draft.journeys.blocks = { workflowId, title: 'Your loan', inputs: [], stages: [], hidden: true, presentation: { mode: 'dialog', size: 'lg' } };
-    draft.currency = 'GBP'; // whatever the branding test left in the draft
+    draft.currency = 'USD'; // whatever the branding test left in the draft
     expectStatus(await designer.put('/client-apps/current/draft', { definition: draft }), 200);
     expectStatus(await designer.post('/client-apps/current/publish'), 200);
 
@@ -223,16 +223,16 @@ test.describe('APP-12 Screens with sliders, calculated values, conditional field
     // The slider starts at its minimum; the monthly payment follows it; a long term asks why.
     const slider = overlay.getByRole('slider');
     await expect(overlay.getByTestId('slider-value-months')).toHaveText('6');
-    await expect(overlay.getByTestId('display-monthly')).toHaveText('£1,000.00');
+    await expect(overlay.getByTestId('display-monthly')).toHaveText('$1,000.00');
     await slider.focus();
     await page.keyboard.press('End');
     await expect(overlay.getByTestId('slider-value-months')).toHaveText('60');
-    await expect(overlay.getByTestId('display-monthly')).toHaveText('£100.00');
+    await expect(overlay.getByTestId('display-monthly')).toHaveText('$100.00');
     await expect(overlay.getByTestId('field-reason')).toBeVisible();
     await page.keyboard.press('Home');
     for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowRight');
     await expect(overlay.getByTestId('slider-value-months')).toHaveText('24');
-    await expect(overlay.getByTestId('display-monthly')).toHaveText('£250.00');
+    await expect(overlay.getByTestId('display-monthly')).toHaveText('$250.00');
     await expect(overlay.getByTestId('field-reason')).toHaveCount(0);
 
     // Format rules, checked in the app before anything is sent.

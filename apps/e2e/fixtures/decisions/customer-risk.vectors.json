@@ -1,0 +1,1539 @@
+{
+ "template": "customer-risk",
+ "model": "Customer risk rating",
+ "vectors": [
+  {
+   "name": "salaried client",
+   "inputs": {
+    "Customer Type": "individual",
+    "Country Risk": "low",
+    "PEP Status": "none",
+    "Sanctions Match": false,
+    "Adverse Media": false,
+    "Products": [
+     "checking account"
+    ],
+    "Monthly Turnover": 3200,
+    "Channel": "branch",
+    "Ownership Layers": null,
+    "Onboarding Date": "2025-02-10"
+   },
+   "expected": {
+    "v1": {
+     "Risk Score": 5,
+     "Risk Rating": "low",
+     "Due Diligence": "simplified",
+     "Required Documents": [
+      "identity"
+     ],
+     "Next Review": "2030-02-10"
+    },
+    "v2": {
+     "Risk Score": 5,
+     "Risk Rating": "low",
+     "Due Diligence": "simplified",
+     "Required Documents": [
+      "identity"
+     ],
+     "Next Review": "2030-02-10"
+    },
+    "v3": {
+     "Risk Score": 5,
+     "Risk Rating": "low",
+     "Due Diligence": "simplified",
+     "Required Documents": [
+      "identity"
+     ],
+     "Next Review": "2030-02-10"
+    }
+   }
+  },
+  {
+   "name": "no products",
+   "inputs": {
+    "Customer Type": "individual",
+    "Country Risk": "low",
+    "PEP Status": "none",
+    "Sanctions Match": false,
+    "Adverse Media": false,
+    "Products": [],
+    "Monthly Turnover": 3200,
+    "Channel": "branch",
+    "Ownership Layers": null,
+    "Onboarding Date": "2025-02-10"
+   },
+   "expected": {
+    "v1": {
+     "Risk Score": 0,
+     "Risk Rating": "low",
+     "Due Diligence": "simplified",
+     "Required Documents": [
+      "identity"
+     ],
+     "Next Review": "2030-02-10"
+    },
+    "v2": {
+     "Risk Score": 0,
+     "Risk Rating": "low",
+     "Due Diligence": "simplified",
+     "Required Documents": [
+      "identity"
+     ],
+     "Next Review": "2030-02-10"
+    },
+    "v3": {
+     "Risk Score": 0,
+     "Risk Rating": "low",
+     "Due Diligence": "simplified",
+     "Required Documents": [
+      "identity"
+     ],
+     "Next Review": "2030-02-10"
+    }
+   }
+  },
+  {
+   "name": "savings only",
+   "inputs": {
+    "Customer Type": "individual",
+    "Country Risk": "low",
+    "PEP Status": "none",
+    "Sanctions Match": false,
+    "Adverse Media": false,
+    "Products": [
+     "savings"
+    ],
+    "Monthly Turnover": 3200,
+    "Channel": "branch",
+    "Ownership Layers": null,
+    "Onboarding Date": "2025-02-10"
+   },
+   "expected": {
+    "v1": {
+     "Risk Score": 2,
+     "Risk Rating": "low",
+     "Due Diligence": "simplified",
+     "Required Documents": [
+      "identity"
+     ],
+     "Next Review": "2030-02-10"
+    },
+    "v2": {
+     "Risk Score": 2,
+     "Risk Rating": "low",
+     "Due Diligence": "simplified",
+     "Required Documents": [
+      "identity"
+     ],
+     "Next Review": "2030-02-10"
+    },
+    "v3": {
+     "Risk Score": 2,
+     "Risk Rating": "low",
+     "Due Diligence": "simplified",
+     "Required Documents": [
+      "identity"
+     ],
+     "Next Review": "2030-02-10"
+    }
+   }
+  },
+  {
+   "name": "the riskiest product counts once",
+   "inputs": {
+    "Customer Type": "individual",
+    "Country Risk": "low",
+    "PEP Status": "none",
+    "Sanctions Match": false,
+    "Adverse Media": false,
+    "Products": [
+     "savings",
+     "checking account",
+     "crypto"
+    ],
+    "Monthly Turnover": 3200,
+    "Channel": "branch",
+    "Ownership Layers": null,
+    "Onboarding Date": "2025-02-10"
+   },
+   "expected": {
+    "v1": {
+     "Risk Score": 30,
+     "Risk Rating": "medium",
+     "Due Diligence": "standard",
+     "Required Documents": [
+      "identity",
+      "proof_of_address"
+     ],
+     "Next Review": "2028-02-10"
+    },
+    "v2": {
+     "Risk Score": 30,
+     "Risk Rating": "medium",
+     "Due Diligence": "standard",
+     "Required Documents": [
+      "identity",
+      "proof_of_address"
+     ],
+     "Next Review": "2028-02-10"
+    },
+    "v3": {
+     "Risk Score": 30,
+     "Risk Rating": "medium",
+     "Due Diligence": "standard",
+     "Required Documents": [
+      "identity",
+      "proof_of_address"
+     ],
+     "Next Review": "2028-02-10"
+    }
+   }
+  },
+  {
+   "name": "unknown product counts nothing",
+   "inputs": {
+    "Customer Type": "individual",
+    "Country Risk": "low",
+    "PEP Status": "none",
+    "Sanctions Match": false,
+    "Adverse Media": false,
+    "Products": [
+     "vault"
+    ],
+    "Monthly Turnover": 3200,
+    "Channel": "branch",
+    "Ownership Layers": null,
+    "Onboarding Date": "2025-02-10"
+   },
+   "expected": {
+    "v1": {
+     "Risk Score": 0,
+     "Risk Rating": "low",
+     "Due Diligence": "simplified",
+     "Required Documents": [
+      "identity"
+     ],
+     "Next Review": "2030-02-10"
+    },
+    "v2": {
+     "Risk Score": 0,
+     "Risk Rating": "low",
+     "Due Diligence": "simplified",
+     "Required Documents": [
+      "identity"
+     ],
+     "Next Review": "2030-02-10"
+    },
+    "v3": {
+     "Risk Score": 0,
+     "Risk Rating": "low",
+     "Due Diligence": "simplified",
+     "Required Documents": [
+      "identity"
+     ],
+     "Next Review": "2030-02-10"
+    }
+   }
+  },
+  {
+   "name": "medium country, online",
+   "inputs": {
+    "Customer Type": "individual",
+    "Country Risk": "medium",
+    "PEP Status": "none",
+    "Sanctions Match": false,
+    "Adverse Media": false,
+    "Products": [
+     "checking account"
+    ],
+    "Monthly Turnover": 3200,
+    "Channel": "online",
+    "Ownership Layers": null,
+    "Onboarding Date": "2025-02-10"
+   },
+   "expected": {
+    "v1": {
+     "Risk Score": 18,
+     "Risk Rating": "low",
+     "Due Diligence": "simplified",
+     "Required Documents": [
+      "identity"
+     ],
+     "Next Review": "2030-02-10"
+    },
+    "v2": {
+     "Risk Score": 18,
+     "Risk Rating": "low",
+     "Due Diligence": "simplified",
+     "Required Documents": [
+      "identity"
+     ],
+     "Next Review": "2030-02-10"
+    },
+    "v3": {
+     "Risk Score": 18,
+     "Risk Rating": "low",
+     "Due Diligence": "simplified",
+     "Required Documents": [
+      "identity"
+     ],
+     "Next Review": "2030-02-10"
+    }
+   }
+  },
+  {
+   "name": "exactly 20 points: low in v1, medium after",
+   "inputs": {
+    "Customer Type": "individual",
+    "Country Risk": "medium",
+    "PEP Status": "none",
+    "Sanctions Match": false,
+    "Adverse Media": false,
+    "Products": [
+     "checking account"
+    ],
+    "Monthly Turnover": 10000,
+    "Channel": "branch",
+    "Ownership Layers": null,
+    "Onboarding Date": "2025-02-10"
+   },
+   "expected": {
+    "v1": {
+     "Risk Score": 20,
+     "Risk Rating": "low",
+     "Due Diligence": "simplified",
+     "Required Documents": [
+      "identity"
+     ],
+     "Next Review": "2030-02-10"
+    },
+    "v2": {
+     "Risk Score": 20,
+     "Risk Rating": "medium",
+     "Due Diligence": "standard",
+     "Required Documents": [
+      "identity",
+      "proof_of_address"
+     ],
+     "Next Review": "2028-02-10"
+    },
+    "v3": {
+     "Risk Score": 20,
+     "Risk Rating": "medium",
+     "Due Diligence": "standard",
+     "Required Documents": [
+      "identity",
+      "proof_of_address"
+     ],
+     "Next Review": "2028-02-10"
+    }
+   }
+  },
+  {
+   "name": "24 points, one short of v1's medium",
+   "inputs": {
+    "Customer Type": "company",
+    "Country Risk": "low",
+    "PEP Status": "none",
+    "Sanctions Match": false,
+    "Adverse Media": false,
+    "Products": [
+     "savings"
+    ],
+    "Monthly Turnover": 9999.99,
+    "Channel": "introducer",
+    "Ownership Layers": 0,
+    "Onboarding Date": "2025-02-10"
+   },
+   "expected": {
+    "v1": {
+     "Risk Score": 22,
+     "Risk Rating": "low",
+     "Due Diligence": "standard",
+     "Required Documents": [
+      "identity",
+      "proof_of_address",
+      "company_registry",
+      "beneficial_owners"
+     ],
+     "Next Review": "2030-02-10"
+    },
+    "v2": {
+     "Risk Score": 22,
+     "Risk Rating": "medium",
+     "Due Diligence": "standard",
+     "Required Documents": [
+      "identity",
+      "proof_of_address",
+      "company_registry",
+      "beneficial_owners"
+     ],
+     "Next Review": "2028-02-10"
+    },
+    "v3": {
+     "Risk Score": 22,
+     "Risk Rating": "medium",
+     "Due Diligence": "standard",
+     "Required Documents": [
+      "identity",
+      "proof_of_address",
+      "company_registry",
+      "beneficial_owners"
+     ],
+     "Next Review": "2028-02-10"
+    }
+   }
+  },
+  {
+   "name": "25 points: medium",
+   "inputs": {
+    "Customer Type": "company",
+    "Country Risk": "low",
+    "PEP Status": "none",
+    "Sanctions Match": false,
+    "Adverse Media": false,
+    "Products": [
+     "checking account"
+    ],
+    "Monthly Turnover": 3200,
+    "Channel": "introducer",
+    "Ownership Layers": 0,
+    "Onboarding Date": "2025-02-10"
+   },
+   "expected": {
+    "v1": {
+     "Risk Score": 25,
+     "Risk Rating": "medium",
+     "Due Diligence": "standard",
+     "Required Documents": [
+      "identity",
+      "proof_of_address",
+      "company_registry",
+      "beneficial_owners"
+     ],
+     "Next Review": "2028-02-10"
+    },
+    "v2": {
+     "Risk Score": 25,
+     "Risk Rating": "medium",
+     "Due Diligence": "standard",
+     "Required Documents": [
+      "identity",
+      "proof_of_address",
+      "company_registry",
+      "beneficial_owners"
+     ],
+     "Next Review": "2028-02-10"
+    },
+    "v3": {
+     "Risk Score": 25,
+     "Risk Rating": "medium",
+     "Due Diligence": "standard",
+     "Required Documents": [
+      "identity",
+      "proof_of_address",
+      "company_registry",
+      "beneficial_owners"
+     ],
+     "Next Review": "2028-02-10"
+    }
+   }
+  },
+  {
+   "name": "60 points: high",
+   "inputs": {
+    "Customer Type": "company",
+    "Country Risk": "medium",
+    "PEP Status": "none",
+    "Sanctions Match": false,
+    "Adverse Media": true,
+    "Products": [
+     "checking account"
+    ],
+    "Monthly Turnover": 3200,
+    "Channel": "introducer",
+    "Ownership Layers": 2,
+    "Onboarding Date": "2025-02-10"
+   },
+   "expected": {
+    "v1": {
+     "Risk Score": 60,
+     "Risk Rating": "high",
+     "Due Diligence": "enhanced",
+     "Required Documents": [
+      "identity",
+      "proof_of_address",
+      "company_registry",
+      "beneficial_owners",
+      "source_of_funds"
+     ],
+     "Next Review": "2026-02-10"
+    },
+    "v2": {
+     "Risk Score": 60,
+     "Risk Rating": "high",
+     "Due Diligence": "enhanced",
+     "Required Documents": [
+      "identity",
+      "proof_of_address",
+      "company_registry",
+      "beneficial_owners",
+      "source_of_funds"
+     ],
+     "Next Review": "2026-02-10"
+    },
+    "v3": {
+     "Risk Score": 75,
+     "Risk Rating": "high",
+     "Due Diligence": "enhanced",
+     "Required Documents": [
+      "identity",
+      "proof_of_address",
+      "company_registry",
+      "beneficial_owners",
+      "source_of_funds"
+     ],
+     "Next Review": "2025-11-10"
+    }
+   }
+  },
+  {
+   "name": "59.99 turnover threshold",
+   "inputs": {
+    "Customer Type": "individual",
+    "Country Risk": "low",
+    "PEP Status": "none",
+    "Sanctions Match": false,
+    "Adverse Media": false,
+    "Products": [
+     "private banking"
+    ],
+    "Monthly Turnover": 49999.99,
+    "Channel": "branch",
+    "Ownership Layers": null,
+    "Onboarding Date": "2025-02-10"
+   },
+   "expected": {
+    "v1": {
+     "Risk Score": 25,
+     "Risk Rating": "medium",
+     "Due Diligence": "standard",
+     "Required Documents": [
+      "identity",
+      "proof_of_address"
+     ],
+     "Next Review": "2028-02-10"
+    },
+    "v2": {
+     "Risk Score": 25,
+     "Risk Rating": "medium",
+     "Due Diligence": "standard",
+     "Required Documents": [
+      "identity",
+      "proof_of_address"
+     ],
+     "Next Review": "2028-02-10"
+    },
+    "v3": {
+     "Risk Score": 25,
+     "Risk Rating": "medium",
+     "Due Diligence": "standard",
+     "Required Documents": [
+      "identity",
+      "proof_of_address"
+     ],
+     "Next Review": "2028-02-10"
+    }
+   }
+  },
+  {
+   "name": "50,000 turnover",
+   "inputs": {
+    "Customer Type": "individual",
+    "Country Risk": "low",
+    "PEP Status": "none",
+    "Sanctions Match": false,
+    "Adverse Media": false,
+    "Products": [
+     "private banking"
+    ],
+    "Monthly Turnover": 50000,
+    "Channel": "branch",
+    "Ownership Layers": null,
+    "Onboarding Date": "2025-02-10"
+   },
+   "expected": {
+    "v1": {
+     "Risk Score": 35,
+     "Risk Rating": "medium",
+     "Due Diligence": "standard",
+     "Required Documents": [
+      "identity",
+      "proof_of_address"
+     ],
+     "Next Review": "2028-02-10"
+    },
+    "v2": {
+     "Risk Score": 35,
+     "Risk Rating": "medium",
+     "Due Diligence": "standard",
+     "Required Documents": [
+      "identity",
+      "proof_of_address"
+     ],
+     "Next Review": "2028-02-10"
+    },
+    "v3": {
+     "Risk Score": 35,
+     "Risk Rating": "medium",
+     "Due Diligence": "standard",
+     "Required Documents": [
+      "identity",
+      "proof_of_address"
+     ],
+     "Next Review": "2028-02-10"
+    }
+   }
+  },
+  {
+   "name": "domestic PEP",
+   "inputs": {
+    "Customer Type": "individual",
+    "Country Risk": "low",
+    "PEP Status": "domestic",
+    "Sanctions Match": false,
+    "Adverse Media": false,
+    "Products": [
+     "checking account"
+    ],
+    "Monthly Turnover": 3200,
+    "Channel": "branch",
+    "Ownership Layers": null,
+    "Onboarding Date": "2025-02-10"
+   },
+   "expected": {
+    "v1": {
+     "Risk Score": 30,
+     "Risk Rating": "medium",
+     "Due Diligence": "standard",
+     "Required Documents": [
+      "identity",
+      "proof_of_address"
+     ],
+     "Next Review": "2028-02-10"
+    },
+    "v2": {
+     "Risk Score": 30,
+     "Risk Rating": "medium",
+     "Due Diligence": "standard",
+     "Required Documents": [
+      "identity",
+      "proof_of_address"
+     ],
+     "Next Review": "2028-02-10"
+    },
+    "v3": {
+     "Risk Score": 30,
+     "Risk Rating": "medium",
+     "Due Diligence": "standard",
+     "Required Documents": [
+      "identity",
+      "proof_of_address"
+     ],
+     "Next Review": "2028-02-10"
+    }
+   }
+  },
+  {
+   "name": "foreign PEP is high by law",
+   "inputs": {
+    "Customer Type": "individual",
+    "Country Risk": "low",
+    "PEP Status": "foreign",
+    "Sanctions Match": false,
+    "Adverse Media": false,
+    "Products": [
+     "checking account"
+    ],
+    "Monthly Turnover": 3200,
+    "Channel": "branch",
+    "Ownership Layers": null,
+    "Onboarding Date": "2025-02-10"
+   },
+   "expected": {
+    "v1": {
+     "Risk Score": 45,
+     "Risk Rating": "high",
+     "Due Diligence": "enhanced",
+     "Required Documents": [
+      "identity",
+      "proof_of_address",
+      "source_of_funds",
+      "source_of_wealth"
+     ],
+     "Next Review": "2025-08-10"
+    },
+    "v2": {
+     "Risk Score": 45,
+     "Risk Rating": "high",
+     "Due Diligence": "enhanced",
+     "Required Documents": [
+      "identity",
+      "proof_of_address",
+      "source_of_funds",
+      "source_of_wealth"
+     ],
+     "Next Review": "2025-08-10"
+    },
+    "v3": {
+     "Risk Score": 45,
+     "Risk Rating": "high",
+     "Due Diligence": "enhanced",
+     "Required Documents": [
+      "identity",
+      "proof_of_address",
+      "source_of_funds",
+      "source_of_wealth"
+     ],
+     "Next Review": "2025-08-10"
+    }
+   }
+  },
+  {
+   "name": "associate in a high-risk country is high by law",
+   "inputs": {
+    "Customer Type": "individual",
+    "Country Risk": "high",
+    "PEP Status": "associate",
+    "Sanctions Match": false,
+    "Adverse Media": false,
+    "Products": [
+     "checking account"
+    ],
+    "Monthly Turnover": 3200,
+    "Channel": "branch",
+    "Ownership Layers": null,
+    "Onboarding Date": "2025-02-10"
+   },
+   "expected": {
+    "v1": {
+     "Risk Score": 60,
+     "Risk Rating": "high",
+     "Due Diligence": "enhanced",
+     "Required Documents": [
+      "identity",
+      "proof_of_address",
+      "source_of_funds",
+      "source_of_wealth"
+     ],
+     "Next Review": "2025-08-10"
+    },
+    "v2": {
+     "Risk Score": 65,
+     "Risk Rating": "high",
+     "Due Diligence": "enhanced",
+     "Required Documents": [
+      "identity",
+      "proof_of_address",
+      "source_of_funds",
+      "source_of_wealth"
+     ],
+     "Next Review": "2025-08-10"
+    },
+    "v3": {
+     "Risk Score": 65,
+     "Risk Rating": "high",
+     "Due Diligence": "enhanced",
+     "Required Documents": [
+      "identity",
+      "proof_of_address",
+      "source_of_funds",
+      "source_of_wealth"
+     ],
+     "Next Review": "2025-08-10"
+    }
+   }
+  },
+  {
+   "name": "high-risk country alone",
+   "inputs": {
+    "Customer Type": "individual",
+    "Country Risk": "high",
+    "PEP Status": "none",
+    "Sanctions Match": false,
+    "Adverse Media": false,
+    "Products": [
+     "checking account"
+    ],
+    "Monthly Turnover": 3200,
+    "Channel": "branch",
+    "Ownership Layers": null,
+    "Onboarding Date": "2025-02-10"
+   },
+   "expected": {
+    "v1": {
+     "Risk Score": 35,
+     "Risk Rating": "medium",
+     "Due Diligence": "standard",
+     "Required Documents": [
+      "identity",
+      "proof_of_address"
+     ],
+     "Next Review": "2028-02-10"
+    },
+    "v2": {
+     "Risk Score": 40,
+     "Risk Rating": "medium",
+     "Due Diligence": "standard",
+     "Required Documents": [
+      "identity",
+      "proof_of_address"
+     ],
+     "Next Review": "2028-02-10"
+    },
+    "v3": {
+     "Risk Score": 40,
+     "Risk Rating": "medium",
+     "Due Diligence": "standard",
+     "Required Documents": [
+      "identity",
+      "proof_of_address"
+     ],
+     "Next Review": "2028-02-10"
+    }
+   }
+  },
+  {
+   "name": "sanctions",
+   "inputs": {
+    "Customer Type": "individual",
+    "Country Risk": "low",
+    "PEP Status": "none",
+    "Sanctions Match": true,
+    "Adverse Media": false,
+    "Products": [
+     "checking account"
+    ],
+    "Monthly Turnover": 3200,
+    "Channel": "branch",
+    "Ownership Layers": null,
+    "Onboarding Date": "2025-02-10"
+   },
+   "expected": {
+    "v1": {
+     "Risk Score": 5,
+     "Risk Rating": "unacceptable",
+     "Due Diligence": "refuse",
+     "Required Documents": [],
+     "Next Review": null
+    },
+    "v2": {
+     "Risk Score": 5,
+     "Risk Rating": "unacceptable",
+     "Due Diligence": "refuse",
+     "Required Documents": [],
+     "Next Review": null
+    },
+    "v3": {
+     "Risk Score": 5,
+     "Risk Rating": "unacceptable",
+     "Due Diligence": "refuse",
+     "Required Documents": [],
+     "Next Review": null
+    }
+   }
+  },
+  {
+   "name": "prohibited country",
+   "inputs": {
+    "Customer Type": "individual",
+    "Country Risk": "prohibited",
+    "PEP Status": "none",
+    "Sanctions Match": false,
+    "Adverse Media": false,
+    "Products": [
+     "checking account"
+    ],
+    "Monthly Turnover": 3200,
+    "Channel": "branch",
+    "Ownership Layers": null,
+    "Onboarding Date": "2025-02-10"
+   },
+   "expected": {
+    "v1": {
+     "Risk Score": 5,
+     "Risk Rating": "unacceptable",
+     "Due Diligence": "refuse",
+     "Required Documents": [],
+     "Next Review": null
+    },
+    "v2": {
+     "Risk Score": 5,
+     "Risk Rating": "unacceptable",
+     "Due Diligence": "refuse",
+     "Required Documents": [],
+     "Next Review": null
+    },
+    "v3": {
+     "Risk Score": 5,
+     "Risk Rating": "unacceptable",
+     "Due Diligence": "refuse",
+     "Required Documents": [],
+     "Next Review": null
+    }
+   }
+  },
+  {
+   "name": "both, with a foreign PEP",
+   "inputs": {
+    "Customer Type": "individual",
+    "Country Risk": "prohibited",
+    "PEP Status": "foreign",
+    "Sanctions Match": true,
+    "Adverse Media": false,
+    "Products": [
+     "checking account"
+    ],
+    "Monthly Turnover": 3200,
+    "Channel": "branch",
+    "Ownership Layers": null,
+    "Onboarding Date": "2025-02-10"
+   },
+   "expected": {
+    "v1": {
+     "Risk Score": 45,
+     "Risk Rating": "unacceptable",
+     "Due Diligence": "refuse",
+     "Required Documents": [],
+     "Next Review": null
+    },
+    "v2": {
+     "Risk Score": 45,
+     "Risk Rating": "unacceptable",
+     "Due Diligence": "refuse",
+     "Required Documents": [],
+     "Next Review": null
+    },
+    "v3": {
+     "Risk Score": 45,
+     "Risk Rating": "unacceptable",
+     "Due Diligence": "refuse",
+     "Required Documents": [],
+     "Next Review": null
+    }
+   }
+  },
+  {
+   "name": "adverse media on an otherwise low client",
+   "inputs": {
+    "Customer Type": "individual",
+    "Country Risk": "low",
+    "PEP Status": "none",
+    "Sanctions Match": false,
+    "Adverse Media": true,
+    "Products": [
+     "checking account"
+    ],
+    "Monthly Turnover": 3200,
+    "Channel": "branch",
+    "Ownership Layers": null,
+    "Onboarding Date": "2025-02-10"
+   },
+   "expected": {
+    "v1": {
+     "Risk Score": 30,
+     "Risk Rating": "medium",
+     "Due Diligence": "enhanced",
+     "Required Documents": [
+      "identity",
+      "proof_of_address",
+      "source_of_funds"
+     ],
+     "Next Review": "2028-02-10"
+    },
+    "v2": {
+     "Risk Score": 30,
+     "Risk Rating": "medium",
+     "Due Diligence": "enhanced",
+     "Required Documents": [
+      "identity",
+      "proof_of_address",
+      "source_of_funds"
+     ],
+     "Next Review": "2028-02-10"
+    },
+    "v3": {
+     "Risk Score": 45,
+     "Risk Rating": "medium",
+     "Due Diligence": "enhanced",
+     "Required Documents": [
+      "identity",
+      "proof_of_address",
+      "source_of_funds"
+     ],
+     "Next Review": "2028-02-10"
+    }
+   }
+  },
+  {
+   "name": "simple company",
+   "inputs": {
+    "Customer Type": "company",
+    "Country Risk": "low",
+    "PEP Status": "none",
+    "Sanctions Match": false,
+    "Adverse Media": false,
+    "Products": [
+     "checking account"
+    ],
+    "Monthly Turnover": 40000,
+    "Channel": "branch",
+    "Ownership Layers": 1,
+    "Onboarding Date": "2025-02-10"
+   },
+   "expected": {
+    "v1": {
+     "Risk Score": 18,
+     "Risk Rating": "low",
+     "Due Diligence": "standard",
+     "Required Documents": [
+      "identity",
+      "proof_of_address",
+      "company_registry",
+      "beneficial_owners"
+     ],
+     "Next Review": "2030-02-10"
+    },
+    "v2": {
+     "Risk Score": 18,
+     "Risk Rating": "low",
+     "Due Diligence": "standard",
+     "Required Documents": [
+      "identity",
+      "proof_of_address",
+      "company_registry",
+      "beneficial_owners"
+     ],
+     "Next Review": "2030-02-10"
+    },
+    "v3": {
+     "Risk Score": 18,
+     "Risk Rating": "low",
+     "Due Diligence": "standard",
+     "Required Documents": [
+      "identity",
+      "proof_of_address",
+      "company_registry",
+      "beneficial_owners"
+     ],
+     "Next Review": "2030-02-10"
+    }
+   }
+  },
+  {
+   "name": "company with three layers",
+   "inputs": {
+    "Customer Type": "company",
+    "Country Risk": "low",
+    "PEP Status": "none",
+    "Sanctions Match": false,
+    "Adverse Media": false,
+    "Products": [
+     "checking account"
+    ],
+    "Monthly Turnover": 40000,
+    "Channel": "branch",
+    "Ownership Layers": 3,
+    "Onboarding Date": "2025-02-10"
+   },
+   "expected": {
+    "v1": {
+     "Risk Score": 33,
+     "Risk Rating": "medium",
+     "Due Diligence": "standard",
+     "Required Documents": [
+      "identity",
+      "proof_of_address",
+      "company_registry",
+      "beneficial_owners"
+     ],
+     "Next Review": "2028-02-10"
+    },
+    "v2": {
+     "Risk Score": 33,
+     "Risk Rating": "medium",
+     "Due Diligence": "standard",
+     "Required Documents": [
+      "identity",
+      "proof_of_address",
+      "company_registry",
+      "beneficial_owners"
+     ],
+     "Next Review": "2028-02-10"
+    },
+    "v3": {
+     "Risk Score": 33,
+     "Risk Rating": "medium",
+     "Due Diligence": "standard",
+     "Required Documents": [
+      "identity",
+      "proof_of_address",
+      "company_registry",
+      "beneficial_owners"
+     ],
+     "Next Review": "2028-02-10"
+    }
+   }
+  },
+  {
+   "name": "company with trade finance through an introducer",
+   "inputs": {
+    "Customer Type": "company",
+    "Country Risk": "low",
+    "PEP Status": "none",
+    "Sanctions Match": false,
+    "Adverse Media": false,
+    "Products": [
+     "trade finance"
+    ],
+    "Monthly Turnover": 40000,
+    "Channel": "introducer",
+    "Ownership Layers": 1,
+    "Onboarding Date": "2025-02-10"
+   },
+   "expected": {
+    "v1": {
+     "Risk Score": 43,
+     "Risk Rating": "medium",
+     "Due Diligence": "standard",
+     "Required Documents": [
+      "identity",
+      "proof_of_address",
+      "company_registry",
+      "beneficial_owners"
+     ],
+     "Next Review": "2028-02-10"
+    },
+    "v2": {
+     "Risk Score": 43,
+     "Risk Rating": "medium",
+     "Due Diligence": "standard",
+     "Required Documents": [
+      "identity",
+      "proof_of_address",
+      "company_registry",
+      "beneficial_owners"
+     ],
+     "Next Review": "2028-02-10"
+    },
+    "v3": {
+     "Risk Score": 43,
+     "Risk Rating": "medium",
+     "Due Diligence": "standard",
+     "Required Documents": [
+      "identity",
+      "proof_of_address",
+      "company_registry",
+      "beneficial_owners"
+     ],
+     "Next Review": "2028-02-10"
+    }
+   }
+  },
+  {
+   "name": "trust, even low",
+   "inputs": {
+    "Customer Type": "trust",
+    "Country Risk": "low",
+    "PEP Status": "none",
+    "Sanctions Match": false,
+    "Adverse Media": false,
+    "Products": [],
+    "Monthly Turnover": 3200,
+    "Channel": "branch",
+    "Ownership Layers": 0,
+    "Onboarding Date": "2025-02-10"
+   },
+   "expected": {
+    "v1": {
+     "Risk Score": 20,
+     "Risk Rating": "low",
+     "Due Diligence": "enhanced",
+     "Required Documents": [
+      "identity",
+      "proof_of_address",
+      "beneficial_owners",
+      "trust_deed",
+      "source_of_funds"
+     ],
+     "Next Review": "2030-02-10"
+    },
+    "v2": {
+     "Risk Score": 20,
+     "Risk Rating": "medium",
+     "Due Diligence": "enhanced",
+     "Required Documents": [
+      "identity",
+      "proof_of_address",
+      "beneficial_owners",
+      "trust_deed",
+      "source_of_funds"
+     ],
+     "Next Review": "2028-02-10"
+    },
+    "v3": {
+     "Risk Score": 20,
+     "Risk Rating": "medium",
+     "Due Diligence": "enhanced",
+     "Required Documents": [
+      "identity",
+      "proof_of_address",
+      "beneficial_owners",
+      "trust_deed",
+      "source_of_funds"
+     ],
+     "Next Review": "2028-02-10"
+    }
+   }
+  },
+  {
+   "name": "complex trust of a medium country",
+   "inputs": {
+    "Customer Type": "trust",
+    "Country Risk": "medium",
+    "PEP Status": "none",
+    "Sanctions Match": false,
+    "Adverse Media": false,
+    "Products": [
+     "checking account"
+    ],
+    "Monthly Turnover": 75000,
+    "Channel": "branch",
+    "Ownership Layers": 4,
+    "Onboarding Date": "2025-02-10"
+   },
+   "expected": {
+    "v1": {
+     "Risk Score": 65,
+     "Risk Rating": "high",
+     "Due Diligence": "enhanced",
+     "Required Documents": [
+      "identity",
+      "proof_of_address",
+      "beneficial_owners",
+      "trust_deed",
+      "source_of_funds"
+     ],
+     "Next Review": "2026-02-10"
+    },
+    "v2": {
+     "Risk Score": 65,
+     "Risk Rating": "high",
+     "Due Diligence": "enhanced",
+     "Required Documents": [
+      "identity",
+      "proof_of_address",
+      "beneficial_owners",
+      "trust_deed",
+      "source_of_funds"
+     ],
+     "Next Review": "2026-02-10"
+    },
+    "v3": {
+     "Risk Score": 65,
+     "Risk Rating": "high",
+     "Due Diligence": "enhanced",
+     "Required Documents": [
+      "identity",
+      "proof_of_address",
+      "beneficial_owners",
+      "trust_deed",
+      "source_of_funds"
+     ],
+     "Next Review": "2025-11-10"
+    }
+   }
+  },
+  {
+   "name": "money services business: standard, enhanced in v3",
+   "inputs": {
+    "Customer Type": "msb",
+    "Country Risk": "low",
+    "PEP Status": "none",
+    "Sanctions Match": false,
+    "Adverse Media": false,
+    "Products": [
+     "savings"
+    ],
+    "Monthly Turnover": 3200,
+    "Channel": "branch",
+    "Ownership Layers": null,
+    "Onboarding Date": "2025-02-10"
+   },
+   "expected": {
+    "v1": {
+     "Risk Score": 12,
+     "Risk Rating": "low",
+     "Due Diligence": "standard",
+     "Required Documents": [
+      "identity",
+      "proof_of_address",
+      "company_registry",
+      "msb_registration",
+      "beneficial_owners"
+     ],
+     "Next Review": "2030-02-10"
+    },
+    "v2": {
+     "Risk Score": 12,
+     "Risk Rating": "low",
+     "Due Diligence": "standard",
+     "Required Documents": [
+      "identity",
+      "proof_of_address",
+      "company_registry",
+      "msb_registration",
+      "beneficial_owners"
+     ],
+     "Next Review": "2030-02-10"
+    },
+    "v3": {
+     "Risk Score": 12,
+     "Risk Rating": "low",
+     "Due Diligence": "enhanced",
+     "Required Documents": [
+      "identity",
+      "proof_of_address",
+      "company_registry",
+      "msb_registration",
+      "beneficial_owners",
+      "source_of_funds"
+     ],
+     "Next Review": "2030-02-10"
+    }
+   }
+  },
+  {
+   "name": "money services business online in a high-risk country",
+   "inputs": {
+    "Customer Type": "msb",
+    "Country Risk": "high",
+    "PEP Status": "none",
+    "Sanctions Match": false,
+    "Adverse Media": false,
+    "Products": [
+     "checking account"
+    ],
+    "Monthly Turnover": 3200,
+    "Channel": "online",
+    "Ownership Layers": null,
+    "Onboarding Date": "2025-02-10"
+   },
+   "expected": {
+    "v1": {
+     "Risk Score": 48,
+     "Risk Rating": "medium",
+     "Due Diligence": "standard",
+     "Required Documents": [
+      "identity",
+      "proof_of_address",
+      "company_registry",
+      "msb_registration",
+      "beneficial_owners"
+     ],
+     "Next Review": "2028-02-10"
+    },
+    "v2": {
+     "Risk Score": 53,
+     "Risk Rating": "medium",
+     "Due Diligence": "standard",
+     "Required Documents": [
+      "identity",
+      "proof_of_address",
+      "company_registry",
+      "msb_registration",
+      "beneficial_owners"
+     ],
+     "Next Review": "2028-02-10"
+    },
+    "v3": {
+     "Risk Score": 53,
+     "Risk Rating": "medium",
+     "Due Diligence": "enhanced",
+     "Required Documents": [
+      "identity",
+      "proof_of_address",
+      "company_registry",
+      "msb_registration",
+      "beneficial_owners",
+      "source_of_funds"
+     ],
+     "Next Review": "2028-02-10"
+    }
+   }
+  },
+  {
+   "name": "onboarded on 29 February",
+   "inputs": {
+    "Customer Type": "individual",
+    "Country Risk": "low",
+    "PEP Status": "none",
+    "Sanctions Match": false,
+    "Adverse Media": false,
+    "Products": [
+     "checking account"
+    ],
+    "Monthly Turnover": 3200,
+    "Channel": "branch",
+    "Ownership Layers": null,
+    "Onboarding Date": "2024-02-29"
+   },
+   "expected": {
+    "v1": {
+     "Risk Score": 5,
+     "Risk Rating": "low",
+     "Due Diligence": "simplified",
+     "Required Documents": [
+      "identity"
+     ],
+     "Next Review": "2029-02-28"
+    },
+    "v2": {
+     "Risk Score": 5,
+     "Risk Rating": "low",
+     "Due Diligence": "simplified",
+     "Required Documents": [
+      "identity"
+     ],
+     "Next Review": "2029-02-28"
+    },
+    "v3": {
+     "Risk Score": 5,
+     "Risk Rating": "low",
+     "Due Diligence": "simplified",
+     "Required Documents": [
+      "identity"
+     ],
+     "Next Review": "2029-02-28"
+    }
+   }
+  },
+  {
+   "name": "review date at the end of a month",
+   "inputs": {
+    "Customer Type": "individual",
+    "Country Risk": "low",
+    "PEP Status": "foreign",
+    "Sanctions Match": false,
+    "Adverse Media": false,
+    "Products": [
+     "checking account"
+    ],
+    "Monthly Turnover": 3200,
+    "Channel": "branch",
+    "Ownership Layers": null,
+    "Onboarding Date": "2024-08-31"
+   },
+   "expected": {
+    "v1": {
+     "Risk Score": 45,
+     "Risk Rating": "high",
+     "Due Diligence": "enhanced",
+     "Required Documents": [
+      "identity",
+      "proof_of_address",
+      "source_of_funds",
+      "source_of_wealth"
+     ],
+     "Next Review": "2025-02-28"
+    },
+    "v2": {
+     "Risk Score": 45,
+     "Risk Rating": "high",
+     "Due Diligence": "enhanced",
+     "Required Documents": [
+      "identity",
+      "proof_of_address",
+      "source_of_funds",
+      "source_of_wealth"
+     ],
+     "Next Review": "2025-02-28"
+    },
+    "v3": {
+     "Risk Score": 45,
+     "Risk Rating": "high",
+     "Due Diligence": "enhanced",
+     "Required Documents": [
+      "identity",
+      "proof_of_address",
+      "source_of_funds",
+      "source_of_wealth"
+     ],
+     "Next Review": "2025-02-28"
+    }
+   }
+  },
+  {
+   "name": "everything at once",
+   "inputs": {
+    "Customer Type": "trust",
+    "Country Risk": "high",
+    "PEP Status": "domestic",
+    "Sanctions Match": false,
+    "Adverse Media": true,
+    "Products": [
+     "crypto",
+     "private banking"
+    ],
+    "Monthly Turnover": 90000,
+    "Channel": "introducer",
+    "Ownership Layers": 5,
+    "Onboarding Date": "2025-02-10"
+   },
+   "expected": {
+    "v1": {
+     "Risk Score": 172,
+     "Risk Rating": "high",
+     "Due Diligence": "enhanced",
+     "Required Documents": [
+      "identity",
+      "proof_of_address",
+      "beneficial_owners",
+      "trust_deed",
+      "source_of_funds",
+      "source_of_wealth"
+     ],
+     "Next Review": "2025-08-10"
+    },
+    "v2": {
+     "Risk Score": 177,
+     "Risk Rating": "high",
+     "Due Diligence": "enhanced",
+     "Required Documents": [
+      "identity",
+      "proof_of_address",
+      "beneficial_owners",
+      "trust_deed",
+      "source_of_funds",
+      "source_of_wealth"
+     ],
+     "Next Review": "2025-08-10"
+    },
+    "v3": {
+     "Risk Score": 192,
+     "Risk Rating": "high",
+     "Due Diligence": "enhanced",
+     "Required Documents": [
+      "identity",
+      "proof_of_address",
+      "beneficial_owners",
+      "trust_deed",
+      "source_of_funds",
+      "source_of_wealth"
+     ],
+     "Next Review": "2025-08-10"
+    }
+   }
+  }
+ ]
+}

@@ -39,7 +39,7 @@ test.describe('LIVE-01 A client\'s data changes on their screen as it happens', 
     const stream = await openLive(client, bank.key, [`client/${me}/records/*`, `client/${me}/notifications`]);
     expect(stream.status).toBe(200);
     await stream.waitFor((e) => e.event === 'ready');
-    expectStatus(await bank.adminApi.put(`/clients/${me}/records/accounts`, { records: [{ key: 'cur-1', data: { name: 'Everyday', balance: 10, currency: 'GBP' } }] }), 200);
+    expectStatus(await bank.adminApi.put(`/clients/${me}/records/accounts`, { records: [{ key: 'cur-1', data: { name: 'Everyday', balance: 10, currency: 'USD' } }] }), 200);
     await stream.waitFor(changeOf(`client/${me}/records/accounts`), 5_000);
 
     const notify = await publishWorkflow(bank.adminApi, `schemaVersion: "1"
