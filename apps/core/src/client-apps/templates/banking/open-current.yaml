@@ -64,7 +64,7 @@ steps:
       collection: accounts
       key: "= 'cur-' & case.reference"
       mode: upsert
-      data: { name: Everyday account, type: current, number: "= '•• ' & $substring(steps.numbers.accountNumber, 4)", sortCode: 04-00-04, balance: "= 0", currency: GBP, status: active, openedAt: "= $now()" }
+      data: { name: Everyday account, type: current, number: "= '•• ' & $substring(steps.numbers.accountNumber, 4)", sortCode: "063100277", balance: "= 0", currency: USD, status: active, openedAt: "= $now()" }
     events: [{ name: done, outputs: [], next: [card] }]
   - id: card
     name: Debit card

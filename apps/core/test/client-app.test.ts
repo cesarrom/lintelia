@@ -74,8 +74,8 @@ describe('app validation', () => {
 describe('template formats', () => {
   test('values are formatted after a pipe', async () => {
     const vars = { steps: { offer: { monthly: 1234.5, amount: 10000 } }, input: { date: '2026-03-04' } };
-    expect(interpolate('£{{ steps.offer.monthly | money }} a month for £{{steps.offer.amount|money}}', vars)).toBe('£1,234.50 a month for £10,000.00');
-    expect(interpolate('{{ steps.offer.amount | number }} on {{ input.date | date }}', vars)).toBe('10,000 on 4 March 2026');
+    expect(interpolate('${{ steps.offer.monthly | money }} a month for ${{steps.offer.amount|money}}', vars)).toBe('$1,234.50 a month for $10,000.00');
+    expect(interpolate('{{ steps.offer.amount | number }} on {{ input.date | date }}', vars)).toBe('10,000 on March 4, 2026');
     expect(interpolate('{{ steps.offer.monthly }}', vars)).toBe('1234.50');
     // A single placeholder with a format is text; without one it keeps the raw value.
     expect(await resolveConfig('{{ steps.offer.amount | money }}', vars)).toBe('10,000.00');

@@ -54,12 +54,12 @@ steps:
       collection: transactions
       key: "= 'tx-' & case.reference & '-refund'"
       mode: upsert
-      data: { account: "{{input.account}}", date: "= $now()", description: "= 'Fee refund · ' & input.feeType", amount: "= $round($number(input.amount), 2)", currency: GBP, category: Refunds, status: posted }
+      data: { account: "{{input.account}}", date: "= $now()", description: "= 'Fee refund · ' & input.feeType", amount: "= $round($number(input.amount), 2)", currency: USD, category: Refunds, status: posted }
     events: [{ name: done, outputs: [], next: [notify] }]
   - id: notify
     name: Tell the client
     type: client.notify
-    config: { title: "We refunded a fee", body: "{{input.feeType}}: £{{input.amount | money}} is back in your account.", tone: success, page: accounts }
+    config: { title: "We refunded a fee", body: "{{input.feeType}}: ${{input.amount | money}} is back in your account.", tone: success, page: accounts }
     events: [{ name: done, outputs: [], next: [waived] }]
   - id: waived
     name: Waived

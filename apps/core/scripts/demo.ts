@@ -412,9 +412,9 @@ async function writeFiles() {
   const { buildEmvPayload } = await import('@repo/lintelia/utilities');
   const { default: qrcode } = await import('qrcode-generator');
   const codes: Record<string, string> = {
-    'pay-corner-cafe': buildEmvPayload({ gui: 'uk.lintelia.example', account: 'SHOP-42', name: 'Corner Cafe', city: 'London', country: 'GB', currency: 'GBP', amount: 12.5, reference: 'T-881', mcc: '5812' }),
-    'pay-market-stall': buildEmvPayload({ gui: 'uk.lintelia.example', account: 'STALL-7', name: 'Market Stall', city: 'Bristol', country: 'GB', currency: 'GBP' }),
-    'pay-nyc-deli-usd': buildEmvPayload({ gui: 'us.lintelia.example', account: 'DELI-1', name: 'NYC Deli', city: 'New York', country: 'US', currency: 'USD', amount: 8 }),
+    'pay-corner-cafe': buildEmvPayload({ gui: 'us.lintelia.example', account: 'SHOP-42', name: 'Corner Cafe', city: 'Miami', country: 'US', currency: 'USD', amount: 12.5, reference: 'T-881', mcc: '5812' }),
+    'pay-market-stall': buildEmvPayload({ gui: 'us.lintelia.example', account: 'STALL-7', name: 'Market Stall', city: 'Tampa', country: 'US', currency: 'USD' }),
+    'pay-nyc-deli-usd': buildEmvPayload({ gui: 'us.lintelia.example', account: 'DELI-1', name: 'London Deli', city: 'London', country: 'GB', currency: 'GBP', amount: 8 }),
   };
   for (const [name, payload] of Object.entries(codes)) {
     const qr = qrcode(0, 'M');
@@ -432,7 +432,7 @@ async function writeFiles() {
   console.log('  deal-*.pdf                     a deal\'s stipulations (pay stub, buyer\'s order, licence) for Demo Auto Finance:');
   console.log('                                 VIN 1HGCV1F30LA012345, sale 24,500, financed 21,000, income 5,400/month');
   console.log('  pay-*.gif, payment-codes.txt   payment QR codes for Demo Bank\'s "Pay with a QR code" (a photo, or the text typed):');
-  console.log('                                 Corner Cafe £12.50 (continues by itself), Market Stall (any amount), NYC Deli in USD (refused)');
+  console.log('                                 Corner Cafe $12.50 (continues by itself), Market Stall (any amount), London Deli in GBP (refused)');
 }
 
 const [command, ...args] = process.argv.slice(2);

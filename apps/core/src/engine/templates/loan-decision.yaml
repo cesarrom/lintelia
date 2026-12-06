@@ -1,0 +1,126 @@
+schemaVersion: "1"
+name: Personal loan (decision tables)
+description: Underwrites with the "Personal loan underwriting" decision model, routes by its delegated authorities, and confirms the terms with the same rules once people have decided
+version: 1
+caseTitle: "Loan: {{input.fullName}} ({{input.amount}})"
+triggers: []
+inputs:
+  - { id: fullName, name: fullName, label: Full name, type: string, required: true }
+  - { id: email, name: email, label: E-mail, type: string, required: false }
+  - { id: amount, name: amount, label: Loan amount, type: number, required: true }
+  - { id: termMonths, name: termMonths, label: Term (months), type: number, required: true }
+  - { id: annualIncome, name: annualIncome, label: Annual income, type: number, required: true }
+  - { id: monthlyObligations, name: monthlyObligations, label: Monthly obligations, type: number, required: true }
+  - { id: creditScore, name: creditScore, label: Credit score, type: number, required: false }
+  - { id: scoreFactors, name: scoreFactors, label: Key factors of the score, type: array, required: false }
+  - { id: incomeSource, name: incomeSource, label: Income source, type: string, required: true }
+  - { id: dateOfBirth, name: dateOfBirth, label: Date of birth, type: date, required: true }
+  - { id: applicationDate, name: applicationDate, label: Application date, type: date, required: true }
+stages:
+  - { key: underwriting, label: Underwriting }
+  - { key: offer, label: Offer }
+  - { key: declined, label: Declined, exit: true }
+steps:
+  - id: start
+    name: Start
+    type: start
+    events:
+      - { name: finished, outputs: [], next: [underwrite] }
+  - id: underwrite
+    name: Underwrite
+    type: decision
+    config:
+      model: loan-underwriting
+      decisions: [Outcome, Authority, Credit Band, Principal Reasons, Offered Rate, Monthly Instalment, Debt To Income]
+      inputs: &facts
+        Requested Amount: "= input.amount"
+        Term Months: "= input.termMonths"
+        Annual Income: "= input.annualIncome"
+        Monthly Obligations: "= input.monthlyObligations"
+        Credit Score: "= input.creditScore"
+        Score Factors: "= [input.scoreFactors]"
+        Income Source: "= input.incomeSource"
+        Date of Birth: "= input.dateOfBirth"
+        Application Date: "= input.applicationDate"
+      branchOn: Outcome
+      outcomes: [{ key: approve, label: Approve }, { key: refer, label: Refer }, { key: decline, label: Decline }]
+    events:
+      - { name: approve, outputs: [], next: [who_signs] }
+      - { name: refer, outputs: [], next: [credit_review] }
+      - { name: decline, outputs: [], next: [notice] }
+      # A decision that cannot be taken (a score nobody can explain, a missing fact) is a person's.
+      - { name: failed, outputs: [], next: [credit_review] }
+  - id: who_signs
+    name: Who signs?
+    type: conditional
+    config:
+      expression: "steps.underwrite.Authority.role = 'automatic'"
+    events:
+      - { name: "true", outputs: [], next: [offer] }
+      - { name: "false", outputs: [], next: [credit_review] }
+  - id: credit_review
+    name: Credit review
+    type: review
+    config:
+      title: "Credit review: {{input.fullName}} requests {{input.amount}}"
+      description: "Band {{steps.underwrite.Credit Band}}, {{steps.underwrite.Offered Rate}} %, instalment ${{steps.underwrite.Monthly Instalment | money}}"
+      kind: credit_review
+      assignTo: { role: "= $exists(steps.underwrite.Authority.role) and steps.underwrite.Authority.role != 'none' ? steps.underwrite.Authority.role : 'reviewer'" }
+      authority: "= steps.underwrite.Authority.`four eyes` ? 'high' : 'standard'"
+      sla: PT24H
+      escalateTo: { role: senior_reviewer }
+      requireCommentOnReject: true
+    events:
+      - { name: review_approved, outputs: [], next: [final_terms] }
+      - { name: review_rejected, outputs: [], next: [notice] }
+  - id: notice
+    name: Adverse action notice
+    description: What the applicant has to be told when credit is denied, with the principal reasons (12 CFR 1002.9)
+    type: case.adverse_action
+    config:
+      regulator: cfpb
+      request: "a personal loan of ${{input.amount | money}}"
+      applicationDate: "= input.applicationDate"
+      # The model's reasons; when a person declined, theirs.
+      reasons: "= $count(steps.underwrite.`Principal Reasons`) > 0 ? steps.underwrite.`Principal Reasons` : steps.credit_review.reason"
+      report:
+        agency: "= $exists(input.creditScore) ? 'Example Credit Bureau' : ''"
+        address: "P.O. Box 1000, Chester, PA 19016"
+        phone: "1-800-555-0100"
+        score: "= input.creditScore"
+        scoreDate: "= input.applicationDate"
+        range: "300 to 850"
+        factors: "= input.scoreFactors"
+    events:
+      - { name: done, outputs: [], next: [decline] }
+  - id: final_terms
+    name: Final terms
+    description: The terms of the offer, by the rules the case started with, however long the review took
+    type: decision
+    config:
+      model: loan-underwriting
+      decisions: [Offered Rate, Monthly Instalment, Credit Band]
+      inputs: *facts
+    events:
+      - { name: done, outputs: [], next: [offer] }
+  - id: offer
+    name: Offer
+    type: case.decision
+    config:
+      status: approved
+      outcome: approved
+      notifyApplicant: true
+      message: "Good news {{input.fullName}}: your loan of ${{input.amount | money}} is approved at {{steps.underwrite.Offered Rate}} %, ${{steps.underwrite.Monthly Instalment | money}} a month."
+    isTerminal: true
+    events:
+      - { name: done, outputs: [], next: [] }
+  - id: decline
+    name: Decline
+    type: case.decision
+    config:
+      status: rejected
+      outcome: declined
+      message: "Thank you {{input.fullName}}. We cannot offer you a loan of ${{input.amount | money}} at this time."
+    isTerminal: true
+    events:
+      - { name: done, outputs: [], next: [] }

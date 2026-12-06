@@ -39,6 +39,8 @@ export function corsMiddleware(directory: TenantDirectory): MiddlewareHandler {
       origin: allowedOrigin,
       allowHeaders: ['Authorization', 'Content-Type', 'X-Tenant', 'X-Embed-Origin', 'Last-Event-ID'],
       allowMethods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+      // Names of downloads (the mobile project, exports).
+      exposeHeaders: ['Content-Disposition'],
       maxAge: 600,
     })(c, next);
   };

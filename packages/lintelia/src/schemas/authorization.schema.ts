@@ -40,6 +40,11 @@ export const TENANT_PERMISSION_CATALOG: PermissionDefinition[] = [
   p('workflows:read', 'View workflows', 'See workflows and their versions', 'Building'),
   p('workflows:manage', 'Edit workflows', 'Create and edit workflow drafts', 'Building'),
   p('workflows:publish', 'Publish workflows', 'Publish workflow versions', 'Building'),
+  p('decisions:read', 'View decision models', 'See decision models, their versions and checks', 'Building'),
+  p('decisions:manage', 'Edit decision models', 'Create and edit decision tables and their requirements', 'Building'),
+  p('decisions:publish', 'Submit decision models', 'Submit decision models for publication, and retire versions', 'Building'),
+  p('decisions:approve', 'Approve decision models', 'Approve or reject what someone else submitted: the second person of every publication', 'Building'),
+  p('decisions:evaluate', 'Evaluate decisions', 'Take a published decision through the API (recorded)', 'Building'),
   p('templates:manage', 'Manage templates', 'E-mail and document templates', 'Building'),
   p('variables:read', 'View variables', 'See workspace variables', 'Building'),
   p('variables:manage', 'Manage variables', 'Create and change workspace variables', 'Building'),
@@ -78,7 +83,7 @@ export interface SystemRoleDefinition {
 
 const READ_ONLY_OVERSIGHT = [
   'workspace:read', 'members:read', 'roles:read', 'clients:read', 'forms:read', 'workflows:read', 'variables:read',
-  'integrations:read', 'cases:read', 'cases:read_all', 'audit:read', 'audit:export', 'experience:read', 'backoffice:read',
+  'integrations:read', 'cases:read', 'cases:read_all', 'audit:read', 'audit:export', 'experience:read', 'backoffice:read', 'decisions:read',
 ];
 
 export const SYSTEM_ROLES: SystemRoleDefinition[] = [
@@ -87,7 +92,7 @@ export const SYSTEM_ROLES: SystemRoleDefinition[] = [
     key: 'compliance_officer', name: 'Compliance officer', description: 'Second line: AML/KYC policy, screening hits, high-risk approvals, audit',
     permissions: ['workspace:read', 'members:read', 'roles:read', 'clients:read', 'clients:update', 'forms:read', 'workflows:read', 'workflows:publish',
       'integrations:read', 'cases:read', 'cases:read_all', 'cases:create', 'tasks:work', 'tasks:assign', 'cases:approve_high_risk',
-      'screening:adjudicate', 'cases:export', 'audit:read', 'audit:export', 'data_requests:manage'],
+      'screening:adjudicate', 'cases:export', 'audit:read', 'audit:export', 'data_requests:manage', 'decisions:read', 'decisions:approve'],
   },
   {
     key: 'senior_reviewer', name: 'Senior reviewer', description: 'Team lead: second approvals, reassignments, escalations',
@@ -106,12 +111,12 @@ export const SYSTEM_ROLES: SystemRoleDefinition[] = [
     key: 'flow_designer', name: 'Flow designer', description: 'Builds and publishes forms and workflows',
     permissions: ['workspace:read', 'members:read', 'roles:read', 'forms:read', 'forms:manage', 'forms:publish', 'workflows:read',
       'workflows:manage', 'workflows:publish', 'templates:manage', 'variables:read', 'variables:manage', 'integrations:read', 'integrations:use',
-      'experience:read', 'experience:manage', 'experience:publish', 'backoffice:read', 'backoffice:manage', 'backoffice:publish'],
+      'experience:read', 'experience:manage', 'experience:publish', 'backoffice:read', 'backoffice:manage', 'backoffice:publish', 'decisions:read', 'decisions:manage', 'decisions:publish'],
   },
   {
     key: 'integration_manager', name: 'Integration manager', description: "Connects the institution's systems",
     permissions: ['workspace:read', 'workflows:read', 'variables:read', 'integrations:read', 'integrations:manage', 'integrations:use',
-      'api_clients:manage', 'webhooks:manage', 'clients:provision', 'clients:records', 'experience:read', 'cases:signal', 'events:publish'],
+      'api_clients:manage', 'webhooks:manage', 'clients:provision', 'clients:records', 'experience:read', 'cases:signal', 'events:publish', 'decisions:read', 'decisions:evaluate'],
   },
   {
     key: 'support_agent', name: 'Support agent', description: 'Looks up application status and resends links; no decisions',

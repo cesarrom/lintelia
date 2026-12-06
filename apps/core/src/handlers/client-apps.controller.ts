@@ -1,6 +1,9 @@
 import { Controller, Delete, Get, Inject, Param, Patch, Post, Put, Res, Scope } from '@nestjs/common';
 import type { Context } from 'hono';
-import type { Tenant } from '@repo/lintelia/schemas';
+import type { Tenant, User } from '@repo/lintelia/schemas';
+import { PushStore } from '../push/store';
+import { TENANT } from '../injector/tokens/tenant.token';
+import { USER } from '../injector/tokens/user.token';
 import { Access, Public, Require, RequireAny } from '../auth/access';
 import { AUTH_CONTEXT } from '../injector/tokens/auth-context.token';
 import type { AuthContext } from '../auth/auth-context';
@@ -58,6 +61,23 @@ export class ClientAppsHandler {
     return handle(ctx, () => this.apps.version(Number(version)), 'Failed to load the version');
   }
 
+  /** What the exported mobile project would hold: `{ version?, mobile?, apiUrl? }`. */
+  @Require('experience:read')
+  @Post('/current/mobile/preview')
+  mobilePreview(@Res() ctx: Context) {
+    return handle(ctx, async () => this.apps.mobilePreview(await this.request.json().catch(() => ({}))), 'Failed to prepare the mobile app');
+  }
+
+  /** The published app as a React Native project (a zip), to compile and publish to the stores (docs/plans/19). */
+  @Require('experience:publish')
+  @Post('/current/mobile/export')
+  async mobileExport(@Res() ctx: Context) {
+    try {
+      const { zip, name } = await this.apps.mobileExport(await this.request.json().catch(() => ({})));
+      ctx.res = new Response(zip as unknown as BodyInit, { headers: { 'Content-Type': 'application/zip', 'Content-Disposition': `attachment; filename="${name}"` } });
+    } catch (error) { jsonError(ctx, error, 'Failed to export the mobile app'); }
+  }
+
   @Require('experience:read')
   @Get('/templates')
   templates(@Res() ctx: Context) {
@@ -84,6 +104,9 @@ export class ClientAppsHandler {
 export class ClientRuntimeHandler {
   constructor(
     @Inject(ClientRuntimeService) private readonly runtime: ClientRuntimeService,
+    @Inject(PushStore) private readonly push: PushStore,
+    @Inject(TENANT) private readonly tenant: Tenant,
+    @Inject(USER) private readonly user: User,
     @Inject(REQUEST_PROXY) private readonly request: AppRequest,
   ) { }
 
@@ -122,6 +145,18 @@ export class ClientRuntimeHandler {
   @Post('/consents')
   consents(@Res() ctx: Context) {
     return handle(ctx, async () => this.runtime.acceptConsents(await this.request.json()), 'Failed to record your consent');
+  }
+
+  /** `{ token, platform, appVersion? }`: this phone may be told that there is something (docs/plans/19 §8). */
+  @Post('/devices')
+  registerDevice(@Res() ctx: Context) {
+    return handle(ctx, async () => this.push.register(this.tenant.id, this.user.userId, await this.request.json()), 'Failed to register the device', 201);
+  }
+
+  /** `{ token }`: no longer (signed out, switched off). */
+  @Delete('/devices')
+  forgetDevice(@Res() ctx: Context) {
+    return handle(ctx, async () => this.push.forget(this.tenant.id, this.user.userId, (await this.request.json<{ token?: string }>()).token), 'Failed to forget the device', 204);
   }
 
   @Post('/notifications/read')

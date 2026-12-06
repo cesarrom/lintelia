@@ -1,3 +1,4 @@
+export * from '../sealed';
 // @index('./**/*.ts', f => `export * from '${f.path}'`)
 export * from './email-template.entity'
 export * from './form-answer.entity'
@@ -22,4 +23,6 @@ export * from './file.entity'
 export * from './security.entity'
 export * from './client-app.entity'
 export * from './events.entity'
+export * from './decision.entity'
 // @endindex
+export * from './tenant-key.entity';

@@ -137,7 +137,7 @@ async function seedDemoContent(databases: Databases, tenantId: string) {
 
 /**
  * The institution's own back office (docs/plans/16): the "Fee waivers" template, installed and published, with
- * "Waive fees" given to relationship managers and senior reviewers and authority limits set: rm@ may waive up to £50
+ * "Waive fees" given to relationship managers and senior reviewers and authority limits set: rm@ may waive up to $50
  * at once, above that lead@ / senior@ approve. Kept up to date while nobody changed it in the studio.
  */
 async function seedBackOffice(databases: Databases, tenantId: string) {

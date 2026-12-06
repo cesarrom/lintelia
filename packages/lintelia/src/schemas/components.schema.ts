@@ -39,7 +39,7 @@ export type JsonSchema = {
   [key: string]: unknown;
 };
 
-export type ComponentCategory = 'flow' | 'data' | 'people' | 'client' | 'case' | 'communication' | 'connector' | 'function';
+export type ComponentCategory = 'flow' | 'rules' | 'data' | 'people' | 'client' | 'case' | 'communication' | 'connector' | 'function';
 export type ComponentKind = 'automatic' | 'human' | 'client' | 'timer' | 'container';
 
 export interface ComponentDefinition {

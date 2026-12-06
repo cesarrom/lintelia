@@ -1,4 +1,4 @@
-import { Controller, Get, Inject, Put, Res, Scope } from '@nestjs/common';
+import { Controller, Get, Inject, Post, Put, Res, Scope } from '@nestjs/common';
 import type { Context } from 'hono';
 import type { Tenant, User } from '@repo/lintelia/schemas';
 import { Require } from '../auth/access';
@@ -12,6 +12,7 @@ import { type AppRequest, REQUEST_PROXY } from '../injector/tokens/request-proxy
 import { AuditWriter } from '../services/audit.writer';
 import { BadRequestError } from '../http/errors';
 import { handle, respondToChange } from '../http/respond';
+import { EncryptionService } from '../crypto/encryption.service';
 import { AccessChanges, actorOf } from '../access/changes';
 
 /** The institution's security policy (FIA-08): `requireMfa` for password sign-ins of members (default on). */
@@ -25,12 +26,27 @@ export class SecurityHandler {
     @Inject(AuditWriter) private readonly audit: AuditWriter,
     @Inject(REQUEST_PROXY) private readonly request: AppRequest,
     @Inject(AccessChanges) private readonly changes: AccessChanges,
+    @Inject(EncryptionService) private readonly encryptionService: EncryptionService,
   ) { }
 
   @Require('security:manage')
   @Get('/policy')
   policy(@Res() ctx: Context) {
     return handle(ctx, () => this.identity.securityPolicy(this.tenant.id), 'Failed to load the policy');
+  }
+
+  /** How the institution's data is encrypted: algorithm, its key of the key management service, versions, what is sealed. */
+  @Require('security:manage')
+  @Get('/encryption')
+  encryption(@Res() ctx: Context) {
+    return handle(ctx, () => this.encryptionService.status(), 'Failed to load the encryption status');
+  }
+
+  /** A new version of the institution's data key. */
+  @Require('security:manage')
+  @Post('/encryption/rotate')
+  rotateKey(@Res() ctx: Context) {
+    return handle(ctx, () => this.encryptionService.rotate(), 'Failed to rotate the key');
   }
 
   /**

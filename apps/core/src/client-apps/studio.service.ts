@@ -1,15 +1,16 @@
 import { Inject, Injectable, Scope } from '@nestjs/common';
 import { and, desc, eq } from 'drizzle-orm';
 import jsonata from 'jsonata';
-import { clientAppDefinitionSchema, validateClientApp, type Tenant, type User } from '@repo/lintelia/schemas';
+import { clientAppDefinitionSchema, clientMobileSchema, validateClientApp, type Tenant, type User } from '@repo/lintelia/schemas';
 import { clientApps, clientAppVersions, sysWorkflows, users, workflowVersions } from '../entities';
 import { TENANT } from '../injector/tokens/tenant.token';
 import { USER } from '../injector/tokens/user.token';
 import { CASE_REPOSITORY } from '../engine/engine.client';
 import type { CaseRepository } from '../engine/case-repository';
 import { AuditWriter, type AuditActor } from '../services/audit.writer';
-import { BadRequestError, ForbiddenError, NotFoundError, UnprocessableError } from '../http/errors';
-import { tenantWebUrl } from '../constants';
+import { buildProject, defaultSettings, zipProject } from '../mobile/project';
+import { BadRequestError, ConflictError, ForbiddenError, NotFoundError, UnprocessableError } from '../http/errors';
+import { env, tenantWebUrl } from '../constants';
 import { CLIENT_APP_TEMPLATES, blankApp, installClientAppTemplate, publishVersion, saveDraft } from './templates';
 import { loadApp, resolveSources } from './runtime-data';
 
@@ -24,6 +25,9 @@ export function checkExpression(source: string): string | null {
 }
 
 /** The studio (docs/plans/11 §9): the draft of the client app, validation, versions, templates and preview. */
+/** Addresses of one's own computer and network, for development: everything else is https. */
+const isLocal = (host: string) => /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host) || host.endsWith('.localhost') || host.endsWith('.local');
+
 @Injectable({ scope: Scope.REQUEST })
 export class ClientAppsService {
   constructor(
@@ -106,6 +110,36 @@ export class ClientAppsService {
     const [row] = app ? await this.db.select().from(clientAppVersions).where(and(eq(clientAppVersions.appId, app.id), eq(clientAppVersions.version, version))).limit(1) : [];
     if (!row) throw new NotFoundError(`Version ${version} does not exist`);
     return { version: row.version, definition: row.definition, publishedAt: row.publishedAt, publishedBy: row.publishedBy };
+  }
+
+  /** The published app as a React Native project (docs/plans/19): what it would hold, and the zip. */
+  private async mobileProject(body: { version?: number; mobile?: unknown; apiUrl?: string }) {
+    const app = await loadApp(this.db);
+    const version = body.version ?? app?.activeVersion ?? null;
+    if (!app || !version) throw new ConflictError('Publish the client app first: the mobile app is made from a published version');
+    const published = await this.version(Number(version));
+    const definition = clientAppDefinitionSchema.parse(published.definition);
+    // Identifiers may be chosen after the version was published.
+    const chosen = clientMobileSchema.safeParse(body.mobile ?? (app.draft as { mobile?: unknown }).mobile ?? {});
+    if (!chosen.success) throw new UnprocessableError('The mobile app\'s settings are not valid', chosen.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`));
+    const institution = { name: this.tenant.name, domain: this.tenant.domain, primary: this.tenant.pallette?.primary ?? null };
+    const settings = defaultSettings({ ...definition, mobile: { ...definition.mobile, ...chosen.data } }, institution);
+    let apiUrl = env.HOST;
+    if (body.apiUrl) { try { const u = new URL(body.apiUrl); if (!['http:', 'https:'].includes(u.protocol)) throw new Error(); if (u.protocol === 'http:' && !isLocal(u.hostname)) throw new Error(); apiUrl = u.toString(); } catch { throw new BadRequestError('The API address must be an https:// address (http only on this computer)'); } }
+    const project = buildProject({ definition, version: published.version, publishedAt: published.publishedAt, institution, settings, apiUrl, portalUrl: tenantWebUrl(this.tenant.domain, '/portal') });
+    return { project, settings, version: published.version, appId: app.id };
+  }
+
+  async mobilePreview(body: { version?: number; mobile?: unknown; apiUrl?: string }) {
+    const { project, settings, version } = await this.mobileProject(body);
+    return { version, settings, pages: project.pages, files: [...project.files.keys()].sort(), warnings: project.warnings, name: `${project.slug}.zip`, apiUrl: body.apiUrl ?? env.HOST };
+  }
+
+  async mobileExport(body: { version?: number; mobile?: unknown; apiUrl?: string }) {
+    const { project, settings, version, appId } = await this.mobileProject(body);
+    const zip = zipProject(project);
+    await this.audit.record(this.tenant.id, this.actor, 'client_app.mobile_exported', { type: 'client_app', id: appId }, { version, ...settings, bytes: zip.byteLength, warnings: project.warnings.length });
+    return { zip, name: `${project.slug}-v${version}.zip` };
   }
 
   templates() {

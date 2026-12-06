@@ -1,4 +1,6 @@
 import { env } from '../constants';
+import type { KeyRing } from '../crypto/key-ring';
+import { SIGNAL } from '../crypto/journal';
 import { INTERNAL_SIGNATURE_HEADER, internalSignature } from '../auth/internal-signature';
 import type { TaskSignal } from './case-runner';
 
@@ -7,6 +9,13 @@ import type { TaskSignal } from './case-runner';
  * with a key derived from the server secret, bound to the tenant and case.
  */
 export class EngineClient {
+  constructor(private readonly keys: KeyRing) { }
+
+  /** Answers and results are the institution's data: sealed on their way through the ingress (and in its log). */
+  private async seal(tenantId: string, signal: TaskSignal) {
+    return (await this.keys.sealer(tenantId)).seal('j', SIGNAL, JSON.stringify(signal));
+  }
+
   private async call(path: string, body: Record<string, unknown>, tenantId: string, caseId: string) {
     const response = await fetch(new URL(path, env.RESTATE_ENDPOINT), {
       method: 'POST',
@@ -23,8 +32,8 @@ export class EngineClient {
   }
 
   /** Deliver a decision / client answer to the waiting step. */
-  signal(tenantId: string, caseId: string, taskId: string, signal: TaskSignal) {
-    return this.call(`/caseRun/${caseId}/signal`, { taskId, signal }, tenantId, caseId);
+  async signal(tenantId: string, caseId: string, taskId: string, signal: TaskSignal) {
+    return this.call(`/caseRun/${caseId}/signal`, { taskId, signal: await this.seal(tenantId, signal) }, tenantId, caseId);
   }
 
   /**
@@ -52,8 +61,8 @@ export class EngineClient {
   }
 
   /** Resolve a named durable promise of the case (connector callbacks, child cases). */
-  resolve(tenantId: string, caseId: string, promise: string, signal: TaskSignal) {
-    return this.call(`/caseRun/${caseId}/resolve`, { promise, signal }, tenantId, caseId);
+  async resolve(tenantId: string, caseId: string, promise: string, signal: TaskSignal) {
+    return this.call(`/caseRun/${caseId}/resolve`, { promise, signal: await this.seal(tenantId, signal) }, tenantId, caseId);
   }
 }
 

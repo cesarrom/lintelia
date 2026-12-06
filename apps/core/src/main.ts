@@ -6,9 +6,13 @@ import { env } from './constants';
 import { HonoAdapter } from './http/hono-adapter';
 import { IdentityService } from './auth/identity.service';
 import { TenantDirectory } from './services/tenant-directory.service';
+import { assertProduction } from './compliance/production';
+import { securityHeaders } from './http/security-headers';
 import { corsMiddleware } from './http/cors';
 import { machineTraffic } from './http/machine-traffic';
 import { redis } from './clients/redis.client';
+import type { Databases } from './clients/database.client';
+import { DATABASES } from './injector/tokens/databases.token';
 import { liveTicketKey } from './handlers/live.controller';
 
 /** Register (or refresh) this deployment with the Restate server so it can invoke the handlers at /restate. */
@@ -30,12 +34,14 @@ async function registerWithRestate() {
 }
 
 async function bootstrap() {
+  assertProduction(env);
   const adapter = new HonoAdapter();
   const hono = adapter.getInstance<Hono>();
   const app = await NestFactory.create(AppModule, adapter, { logger: ['error', 'warn'] });
   const identity = app.get(IdentityService);
 
   // Registered before Nest adds its routes (on init), so these run first for every request.
+  hono.use(securityHeaders());
   hono.use(corsMiddleware(app.get(TenantDirectory)));
   hono.use(async (c, next) => {
     const started = performance.now();
@@ -54,7 +60,7 @@ async function bootstrap() {
   });
 
   // API clients: rate limits and Idempotency-Key (after identity resolution).
-  hono.use(machineTraffic());
+  hono.use(machineTraffic(app.get<Databases>(DATABASES).keys));
 
   app.enableShutdownHooks();
   await app.listen(env.PORT);

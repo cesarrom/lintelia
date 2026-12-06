@@ -4,7 +4,7 @@ import { sql } from 'drizzle-orm';
 import { Public } from '../auth/access';
 import { PLATFORM_CONNECTION } from '../injector/tokens/platform-connection.token';
 import type { PlatformDatabase } from '../clients/database.client';
-import { json } from '../http/respond';
+import { json, publicMessage } from '../http/respond';
 
 /** Liveness/readiness: the API is up and can reach the database. Used by the e2e harness and deployments. */
 @Public()
@@ -18,7 +18,7 @@ export class HealthHandler {
       await this.db.execute(sql`select 1`);
       json(ctx, { status: 'ok' });
     } catch (error) {
-      json(ctx, { status: 'error', error: (error as Error).message }, 503);
+      json(ctx, { status: 'error', error: publicMessage(error, 'Not available') }, 503);
     }
   }
 }

@@ -1,7 +1,9 @@
 import { Inject, Injectable, Scope } from '@nestjs/common';
 import { and, desc, eq, inArray, sql } from 'drizzle-orm';
 import type { Tenant, User } from '@repo/lintelia/schemas';
-import { caseFiles, cases, tasks, uploads } from '../entities';
+import { formFields } from '@repo/lintelia/utilities';
+import { caseFiles, cases, sysForms, tasks, uploads } from '../entities';
+import { formFileKey } from '../services/tasks.service';
 import { TENANT } from '../injector/tokens/tenant.token';
 import { USER } from '../injector/tokens/user.token';
 import { AuditWriter } from '../services/audit.writer';
@@ -79,7 +81,7 @@ export class UploadsService {
       const [task] = await this.db.select().from(tasks).where(eq(tasks.id, String(input.taskId ?? ''))).limit(1);
       if (!task || task.audience !== 'client' || task.assigneeId !== this.user.userId) throw new NotFoundError('Request not found');
       if (task.status !== 'open') throw new ConflictError(`This request is ${task.status}`);
-      const requestItem = (task.requestItems ?? []).find((i) => i.key === input.itemKey);
+      const requestItem = (task.requestItems ?? []).find((i) => i.key === input.itemKey) ?? await this.formFile(task, input.itemKey);
       if (!requestItem || requestItem.type !== 'file') throw new BadRequestError('This request does not ask for a file here');
       caseId = task.caseId; taskId = task.id; itemKey = requestItem.key;
       item = requestItem as { accept?: string[]; maxSizeMb?: number };
@@ -113,6 +115,17 @@ export class UploadsService {
       ...presentUpload(row),
       upload: { method: 'PUT', url: `${env.HOST.replace(/\/$/, '')}/uploads/${row.id}/content?token=${encodeURIComponent(token)}`, headers: { 'Content-Type': type }, maxBytes: policy.maxBytes },
     };
+  }
+
+  /** The file field of a form the request sends (`form.<property>`), as an item of the request. */
+  private async formFile(task: typeof tasks.$inferSelect, itemKey: string | undefined) {
+    const item = (task.requestItems ?? []).find((i) => (i.type as string) === 'form') as { formId?: string } | undefined;
+    if (!item?.formId || !itemKey?.startsWith('form.')) return undefined;
+    const [form] = await this.db.select({ config: sysForms.config }).from(sysForms).where(eq(sysForms.id, item.formId)).limit(1);
+    const field = form && formFields(form.config as never).find((f) => ['file', 'image'].includes(f.type) && formFileKey(f.name) === itemKey);
+    if (!field) return undefined;
+    const maxSize = Number(field.config.maxSize);
+    return { key: itemKey, label: field.label, type: 'file' as const, ...(field.type === 'image' ? { accept: ['image/png', 'image/jpeg', 'image/webp'] } : {}), ...(maxSize > 0 ? { maxSizeMb: Math.max(1, Math.ceil(maxSize / 1024 / 1024)) } : {}) };
   }
 
   private async own(uploadId: string) {

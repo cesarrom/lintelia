@@ -127,7 +127,7 @@ export class DataRequestsService {
       await this.db.update(dataRequests).set({ status: 'completed', completedAt: now, completedByEmail: this.user.email }).where(eq(dataRequests.id, requestId));
       await this.identity.revokeUserSessions('client', this.tenant.id, row.clientId).catch(() => undefined);
       await this.db.update(users).set({ email: `erased+${row.clientId}@invalid`, name: 'Erased client', status: 'disabled', passwordHash: null } as any).where(eq(users.id, row.clientId));
-      await this.db.update(cases).set({ applicantEmail: null, applicantName: 'Erased client', data: {} }).where(eq(cases.applicantId, row.clientId));
+      await this.db.update(cases).set({ applicantEmail: null, applicantName: 'Erased client', title: 'Erased client', searchIndex: [], data: {} }).where(eq(cases.applicantId, row.clientId));
     }
     await this.audit.record(this.tenant.id, this.actor, 'data_request.completed', { type: 'data_request', id: requestId }, { requestType: row.type });
     const [updated] = await this.db.select().from(dataRequests).where(eq(dataRequests.id, requestId));

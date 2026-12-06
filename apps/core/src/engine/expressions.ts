@@ -24,11 +24,11 @@ const display = (value: unknown) => {
 };
 
 const FORMATS: Record<string, (value: unknown) => string> = {
-  money: (value) => (Number.isFinite(Number(value)) && value !== '' && value !== null ? Number(value).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : display(value)),
-  number: (value) => (Number.isFinite(Number(value)) && value !== '' && value !== null ? Number(value).toLocaleString('en-GB', { maximumFractionDigits: 2 }) : display(value)),
+  money: (value) => (Number.isFinite(Number(value)) && value !== '' && value !== null ? Number(value).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : display(value)),
+  number: (value) => (Number.isFinite(Number(value)) && value !== '' && value !== null ? Number(value).toLocaleString('en-US', { maximumFractionDigits: 2 }) : display(value)),
   date: (value) => {
     const date = new Date(String(value));
-    return value && !Number.isNaN(date.getTime()) ? date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : display(value);
+    return value && !Number.isNaN(date.getTime()) ? date.toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' }) : display(value);
   },
   upper: (value) => display(value).toUpperCase(),
 };

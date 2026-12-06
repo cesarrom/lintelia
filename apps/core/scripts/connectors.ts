@@ -92,7 +92,7 @@ async function sampleCoreBanking(admin: postgres.Sql, owner: URL) {
         ('C-1002', 'Grace Hopper', 'grace@customers.example', '1970-12-09', 'US', 'private'),
         ('C-1003', 'Alan Turing', 'alan@customers.example', '1990-06-23', 'GB', 'retail')
       on conflict do nothing;
-      insert into accounts values ('A-1', 'C-1001', 'checking', 2500.00, 'GBP'), ('A-2', 'C-1002', 'savings', 180000.00, 'USD')
+      insert into accounts values ('A-1', 'C-1001', 'checking', 2500.00, 'USD'), ('A-2', 'C-1002', 'savings', 180000.00, 'USD')
       on conflict do nothing;
       insert into credit_scores values ('C-1001', 780, 'fake-bureau'), ('C-1002', 820, 'fake-bureau'), ('C-1003', 540, 'fake-bureau')
       on conflict do nothing;

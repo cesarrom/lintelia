@@ -17,6 +17,9 @@ import { registerComponentResolver } from "../engine/components";
 import { ChildCases } from "../engine/child-cases";
 import { WebhookStore } from "../webhooks/webhook-store";
 import { createWebhookRunner } from "../webhooks/webhook-runner";
+import { DecisionRuntime } from "../decisions/runtime";
+import { PushStore, setAnnouncer } from "../push/store";
+import { createPushRunner } from "../push/runner";
 import { FileStore } from "../files/file-store";
 import { createIntakeRunner } from "../files/intake-runner";
 
@@ -60,6 +63,7 @@ export class RestateHandler implements OnModuleInit {
       directory,
       services: {
         invokeConnector: (input) => invoker.invoke(input),
+        decide: (input) => get<DecisionRuntime>(DecisionRuntime).decide(input),
         startChildCase: (input) => childCases.start(input),
         notifyParent: (tenantId, childCaseId, signal) => childCases.notifyParent(tenantId, childCaseId, signal),
         sendCaseMessage: async (input) => get<WebhookStore>(WebhookStore).sendCaseMessage({ ...input, tenantDomain: (await directory.findById(input.tenantId))?.domain ?? input.tenantId }),
@@ -70,6 +74,11 @@ export class RestateHandler implements OnModuleInit {
     const webhookStore = get<WebhookStore>(WebhookStore);
     endpoint.bind(createWebhookRunner({ store: webhookStore, audit, notifier: get(NOTIFIER), loadTenant: (tenantId) => directory.findById(tenantId) }));
     setEventSink((tenantId, eventId) => webhookStore.dispatch(tenantId, eventId));
+
+    // Push notifications to clients' phones.
+    const push = get<PushStore>(PushStore);
+    endpoint.bind(createPushRunner({ store: push, loadTenant: (tenantId) => directory.findById(tenantId) }));
+    setAnnouncer((tenantId, clientId, subject) => push.announce(tenantId, clientId, subject));
 
     // File intake (scan → sanitise → rescan) for uploads.
     endpoint.bind(createIntakeRunner({ store: get<FileStore>(FileStore), audit }));

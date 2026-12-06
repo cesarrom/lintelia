@@ -1,4 +1,5 @@
 import type { Context } from 'hono';
+import { SealError } from '../crypto/seal';
 
 /** Set a JSON response on the Hono context (controllers use `@Res() ctx: Context`). */
 export const json = (ctx: Context, body: unknown, status = 200) => {
@@ -8,13 +9,32 @@ export const json = (ctx: Context, body: unknown, status = 200) => {
   });
 };
 
+/** A statement that failed: its text (and what it was about) is nobody's business but the log's. */
+const isDatabaseError = (error: unknown) => error instanceof Error && (error.name === 'PostgresError' || error.message.startsWith('Failed query:'));
+
+/** What may be said about an error: never a statement nor its values. A sealed value that does not open says so. */
+export function publicMessage(error: unknown, fallback: string): string {
+  if (!(error instanceof Error) || !error.message) return fallback;
+  if (!isDatabaseError(error)) return error.message;
+  const cause = (error as { cause?: unknown }).cause;
+  return cause instanceof SealError ? cause.message : fallback;
+}
+
+/** An error for the log, without the values of the statement that failed. */
+export function loggable(error: unknown) {
+  if (!isDatabaseError(error)) return error;
+  const cause = ((error as { cause?: unknown }).cause ?? error) as Error & { code?: string; table_name?: string; constraint_name?: string };
+  return { statement: (error as { query?: string }).query?.slice(0, 300), code: cause.code, message: cause.name === 'PostgresError' ? cause.message.replace(/"[^"]*"$/, '') : cause.message, table: cause.table_name, constraint: cause.constraint_name };
+}
+
 /** Map an error to a JSON response, honouring a numeric `status` on the error (AuthError, access errors...). */
 export const jsonError = (ctx: Context, error: unknown, fallbackMessage: string, fallbackStatus = 500) => {
   const status = typeof (error as any)?.status === 'number' ? (error as any).status : fallbackStatus;
-  const message = error instanceof Error && error.message ? error.message : fallbackMessage;
-  if (status >= 500) console.error(fallbackMessage, error);
+  const message = publicMessage(error, fallbackMessage);
+  if (status >= 500) console.error(fallbackMessage, loggable(error));
   const errors = (error as any)?.errors;
-  json(ctx, Array.isArray(errors) && errors.length ? { error: message, errors } : { error: message }, status);
+  const fields = (error as { fields?: Record<string, string> }).fields;
+  json(ctx, { error: message, ...(Array.isArray(errors) && errors.length ? { errors } : {}), ...(fields && typeof fields === 'object' ? { fields } : {}) }, status);
 };
 
 /** Run a controller action and answer with its JSON result, or with the mapped error. */

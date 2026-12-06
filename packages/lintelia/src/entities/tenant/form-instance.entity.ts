@@ -1,3 +1,4 @@
+import { sealedJson } from '../sealed';
 import { pgTable, uuid, varchar, timestamp, jsonb, pgEnum, foreignKey } from 'drizzle-orm/pg-core';
 import { relations } from 'drizzle-orm';
 import { sysForms } from './form.entity';
@@ -10,8 +11,8 @@ export const sysFormInstances = pgTable('sys_form_instances', {
   id: uuid('id').primaryKey().defaultRandom(),
   tenantId: tenantIdColumn(),
   formId: uuid('form_id').notNull(),
-  answers: jsonb('answers').$type<Record<string, any>>(),
-  variables: jsonb('variables').$type<Record<string, unknown>>(),
+  answers: sealedJson<Record<string, any>>('sys_form_instances.answers'),
+  variables: sealedJson<Record<string, unknown>>('sys_form_instances.variables'),
   submittedBy: varchar('submitted_by').notNull(),
   status: formInstanceStatusEnum('status').default('draft').notNull(),
   createdAt: timestamp('created_at', { mode: 'date', withTimezone: true }).defaultNow().notNull(),

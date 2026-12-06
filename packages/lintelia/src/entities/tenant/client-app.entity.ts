@@ -1,3 +1,4 @@
+import { sealedJson, sealedText } from '../sealed';
 import { sql } from 'drizzle-orm';
 import { pgTable, uuid, varchar, text, integer, jsonb, timestamp, index, uniqueIndex, foreignKey } from 'drizzle-orm/pg-core';
 import { tenantIdColumn } from '../rls';
@@ -48,7 +49,7 @@ export const clientProfiles = pgTable('client_profiles', {
   userId: uuid('user_id').notNull(),
   externalSource: varchar('external_source', { length: 255 }),
   externalId: varchar('external_id', { length: 255 }),
-  attributes: jsonb('attributes').$type<Record<string, unknown>>().default(sql`'{}'::jsonb`).notNull(),
+  attributes: sealedJson<Record<string, unknown>>('client_profiles.attributes').default(sql`'{}'::jsonb`).notNull(),
   segments: text('segments').array().default(sql`'{}'::text[]`).notNull(),
   consents: jsonb('consents').$type<Array<{ key: string; version: string; acceptedAt: string }>>().default(sql`'[]'::jsonb`).notNull(),
   createdAt: timestamp('created_at', { mode: 'date', withTimezone: true }).defaultNow().notNull(),
@@ -70,7 +71,7 @@ export const clientRecords = pgTable('client_records', {
   clientId: uuid('client_id').notNull(),
   collection: varchar('collection', { length: 64 }).notNull(),
   key: varchar('key', { length: 128 }).notNull(),
-  data: jsonb('data').$type<Record<string, unknown>>().default(sql`'{}'::jsonb`).notNull(),
+  data: sealedJson<Record<string, unknown>>('client_records.data').default(sql`'{}'::jsonb`).notNull(),
   /** `api`, `workflow:<case reference>`, `connector:<id>`, `seed`. */
   source: varchar('source', { length: 128 }).default('api').notNull(),
   createdAt: timestamp('created_at', { mode: 'date', withTimezone: true }).defaultNow().notNull(),
@@ -87,8 +88,8 @@ export const clientNotifications = pgTable('client_notifications', {
   id: uuid('id').primaryKey().defaultRandom(),
   tenantId: tenantIdColumn(),
   clientId: uuid('client_id').notNull(),
-  title: varchar('title', { length: 255 }).notNull(),
-  body: text('body'),
+  title: sealedText('client_notifications.title').notNull(),
+  body: sealedText('client_notifications.body'),
   tone: varchar('tone', { length: 16 }).default('info').notNull(),
   /** Page (and parameters) or journey the notification opens. */
   link: jsonb('link').$type<{ page?: string; params?: Record<string, string>; caseId?: string } | null>(),
@@ -98,4 +99,26 @@ export const clientNotifications = pgTable('client_notifications', {
   ...tenantTable('client_notifications', table),
   index('client_notifications_client_idx').on(table.tenantId, table.clientId, table.createdAt),
   foreignKey({ name: 'client_notifications_client_fk', columns: [table.tenantId, table.clientId], foreignColumns: [users.tenantId, users.id] }).onDelete('cascade'),
+]);
+
+/**
+ * Phones of clients that agreed to notifications from the institution's app (docs/plans/19 §8). The push token is sealed;
+ * found again by its keyed hash. One row per app on a phone; it follows whoever is signed in on it.
+ */
+export const clientDevices = pgTable('client_devices', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  tenantId: tenantIdColumn(),
+  clientId: uuid('client_id').notNull(),
+  token: sealedText('client_devices.token').notNull(),
+  tokenHash: varchar('token_hash', { length: 64 }).notNull(),
+  platform: varchar('platform', { length: 16 }).$type<'ios' | 'android' | 'web'>().notNull(),
+  appVersion: varchar('app_version', { length: 32 }),
+  status: varchar('status', { length: 16 }).$type<'active' | 'revoked'>().default('active').notNull(),
+  lastSeenAt: timestamp('last_seen_at', { mode: 'date', withTimezone: true }).defaultNow().notNull(),
+  createdAt: timestamp('created_at', { mode: 'date', withTimezone: true }).defaultNow().notNull(),
+}, (table) => [
+  ...tenantTable('client_devices', table),
+  uniqueIndex('client_devices_token_idx').on(table.tenantId, table.tokenHash),
+  index('client_devices_client_idx').on(table.tenantId, table.clientId),
+  foreignKey({ name: 'client_devices_client_fk', columns: [table.tenantId, table.clientId], foreignColumns: [users.tenantId, users.id] }).onDelete('cascade'),
 ]);

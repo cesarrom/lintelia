@@ -99,9 +99,9 @@ export class InstallationsService {
   async uninstall(installationId: string) {
     const { row, manifest } = await this.load(installationId);
     // Published workflows whose steps use this connection would fail: retire them (or change the step) first.
-    const users = await this.db.select({ name: sysWorkflows.name, version: workflowVersions.version }).from(workflowVersions)
+    const users = (await this.db.select({ name: sysWorkflows.name, version: workflowVersions.version, yaml: workflowVersions.yaml }).from(workflowVersions)
       .innerJoin(sysWorkflows, eq(sysWorkflows.id, workflowVersions.workflowId))
-      .where(and(eq(workflowVersions.status, 'active'), sql`position(${installationId} in ${workflowVersions.yaml}) > 0`));
+      .where(eq(workflowVersions.status, 'active'))).filter((v) => v.yaml.includes(installationId));
     if (users.length) {
       throw new ConflictError(`Used by published workflows: ${users.map((u) => `${u.name} v${u.version}`).join(', ')}. Retire them or change their steps first.`);
     }

@@ -17,8 +17,8 @@ steps:
       title: Move money between your accounts
       stage: details
       fields:
-        - { key: fromAccount, label: From, type: select, required: true, optionsFrom: accounts, optionFilter: 'type in ["current", "savings"] and status = "active"', optionLabel: "{{item.name}} · £{{item.balance | money}}", optionValue: "{{item.key}}" }
-        - { key: toAccount, label: To, type: select, required: true, optionsFrom: accounts, optionFilter: 'type in ["current", "savings"] and status = "active"', optionLabel: "{{item.name}} · £{{item.balance | money}}", optionValue: "{{item.key}}" }
+        - { key: fromAccount, label: From, type: select, required: true, optionsFrom: accounts, optionFilter: 'type in ["current", "savings"] and status = "active"', optionLabel: "{{item.name}} · ${{item.balance | money}}", optionValue: "{{item.key}}" }
+        - { key: toAccount, label: To, type: select, required: true, optionsFrom: accounts, optionFilter: 'type in ["current", "savings"] and status = "active"', optionLabel: "{{item.name}} · ${{item.balance | money}}", optionValue: "{{item.key}}" }
         - { key: amount, label: Amount, type: money, required: true, min: 0.01 }
         - { key: reference, label: Reference, type: text, placeholder: "e.g. Rent" }
       buttons: [{ key: continue, label: Review transfer, style: primary }]
@@ -46,7 +46,7 @@ steps:
     type: client.screen
     config:
       title: We can't make this transfer
-      content: "= steps.check.same ? 'Choose two different accounts.' : 'The amount is more than the £' & $formatNumber(steps.check.from, '#,##0.00') & ' available in your ' & steps.check.fromName & '.'"
+      content: "= steps.check.same ? 'Choose two different accounts.' : 'The amount is more than the $' & $formatNumber(steps.check.from, '#,##0.00') & ' available in your ' & steps.check.fromName & '.'"
       stage: details
       buttons: [{ key: back, label: Change the transfer, style: primary, skipValidation: true }]
     events: [{ name: back, outputs: [], next: [form] }]
@@ -56,7 +56,7 @@ steps:
     config:
       title: Confirm your transfer
       stage: confirm
-      content: "**£{{steps.check.amount | money}}** from **{{steps.check.fromName}}** to **{{steps.check.toName}}**\n\nThe money arrives straight away."
+      content: "**${{steps.check.amount | money}}** from **{{steps.check.fromName}}** to **{{steps.check.toName}}**\n\nThe money arrives straight away."
       buttons: [{ key: move, label: Move money, style: primary }, { key: back, label: Back, style: secondary, skipValidation: true }]
     events: [{ name: move, outputs: [], next: [debit] }, { name: back, outputs: [], next: [form] }]
   - id: debit
@@ -76,7 +76,7 @@ steps:
       collection: transactions
       key: "= 'tx-' & case.reference & '-out'"
       mode: upsert
-      data: { account: "{{input.fromAccount}}", date: "= $now()", description: "= 'To ' & steps.check.toName & ($exists(input.reference) and input.reference != '' ? ' · ' & input.reference : '')", amount: "= -steps.check.amount", currency: GBP, category: Transfers, status: posted }
+      data: { account: "{{input.fromAccount}}", date: "= $now()", description: "= 'To ' & steps.check.toName & ($exists(input.reference) and input.reference != '' ? ' · ' & input.reference : '')", amount: "= -steps.check.amount", currency: USD, category: Transfers, status: posted }
     events: [{ name: done, outputs: [], next: [tx_in] }]
   - id: tx_in
     name: Transaction in
@@ -85,12 +85,12 @@ steps:
       collection: transactions
       key: "= 'tx-' & case.reference & '-in'"
       mode: upsert
-      data: { account: "{{input.toAccount}}", date: "= $now()", description: "= 'From ' & steps.check.fromName & ($exists(input.reference) and input.reference != '' ? ' · ' & input.reference : '')", amount: "= steps.check.amount", currency: GBP, category: Transfers, status: posted }
+      data: { account: "{{input.toAccount}}", date: "= $now()", description: "= 'From ' & steps.check.fromName & ($exists(input.reference) and input.reference != '' ? ' · ' & input.reference : '')", amount: "= steps.check.amount", currency: USD, category: Transfers, status: posted }
     events: [{ name: done, outputs: [], next: [notify] }]
   - id: notify
     name: Tell the client
     type: client.notify
-    config: { title: "Money moved", body: "£{{steps.check.amount | money}} is now in your {{steps.check.toName}}.", tone: success, page: accounts }
+    config: { title: "Money moved", body: "${{steps.check.amount | money}} is now in your {{steps.check.toName}}.", tone: success, page: accounts }
     events: [{ name: done, outputs: [], next: [done] }]
   - id: done
     name: Done

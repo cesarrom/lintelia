@@ -1,3 +1,10 @@
+import { EncryptionService } from './crypto/encryption.service';
+import { PushStore } from './push/store';
+import { DecisionStore } from './decisions/store';
+import { DecisionRuntime } from './decisions/runtime';
+import { DecisionReviewsService } from './decisions/reviews.service';
+import { DecisionsService } from './decisions/decisions.service';
+import { DecisionEvaluationsHandler, DecisionsHandler } from './handlers/decisions.controller';
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { ENV_PROVIDER } from './injector/tokens/env.token';
@@ -122,6 +129,9 @@ import { LiveAccess } from './live/access';
 import { LiveChannelHandler, LiveHandler } from './handlers/live.controller';
 
 const SERVICES = [
+  DecisionsService,
+  EncryptionService,
+  DecisionReviewsService,
   EventRouter,
   DatabaseService,
   DomainsService,
@@ -227,6 +237,8 @@ const HANDLERS = [
   BackOfficeHandler,
   LiveHandler,
   LiveChannelHandler,
+  DecisionsHandler,
+  DecisionEvaluationsHandler,
 ];
 
 export const HANDLERS_MAP = {
@@ -258,6 +270,9 @@ export const HANDLERS_MAP = {
     ConnectorInvoker,
     ConnectorApiService,
     ChildCases,
+    DecisionStore,
+    PushStore,
+    DecisionRuntime,
     WebhookStore,
     FileStore,
     IdentityService,

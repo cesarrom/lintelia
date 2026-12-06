@@ -102,7 +102,7 @@ export function bankingApp(workflows: Record<string, string>, institution = 'the
           { id: 'acc-actions', type: 'quick-actions', props: { actions: [{ label: 'Move money', icon: 'arrow-left-right', journey: 'transfer' }, { label: 'Pay with QR', icon: 'qr-code', journey: 'pay_qr' }, { label: 'Open a savings account', icon: 'piggy-bank', journey: 'open_savings' }] } },
           {
             id: 'acc-receive', type: 'qr-code', visibleIf: "$count(records.accounts[type = 'current']) > 0", props: {
-              title: 'Get paid', kind: 'emv', name: '= me.name', account: "= me.customerNumber & '/' & records.accounts[type = 'current'][0].key", accountScheme: 'uk.lintelia.example',
+              title: 'Get paid', kind: 'emv', name: '= me.name', account: "= me.customerNumber & '/' & records.accounts[type = 'current'][0].key", accountScheme: 'us.lintelia.example',
               city: 'London', country: 'GB', reference: '= me.customerNumber', size: 180,
               text: 'Show this code to be paid into your current account (any amount).',
             },
@@ -116,7 +116,7 @@ export function bankingApp(workflows: Record<string, string>, institution = 'the
             id: 'account-details', type: 'details', props: {
               title: '', source: 'records:accounts', fields: [
                 { path: 'name', label: 'Account', format: 'text' }, { path: 'balance', label: 'Balance', format: 'money' }, { path: 'number', label: 'Account number', format: 'text' },
-                { path: 'sortCode', label: 'Sort code', format: 'text' }, { path: 'rate', label: 'Interest rate (%)', format: 'number' }, { path: 'openedAt', label: 'Opened', format: 'date' },
+                { path: 'sortCode', label: 'Routing number', format: 'text' }, { path: 'rate', label: 'Interest rate (%)', format: 'number' }, { path: 'openedAt', label: 'Opened', format: 'date' },
               ],
             },
           },
@@ -153,7 +153,7 @@ export function bankingApp(workflows: Record<string, string>, institution = 'the
           { id: 'prod-faq', type: 'faq', props: { title: 'Good to know', items: [
             { question: 'Does checking a loan offer affect my credit score?', answer: 'No. We only run a full credit check if you accept the offer.' },
             { question: 'How long does opening an account take?', answer: 'About three minutes. Our team checks your identity, usually within a working day.' },
-            { question: 'Is my money protected?', answer: 'Yes, eligible deposits are protected up to £85,000 per person.' },
+            { question: 'Is my money protected?', answer: 'Yes: deposits are FDIC insured up to $250,000 per depositor.' },
           ] } },
         ],
       },
@@ -187,7 +187,7 @@ export function bankingApp(workflows: Record<string, string>, institution = 'the
     journeys: {
       open_current: { workflowId: workflows.open_current, title: 'Open your first account', description: 'A current account with a debit card. About three minutes.', icon: 'badge-check', category: 'Get started', eligibility: "$not('customer' in segments)", stages: [{ key: 'details', label: 'Your details' }, { key: 'identity', label: 'Identity' }, { key: 'review', label: 'Our checks' }, { key: 'decision', label: 'Account ready' }] },
       open_savings: { workflowId: workflows.open_savings, title: 'Open a savings account', description: 'Easy access at 3.10% AER, or fixed for a year at 4.20% AER.', icon: 'piggy-bank', category: 'Save', eligibility: "'customer' in segments", stages: [{ key: 'product', label: 'Product' }, { key: 'fund', label: 'First deposit' }, { key: 'confirm', label: 'Confirm' }], donePage: 'accounts' },
-      personal_loan: { workflowId: workflows.personal_loan, title: 'Personal loan', description: '£1,000 to £50,000 over 1 to 5 years. Representative 7.9% APR.', icon: 'landmark', category: 'Borrow', eligibility: "'customer' in segments", stages: [{ key: 'loan', label: 'Your loan' }, { key: 'finances', label: 'Finances' }, { key: 'offer', label: 'Offer' }, { key: 'review', label: 'Our checks' }, { key: 'decision', label: 'Pay-out' }], donePage: 'accounts' },
+      personal_loan: { workflowId: workflows.personal_loan, title: 'Personal loan', description: '$1,000 to $50,000 over 1 to 5 years. Representative 7.9% APR.', icon: 'landmark', category: 'Borrow', eligibility: "'customer' in segments", stages: [{ key: 'loan', label: 'Your loan' }, { key: 'finances', label: 'Finances' }, { key: 'offer', label: 'Offer' }, { key: 'review', label: 'Our checks' }, { key: 'decision', label: 'Pay-out' }], donePage: 'accounts' },
       pay_qr: { workflowId: workflows.pay_qr, title: 'Pay with a QR code', description: 'Scan a shop’s code and pay from your current account.', icon: 'qr-code', category: 'Everyday', eligibility: "'customer' in segments", stages: [{ key: 'scan', label: 'Scan' }, { key: 'confirm', label: 'Confirm' }], donePage: 'accounts', presentation: { mode: 'sheet', side: 'bottom', size: 'md', dismissible: true } },
       transfer: { workflowId: workflows.transfer, title: 'Move money', description: 'Between your own accounts, instantly.', icon: 'arrow-left-right', category: 'Everyday', eligibility: "'customer' in segments", stages: [{ key: 'details', label: 'Details' }, { key: 'confirm', label: 'Confirm' }], donePage: 'accounts' },
       card_freeze: { workflowId: workflows.card_freeze, title: 'Freeze or unfreeze a card', icon: 'snowflake', hidden: true, inputs: ['card'], eligibility: "'customer' in segments", donePage: 'cards' },
@@ -217,7 +217,7 @@ export function bankingApp(workflows: Record<string, string>, institution = 'the
     },
     identity: { linkByEmail: true, mapping: { externalId: 'externalId', email: 'email', name: 'name', attributes: { customerNumber: 'customerNumber' } }, tokenExchange: { enabled: false, issuer: '', jwksUri: '' } },
     theme: { header: 'light', radius: 'default', accent: '#f5a524' },
-    currency: 'GBP', locale: 'en-GB',
+    currency: 'USD', locale: 'en-US',
     // The demo site (bun run stack) embeds the app with the SDK.
     embed: { allowedOrigins: ['http://localhost:4000'] },
   });

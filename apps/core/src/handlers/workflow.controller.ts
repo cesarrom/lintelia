@@ -13,7 +13,7 @@ import type { Context } from "hono";
 import { type AppRequest, REQUEST_PROXY } from "../injector/tokens/request-proxy.token";
 import { WorkflowLifecycleService } from "../services/workflow-lifecycle.service";
 import { CasesService } from "../services/cases.service";
-import { handle, respondToChange } from "../http/respond";
+import { handle, respondToChange, publicMessage } from "../http/respond";
 import { IdentityService } from "../auth/identity.service";
 import { TENANT } from "../injector/tokens/tenant.token";
 import type { Tenant } from "@repo/lintelia/schemas";
@@ -188,7 +188,7 @@ export class WorkflowHandler {
         status: 200
       });
     } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : 'Failed to list workflows';
+      const message = publicMessage(error, 'Failed to list workflows');
       ctx.res = new Response(JSON.stringify({ error: message }), {
         headers: { 'Content-Type': 'application/json' },
         status: 500
@@ -222,7 +222,7 @@ export class WorkflowHandler {
         });
       }
     } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : 'Failed to load workflow';
+      const message = publicMessage(error, 'Failed to load workflow');
       ctx.res = new Response(JSON.stringify({ error: message }), {
         headers: { 'Content-Type': 'application/json' },
         status: 500
@@ -247,7 +247,7 @@ export class WorkflowHandler {
         status: 201
       });
     } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : 'Failed to create workflow';
+      const message = publicMessage(error, 'Failed to create workflow');
       await this.logs.error('Failed to create workflow', {
         category: 'workflow',
         source: 'WorkflowActions',
@@ -279,7 +279,7 @@ export class WorkflowHandler {
         status: 200
       });
     } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : 'Failed to update workflow';
+      const message = publicMessage(error, 'Failed to update workflow');
       await this.logs.error('Failed to update workflow', {
         category: 'workflow',
         source: 'WorkflowActions',
@@ -323,7 +323,7 @@ export class WorkflowHandler {
         });
       }
     } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : 'Failed to set workflow status';
+      const message = publicMessage(error, 'Failed to set workflow status');
       ctx.res = new Response(JSON.stringify({ error: message }), {
         headers: { 'Content-Type': 'application/json' },
         status: 500

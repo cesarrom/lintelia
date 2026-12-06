@@ -1,0 +1,83 @@
+schemaVersion: "1"
+name: Card dispute (decision tables)
+description: Triages a disputed card payment with the "Card dispute triage" decision model, refunds small ones at once, routes the rest with the deadline the model gives, and settles by the same rules
+version: 1
+caseTitle: "Dispute: {{input.merchant}} {{input.amount}}"
+triggers: []
+inputs:
+  - { id: email, name: email, label: E-mail, type: string, required: false }
+  - { id: merchant, name: merchant, label: Merchant, type: string, required: true }
+  - { id: statementDate, name: statementDate, label: Statement date, type: date, required: true }
+  - { id: disputeDate, name: disputeDate, label: Dispute date, type: date, required: true }
+  - { id: amount, name: amount, label: Amount, type: number, required: true }
+  - { id: cardType, name: cardType, label: Card, type: string, required: true }
+  - { id: reason, name: reason, label: Reason, type: string, required: true }
+  - { id: pointOfSale, name: pointOfSale, label: Point of sale or abroad, type: boolean, required: true }
+  - { id: daysToReport, name: daysToReport, label: Business days to report a lost card, type: number, required: false }
+  - { id: disputesLastYear, name: disputesLastYear, label: Disputes in the last year, type: number, required: true }
+  - { id: accountAge, name: accountAge, label: Account age (ISO duration), type: string, required: true }
+steps:
+  - id: start
+    name: Start
+    type: start
+    events:
+      - { name: finished, outputs: [], next: [triage] }
+  - id: triage
+    name: Triage
+    type: decision
+    config:
+      model: card-dispute
+      decisions: [Days Elapsed, In Time, Signals, Client Liability, Provisional Credit, Amount Not Collectable, Credit Due, Resolve By, Evidence, Route]
+      inputs: &facts
+        Statement Date: "= input.statementDate"
+        Dispute Date: "= input.disputeDate"
+        Amount: "= input.amount"
+        Card Type: "= input.cardType"
+        Reason: "= input.reason"
+        Point Of Sale: "= input.pointOfSale"
+        Days To Report: "= input.daysToReport"
+        Disputes Last Year: "= input.disputesLastYear"
+        Account Age: "= input.accountAge"
+      branchOn: Route.queue
+      outcomes: [{ key: automatic }, { key: disputes }, { key: fraud }, { key: investigations }, { key: reject }]
+    events:
+      - { name: automatic, outputs: [], next: [refund] }
+      - { name: disputes, outputs: [], next: [dispute_review] }
+      - { name: fraud, outputs: [], next: [dispute_review] }
+      - { name: investigations, outputs: [], next: [dispute_review] }
+      - { name: reject, outputs: [], next: [reject] }
+  - id: dispute_review
+    name: Work the dispute
+    type: review
+    config:
+      title: "{{steps.triage.Route.queue}}: {{input.merchant}}, {{input.amount}} ({{input.reason}})"
+      description: "Client liable for ${{steps.triage.Client Liability | money}} at most. Provisional credit ${{steps.triage.Provisional Credit | money}} by {{steps.triage.Credit Due}}; resolve by {{steps.triage.Resolve By}}. May help (never a condition): {{steps.triage.Evidence}}"
+      kind: dispute
+      assignTo: { role: "= steps.triage.Route.queue = 'investigations' ? 'senior_reviewer' : 'reviewer'" }
+      sla: "= steps.triage.Route.sla"
+    events:
+      - { name: review_approved, outputs: [], next: [settle] }
+      - { name: review_rejected, outputs: [], next: [reject] }
+  - id: settle
+    name: Settle
+    type: decision
+    config:
+      model: card-dispute
+      decisions: [Client Liability, Provisional Credit]
+      inputs: *facts
+    events:
+      - { name: done, outputs: [], next: [refund] }
+  - id: refund
+    name: Refund
+    type: case.decision
+    config: { status: approved, outcome: refunded, message: "Your dispute of ${{input.amount | money}} at {{input.merchant}} is settled in your favour." }
+    isTerminal: true
+    events:
+      - { name: done, outputs: [], next: [] }
+  - id: reject
+    name: Reject
+    type: case.decision
+    config: { status: rejected, outcome: rejected, message: "We looked into your dispute of ${{input.amount | money}} at {{input.merchant}} and found no error we can correct. You may ask for the documents we relied on, at no charge." }
+    isTerminal: true
+    events:
+      - { name: done, outputs: [], next: [] }

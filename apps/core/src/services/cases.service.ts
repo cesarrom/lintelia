@@ -1,7 +1,9 @@
+import { toEvaluation } from '../decisions/store';
+import { decisionEvaluations } from '../entities';
 import { Inject, Injectable, Scope } from '@nestjs/common';
-import { and, desc, eq, exists, inArray, notInArray, or, sql, type SQL } from 'drizzle-orm';
+import { and, arrayContains, desc, eq, exists, inArray, notInArray, or, sql, type SQL } from 'drizzle-orm';
 import type { Tenant, User } from '@repo/lintelia/schemas';
-import { caseFiles, caseRecords, cases, sysWorkflows, tasks, users, workflowVersions } from '../entities';
+import { caseFiles, caseRecords, caseNotices, cases, sysWorkflows, tasks, users, workflowVersions } from '../entities';
 import { TENANT } from '../injector/tokens/tenant.token';
 import { USER } from '../injector/tokens/user.token';
 import { CASE_REPOSITORY, ENGINE_CLIENT, EngineClient } from '../engine/engine.client';
@@ -226,7 +228,14 @@ export class CasesService {
     if (filter.status) conditions.push(inArray(cases.status, filter.status.split(',') as any));
     if (filter.workflowId) conditions.push(eq(cases.workflowId, filter.workflowId));
     if (filter.applicantId) conditions.push(eq(cases.applicantId, filter.applicantId));
-    if (filter.search) conditions.push(sql`(${cases.reference} ilike ${'%' + filter.search + '%'} or ${cases.title} ilike ${'%' + filter.search + '%'} or ${cases.applicantEmail} ilike ${'%' + filter.search + '%'})`);
+    if (filter.search) {
+      // Titles and names are sealed: their words (or beginnings of words) are found through the keyed index.
+      const words = await this.repository.searchTokens(this.tenant.id, filter.search);
+      conditions.push(or(
+        sql`${cases.reference} ilike ${'%' + filter.search + '%'}`, sql`${cases.applicantEmail} ilike ${'%' + filter.search + '%'}`,
+        words.length ? arrayContains(cases.searchIndex, words) : undefined,
+      ));
+    }
     const rows = await this.db.select({ kase: cases, workflowName: sysWorkflows.name }).from(cases)
       .leftJoin(sysWorkflows, eq(sysWorkflows.id, cases.workflowId))
       .where(and(...conditions)).orderBy(desc(cases.createdAt)).limit(500);
@@ -294,6 +303,9 @@ export class CasesService {
       // Results connectors wrote on the case (verifications, signature requests, messages).
       records: (await this.db.select().from(caseRecords).where(eq(caseRecords.caseId, caseId)).orderBy(desc(caseRecords.createdAt)))
         .map((r) => ({ id: r.id, type: r.type, connectorId: r.connectorId, status: r.status, summary: r.summary, data: r.data, history: r.history, createdAt: r.createdAt, updatedAt: r.updatedAt })),
+      // Legal notices the client was given.
+      notices: (await this.db.select().from(caseNotices).where(eq(caseNotices.caseId, caseId)).orderBy(caseNotices.issuedAt))
+        .map((n) => ({ id: n.id, kind: n.kind, title: n.title, body: n.body, details: n.details, dueAt: n.dueAt, issuedAt: n.issuedAt, delivery: n.delivery })),
       // Related parties (co-applicants, guarantors, UBOs) with their progress.
       parties: await PartiesService.forCase(this.repository, this.tenant.id, caseId),
       // Files that passed intake (scanned, sanitised), with where they came from.
@@ -312,7 +324,9 @@ export class CasesService {
     const kase = await this.get(caseId);
     const timeline = await this.audit.list(this.tenant.id, { caseId, order: 'asc' });
     await this.audit.record(this.tenant.id, this.actor(), 'case.exported', { type: 'case', id: caseId }, {}, caseId);
-    return { exportedAt: new Date().toISOString(), exportedBy: this.user?.email, case: kase, timeline };
+    // Decisions taken with decision models: versions, inputs, results and the rules that applied.
+    const automatedDecisions = (await this.db.select().from(decisionEvaluations).where(eq(decisionEvaluations.caseId, caseId)).orderBy(decisionEvaluations.createdAt)).map(toEvaluation);
+    return { exportedAt: new Date().toISOString(), exportedBy: this.user?.email, case: kase, automatedDecisions, timeline };
   }
 
   async emailsOf(ids: string[]) {

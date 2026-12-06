@@ -1,3 +1,4 @@
+import { publicMessage } from '../http/respond';
 import { Access, Require } from "../auth/access";
 import type { CreateSystemVariableInput } from "@repo/lintelia/schemas";
 import { Scope, Inject, Controller, Get, Put, Delete, Res, type RawBodyRequest, Param } from "@nestjs/common"; 
@@ -23,7 +24,7 @@ export class SystemHandler {
         status: 200
       });
     } catch (error: any) {
-      ctx.res = new Response(JSON.stringify({ error: error.message || 'Failed to get system variables' }), {
+      ctx.res = new Response(JSON.stringify({ error: publicMessage(error, 'Failed to get system variables') }), {
         headers: { 'Content-Type': 'application/json' },
         status: 500
       });
@@ -46,7 +47,7 @@ export class SystemHandler {
         status: 200
       });
     } catch (error: any) {
-      ctx.res = new Response(JSON.stringify({ error: error.message || 'Failed to get system variable names' }), {
+      ctx.res = new Response(JSON.stringify({ error: publicMessage(error, 'Failed to get system variable names') }), {
         headers: { 'Content-Type': 'application/json' },
         status: 500
       });
@@ -72,7 +73,7 @@ export class SystemHandler {
         });
       }
     } catch (error: any) {
-      ctx.res = new Response(JSON.stringify({ error: error.message || 'Failed to get system variable' }), {
+      ctx.res = new Response(JSON.stringify({ error: publicMessage(error, 'Failed to get system variable') }), {
         headers: { 'Content-Type': 'application/json' },
         status: 500
       });
@@ -97,7 +98,7 @@ export class SystemHandler {
         status: 200 
       });
     } catch (error: any) {
-      ctx.res = new Response(JSON.stringify({ error: error.message || 'Failed to create/update system variable' }), {
+      ctx.res = new Response(JSON.stringify({ error: publicMessage(error, 'Failed to create/update system variable') }), {
         headers: { 'Content-Type': 'application/json' },
         status: 500
       });
@@ -120,7 +121,7 @@ export class SystemHandler {
         ctx.res = new Response(null, { status: 204 });
       }
     } catch (error: any) {
-      ctx.res = new Response(JSON.stringify({ error: error.message || 'Failed to delete system variable' }), {
+      ctx.res = new Response(JSON.stringify({ error: publicMessage(error, 'Failed to delete system variable') }), {
         headers: { 'Content-Type': 'application/json' },
         status: 500
       });

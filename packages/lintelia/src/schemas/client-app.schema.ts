@@ -157,6 +157,16 @@ export const clientThemeSchema = z.object({
   background: z.string().optional(),
 });
 
+/** The institution's own mobile app (docs/plans/19): what the stores know it by. Never changes once it is published there. */
+export const clientMobileSchema = z.object({
+  appName: z.string().min(2).max(30).optional(),
+  iosBundleId: z.string().regex(/^[A-Za-z][A-Za-z0-9-]*(\.[A-Za-z][A-Za-z0-9-]*)+$/, 'e.g. com.bank.app').optional(),
+  androidPackage: z.string().regex(/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/, 'lower-case, e.g. com.bank.app').optional(),
+  scheme: z.string().regex(/^[a-z][a-z0-9+.-]*$/, 'lower-case letters, digits and -').optional(),
+  /** The project on expo.dev push notifications go through. */
+  expoProjectId: z.string().uuid('the id of a project on expo.dev').optional(),
+});
+
 export const clientAppDefinitionSchema = z.object({
   schemaVersion: z.literal('1').default('1'),
   name: z.string().min(1),
@@ -175,6 +185,8 @@ export const clientAppDefinitionSchema = z.object({
   locale: z.string().regex(/^[a-z]{2,3}(-[A-Z]{2})?$/).optional(),
   /** Sites allowed to show the app in a frame (the SDK's embedded mode), e.g. `https://www.bank.com`. */
   embed: z.object({ allowedOrigins: z.array(z.string()).default([]) }).default({}),
+  /** Names and identifiers of the exported mobile app. */
+  mobile: clientMobileSchema.optional(),
   /** Order of `pages` and `journeys` as authored (JSONB storage does not keep object key order). */
   pageOrder: z.array(z.string()).optional(),
   journeyOrder: z.array(z.string()).optional(),

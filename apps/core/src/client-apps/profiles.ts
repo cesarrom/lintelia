@@ -58,19 +58,22 @@ export async function loadMe(db: TenantDatabase, userId: string): Promise<MeView
 
 /**
  * Change a profile atomically (workflows, the institution's systems and the client may write at the same time):
- * attributes are merged, segments added / removed / replaced in SQL, not read-modified-written.
+ * segments are added / removed / replaced in SQL; attributes are sealed, so they are merged here, with the row locked.
  */
 export async function updateProfile(db: TenantDatabase, userId: string, changes: { attributes?: Record<string, unknown>; addSegments?: string[]; removeSegments?: string[]; segments?: string[]; externalSource?: string; externalId?: string }) {
   const profile = await ensureProfile(db, userId);
   let segments = changes.segments ? sql`${toTextArray(changes.segments)}` : sql`${clientProfiles.segments}`;
   if (changes.addSegments?.length) segments = sql`array(select distinct s from unnest(${segments} || ${toTextArray(changes.addSegments)}) as s order by s)`;
   if (changes.removeSegments?.length) segments = sql`array(select s from unnest(${segments}) as s where s <> all(${toTextArray(changes.removeSegments)}))`;
-  const [row] = await db.update(clientProfiles).set({
-    attributes: sql`${clientProfiles.attributes} || ${JSON.stringify(changes.attributes ?? {})}::jsonb`,
-    segments: sql`${segments}` as unknown as string[],
-    ...(changes.externalId ? { externalId: changes.externalId, externalSource: changes.externalSource ?? 'api' } : {}),
-  }).where(eq(clientProfiles.id, profile.id)).returning();
-  return row;
+  return db.transaction(async (tx) => {
+    const [current] = await tx.select({ attributes: clientProfiles.attributes }).from(clientProfiles).where(eq(clientProfiles.id, profile.id)).for('update').limit(1);
+    const [row] = await tx.update(clientProfiles).set({
+      ...(changes.attributes ? { attributes: { ...current.attributes, ...changes.attributes } } : {}),
+      segments: sql`${segments}` as unknown as string[],
+      ...(changes.externalId ? { externalId: changes.externalId, externalSource: changes.externalSource ?? 'api' } : {}),
+    }).where(eq(clientProfiles.id, profile.id)).returning();
+    return row;
+  });
 }
 
 const toTextArray = (values: string[]) => sql`array[${sql.join(values.map((v) => sql`${v}`), sql`, `)}]::text[]`;
@@ -84,16 +87,22 @@ export async function listRecords(db: TenantDatabase, clientId: string, collecti
   return rows.map(recordView);
 }
 
-/** Create or replace (`upsert`), or add to (`merge`) the data of one record. */
-/** Create or replace a record (`upsert`), or change some of its fields (`merge`, atomic in SQL). */
+/** Create or replace a record (`upsert`), or change some of its fields (`merge`: sealed data, merged with the row locked). */
 export async function writeRecord(db: TenantDatabase, input: { clientId: string; collection: string; key: string; data: Record<string, unknown>; source: string; mode?: 'upsert' | 'merge' }) {
-  const data = input.mode === 'merge' ? sql`${clientRecords.data} || ${JSON.stringify(input.data)}::jsonb` : input.data;
-  const [row] = await db.insert(clientRecords).values({ clientId: input.clientId, collection: input.collection, key: input.key, data: input.data, source: input.source })
-    .onConflictDoUpdate({
-      target: [clientRecords.tenantId, clientRecords.clientId, clientRecords.collection, clientRecords.key],
-      set: { data: data as Record<string, unknown>, source: input.source, updatedAt: new Date() },
-    }).returning();
-  return recordView(row);
+  const values = { clientId: input.clientId, collection: input.collection, key: input.key, data: input.data, source: input.source };
+  const target = [clientRecords.tenantId, clientRecords.clientId, clientRecords.collection, clientRecords.key];
+  if (input.mode !== 'merge') {
+    const [row] = await db.insert(clientRecords).values(values).onConflictDoUpdate({ target, set: { data: input.data, source: input.source, updatedAt: new Date() } }).returning();
+    return recordView(row);
+  }
+  return db.transaction(async (tx) => {
+    const [created] = await tx.insert(clientRecords).values(values).onConflictDoNothing({ target }).returning();
+    if (created) return recordView(created);
+    const where = and(eq(clientRecords.clientId, input.clientId), eq(clientRecords.collection, input.collection), eq(clientRecords.key, input.key));
+    const [current] = await tx.select().from(clientRecords).where(where).for('update').limit(1);
+    const [row] = await tx.update(clientRecords).set({ data: { ...current?.data, ...input.data }, source: input.source, updatedAt: new Date() }).where(where).returning();
+    return recordView(row);
+  });
 }
 
 export async function deleteRecord(db: TenantDatabase, clientId: string, collection: string, key: string) {

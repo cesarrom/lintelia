@@ -1,3 +1,4 @@
+import { publicMessage } from '../http/respond';
 import { Access, Require } from "../auth/access";
 import type { User, GetReviewsRequest, UpdateReviewsRequest, ApproveReviewRequest, RejectReviewRequest, RequestAdditionalDataRequest, CreateReviewRequest, ReviewStatus } from "@repo/lintelia/schemas";
 import { ReviewsService } from "../services/reviews.service";
@@ -42,7 +43,7 @@ export class ReviewHandler {
         status: 201
       });
     } catch (error: any) {
-      ctx.res = new Response(JSON.stringify({ error: error.message || 'Failed to create review' }), {
+      ctx.res = new Response(JSON.stringify({ error: publicMessage(error, 'Failed to create review') }), {
         headers: { 'Content-Type': 'application/json' },
         status: 500
       });
@@ -62,7 +63,7 @@ export class ReviewHandler {
         status: 200
       });
     } catch (error: any) {
-      ctx.res = new Response(JSON.stringify({ error: error.message || 'Failed to get reviews' }), {
+      ctx.res = new Response(JSON.stringify({ error: publicMessage(error, 'Failed to get reviews') }), {
         headers: { 'Content-Type': 'application/json' },
         status: 500
       });
@@ -81,7 +82,7 @@ export class ReviewHandler {
         status: 200
       });
     } catch (error: any) {
-      ctx.res = new Response(JSON.stringify({ error: error.message || 'Failed to get assigned reviews' }), {
+      ctx.res = new Response(JSON.stringify({ error: publicMessage(error, 'Failed to get assigned reviews') }), {
         headers: { 'Content-Type': 'application/json' },
         status: 500
       });
@@ -107,7 +108,7 @@ export class ReviewHandler {
         });
       }
     } catch (error: any) {
-      ctx.res = new Response(JSON.stringify({ error: error.message || 'Failed to get review' }), {
+      ctx.res = new Response(JSON.stringify({ error: publicMessage(error, 'Failed to get review') }), {
         headers: { 'Content-Type': 'application/json' },
         status: 500
       });
@@ -127,7 +128,7 @@ export class ReviewHandler {
         status: 200
       });
     } catch (error: any) {
-      ctx.res = new Response(JSON.stringify({ error: error.message || 'Failed to assign review' }), {
+      ctx.res = new Response(JSON.stringify({ error: publicMessage(error, 'Failed to assign review') }), {
         headers: { 'Content-Type': 'application/json' },
         status: 500 
       });
@@ -150,7 +151,7 @@ export class ReviewHandler {
         status: 200
       });
     } catch (error: any) {
-      ctx.res = new Response(JSON.stringify({ error: error.message || 'Failed to update review' }), {
+      ctx.res = new Response(JSON.stringify({ error: publicMessage(error, 'Failed to update review') }), {
         headers: { 'Content-Type': 'application/json' },
         status: 500 
       });
@@ -177,7 +178,7 @@ export class ReviewHandler {
         status: 200
       });
     } catch (error: any) {
-      ctx.res = new Response(JSON.stringify({ error: error.message || 'Failed to approve review' }), {
+      ctx.res = new Response(JSON.stringify({ error: publicMessage(error, 'Failed to approve review') }), {
         headers: { 'Content-Type': 'application/json' },
         status: 500
       });
@@ -206,7 +207,7 @@ export class ReviewHandler {
         status: 200
       });
     } catch (error: any) {
-      ctx.res = new Response(JSON.stringify({ error: error.message || 'Failed to reject review' }), {
+      ctx.res = new Response(JSON.stringify({ error: publicMessage(error, 'Failed to reject review') }), {
         headers: { 'Content-Type': 'application/json' },
         status: 500
       });
@@ -233,7 +234,7 @@ export class ReviewHandler {
         status: 200
       });
     } catch (error: any) {
-      ctx.res = new Response(JSON.stringify({ error: error.message || 'Failed to request additional data' }), {
+      ctx.res = new Response(JSON.stringify({ error: publicMessage(error, 'Failed to request additional data') }), {
         headers: { 'Content-Type': 'application/json' },
         status: 500
       });

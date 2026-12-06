@@ -9,6 +9,6 @@ export const NOTIFIER = Symbol.for('NOTIFIER');
 
 export const ENGINE_PROVIDERS = [
   { provide: CASE_REPOSITORY, inject: [DATABASES], useFactory: (databases: Databases) => new CaseRepository(databases) },
-  { provide: ENGINE_CLIENT, useFactory: () => new EngineClient() },
+  { provide: ENGINE_CLIENT, useFactory: (databases: Databases) => new EngineClient(databases.keys), inject: [DATABASES] },
   { provide: NOTIFIER, inject: [EMAIL_PROVIDER], useFactory: (email: EmailProvider) => new Notifier(email) },
 ];

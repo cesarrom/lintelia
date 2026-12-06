@@ -1,6 +1,7 @@
 import { Inject, Injectable, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
 import { and, asc, eq, gt, inArray, like, lt, or, sql } from 'drizzle-orm';
 import { liveMessages } from '../entities';
+import { isSealed } from '../crypto/seal';
 import { DATABASES } from '../injector/tokens/databases.token';
 import type { Databases, TenantDatabase } from '../clients/database.client';
 import { env } from '../constants';
@@ -187,8 +188,11 @@ export class LiveHub implements OnModuleInit, OnModuleDestroy {
 
   // --- what Postgres tells us ------------------------------------------------------------------------------------------
 
+  /** Messages being opened, by institution. */
+  private readonly opening = new Map<string, Promise<void>>();
+
   private dispatch(raw: string) {
-    let note: { t?: string; topics?: string[]; seq?: number; payload?: Record<string, unknown> | null };
+    let note: { t?: string; topics?: string[]; seq?: number; payload?: Record<string, unknown> | string | null };
     try {
       note = JSON.parse(raw);
     } catch {
@@ -209,9 +213,20 @@ export class LiveHub implements OnModuleInit, OnModuleDestroy {
           else this.sendMessage(stream, message);
         }
       };
-      if (note.payload) deliver(note.payload);
-      else void this.db(note.t).select({ payload: liveMessages.payload }).from(liveMessages).where(eq(liveMessages.seq, Number(note.seq))).limit(1)
-        .then(([row]) => row && deliver(row.payload)).catch(() => undefined);
+      const { t: tenantId, seq, payload } = note;
+      // Sealed with the institution's key, as everything it says. One after the other: what was said first arrives first.
+      const previous = this.opening.get(tenantId) ?? Promise.resolve();
+      const next = previous.then(async () => {
+        if (typeof payload === 'string' && isSealed(payload)) {
+          const { what, text } = await this.databases.keys.open(tenantId, payload);
+          if (what === 'live_messages.payload') deliver(JSON.parse(text) as Record<string, unknown>);
+          return;
+        }
+        const [row] = await this.db(tenantId).select({ payload: liveMessages.payload }).from(liveMessages).where(eq(liveMessages.seq, Number(seq))).limit(1);
+        if (row) deliver(row.payload);
+      }).catch((error) => console.error('live message not delivered', (error as Error).message));
+      this.opening.set(tenantId, next);
+      void next.then(() => { if (this.opening.get(tenantId) === next) this.opening.delete(tenantId); });
       return;
     }
     for (const stream of set) {

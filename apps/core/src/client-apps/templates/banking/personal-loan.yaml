@@ -15,7 +15,7 @@ steps:
     type: client.screen
     config:
       title: How much would you like to borrow?
-      description: Borrow between £1,000 and £50,000. Checking your offer does not affect your credit score.
+      description: Borrow between $1,000 and $50,000. Checking your offer does not affect your credit score.
       stage: loan
       fields:
         - { key: amount, label: Amount, type: money, required: true, min: 1000, max: 50000 }
@@ -56,7 +56,7 @@ steps:
   - id: too_much
     name: Cannot offer
     type: client.notify
-    config: { title: "We can't offer this loan right now", body: "Based on what you told us, the repayments of £{{steps.estimate.monthly | money}} a month would be too high. You could try a smaller amount or a longer term.", tone: warning }
+    config: { title: "We can't offer this loan right now", body: "Based on what you told us, the repayments of ${{steps.estimate.monthly | money}} a month would be too high. You could try a smaller amount or a longer term.", tone: warning }
     events: [{ name: done, outputs: [], next: [declined] }]
   - id: declined
     name: Declined
@@ -70,7 +70,7 @@ steps:
     config:
       title: Your loan offer
       stage: offer
-      content: "**£{{steps.estimate.amount | money}}** over **{{steps.estimate.term}} months**\n\nMonthly repayment **£{{steps.estimate.monthly | money}}**\nRepresentative APR **7.9%** · total to repay **£{{steps.estimate.total | money}}**"
+      content: "**${{steps.estimate.amount | money}}** over **{{steps.estimate.term}} months**\n\nMonthly repayment **${{steps.estimate.monthly | money}}**\nRepresentative APR **7.9%** · total to repay **${{steps.estimate.total | money}}**"
       fields:
         - { key: agree, label: "I have read the loan agreement and the pre-contract information", type: checkbox, required: true }
       buttons: [{ key: accept, label: Accept the offer, style: primary }, { key: decline, label: No thanks, style: secondary, skipValidation: true }]
@@ -90,8 +90,8 @@ steps:
     name: Credit review
     type: review
     config:
-      title: "Loan review: {{case.applicant.name}} — £{{input.amount | money}} over {{input.term}} months"
-      description: "Monthly £{{steps.estimate.monthly | money}} vs. disposable income £{{steps.estimate.disposable | money}} a month. {{input.employment}}, income £{{input.income | money}} a year. Purpose: {{input.purpose}}."
+      title: "Loan review: {{case.applicant.name}} — ${{input.amount | money}} over {{input.term}} months"
+      description: "Monthly ${{steps.estimate.monthly | money}} vs. disposable income ${{steps.estimate.disposable | money}} a month. {{input.employment}}, income ${{input.income | money}} a year. Purpose: {{input.purpose}}."
       assignTo: { role: reviewer }
       sla: PT24H
       escalateTo: { role: senior_reviewer }
@@ -119,7 +119,7 @@ steps:
       collection: accounts
       key: "= 'loan-' & case.reference"
       mode: upsert
-      data: { name: Personal loan, type: loan, number: "= '•• ' & $substring(case.reference, 9)", balance: "= -steps.estimate.amount", currency: GBP, rate: "= 7.9", monthlyPayment: "= steps.estimate.monthly", termMonths: "= steps.estimate.term", status: active, openedAt: "= $now()" }
+      data: { name: Personal loan, type: loan, number: "= '•• ' & $substring(case.reference, 9)", balance: "= -steps.estimate.amount", currency: USD, rate: "= 7.9", monthlyPayment: "= steps.estimate.monthly", termMonths: "= steps.estimate.term", status: active, openedAt: "= $now()" }
     events: [{ name: done, outputs: [], next: [payout] }]
   - id: payout
     name: Pay out
@@ -133,12 +133,12 @@ steps:
       collection: transactions
       key: "= 'tx-' & case.reference"
       mode: upsert
-      data: { account: "{{input.payTo}}", date: "= $now()", description: "Personal loan pay-out", amount: "= steps.estimate.amount", currency: GBP, category: Loans, status: posted }
+      data: { account: "{{input.payTo}}", date: "= $now()", description: "Personal loan pay-out", amount: "= steps.estimate.amount", currency: USD, category: Loans, status: posted }
     events: [{ name: done, outputs: [], next: [paid] }]
   - id: paid
     name: Tell the client
     type: client.notify
-    config: { title: "Your loan is paid out", body: "£{{steps.estimate.amount | money}} is in your account. Your first repayment of £{{steps.estimate.monthly | money}} is due in a month.", tone: success, page: accounts, email: true }
+    config: { title: "Your loan is paid out", body: "${{steps.estimate.amount | money}} is in your account. Your first repayment of ${{steps.estimate.monthly | money}} is due in a month.", tone: success, page: accounts, email: true }
     events: [{ name: done, outputs: [], next: [approved] }]
   - id: approved
     name: Approved

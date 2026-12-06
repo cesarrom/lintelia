@@ -1,3 +1,4 @@
+import { sealedText } from '../sealed';
 import { pgTable, uuid, varchar, integer, text, timestamp, pgEnum } from 'drizzle-orm/pg-core';
 import { workflowStatusSchema } from '../../schemas/shared.schema';
 import { tenantIdColumn } from '../rls';
@@ -11,7 +12,7 @@ export const sysWorkflows = pgTable('sys_workflows', {
   name: varchar('name', { length: 255 }).notNull(),
   version: integer('version').default(1).notNull(),
   description: varchar('description', { length: 255 }).notNull(),
-  yaml: text('yaml').notNull(),
+  yaml: sealedText('sys_workflows.yaml').notNull(),
   allowedRoles: text('allowed_roles').array(),
   allowedUsers: text('allowed_users').array(),
   status: workflowStatusEnum('status').default('draft').notNull(),

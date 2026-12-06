@@ -40,8 +40,18 @@ export interface EngineServices {
   notifyParent?(tenantId: string, childCaseId: string, signal: TaskSignal): Promise<void>;
   /** Send a workflow's message to one webhook subscription of the institution (`live.publish` to a webhook). */
   sendCaseMessage?(input: { tenantId: string; caseId: string; reference: string; subscriptionId: string; step: string; message: Record<string, unknown> }): Promise<{ delivered: boolean; eventId?: string; error?: string }>;
+  /** Take the decision of a step with the version of the model the case is pinned to, and write it down. */
+  decide?(input: { tenantId: string; caseId: string; stepId: string; label: string; config: Record<string, any>; inputs: Record<string, unknown> }): Promise<DecisionOutcome>;
   /** Start a child case on a published workflow (workflow.call / foreach). */
   startChildCase?(input: { tenantId: string; parentCaseId: string; parentStepId: string; workflowId: string; data: Record<string, unknown>; applicantId?: string | null; partyId?: string | null; callbackPromise: string | null }): Promise<{ caseId: string; reference: string }>;
+}
+
+export interface DecisionOutcome {
+  evaluationId: string | null;
+  model: { key: string; name: string; version: number } | null;
+  results: Record<string, unknown> | null;
+  error: { code: string; message: string } | null;
+  rules: Array<{ table: string; rules: number[] }>;
 }
 
 export interface ConnectorInvocation {

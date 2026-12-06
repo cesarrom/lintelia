@@ -56,20 +56,20 @@ export async function seedBankingCustomer(db: TenantDatabase, clientId: string, 
     for (const merchant of MERCHANTS) {
       if ((ago + merchant.description.length) % merchant.every !== 0) continue;
       const amount = round(merchant.min + (merchant.max - merchant.min) * rand());
-      transactions.push({ key: `tx-seed-${++n}`, data: { account: merchant.category === 'Entertainment' ? 'card-credit' : 'cur-1', date, description: merchant.description, amount: -amount, currency: 'GBP', category: merchant.category, status: 'posted' } });
+      transactions.push({ key: `tx-seed-${++n}`, data: { account: merchant.category === 'Entertainment' ? 'card-credit' : 'cur-1', date, description: merchant.description, amount: -amount, currency: 'USD', category: merchant.category, status: 'posted' } });
     }
     const dayOfMonth = new Date(now - ago * day).getDate();
-    if (dayOfMonth === 25) transactions.push({ key: `tx-seed-${++n}`, data: { account: 'cur-1', date, description: 'Salary · Northwind Ltd', amount: 3240, currency: 'GBP', category: 'Income', status: 'posted' } });
+    if (dayOfMonth === 25) transactions.push({ key: `tx-seed-${++n}`, data: { account: 'cur-1', date, description: 'Salary · Northwind Ltd', amount: 3240, currency: 'USD', category: 'Income', status: 'posted' } });
     if (dayOfMonth === 1) {
-      transactions.push({ key: `tx-seed-${++n}`, data: { account: 'cur-1', date, description: 'Rent · Harbour Lettings', amount: -1150, currency: 'GBP', category: 'Bills', status: 'posted' } });
-      transactions.push({ key: `tx-seed-${++n}`, data: { account: 'cur-1', date, description: 'Octopus Energy', amount: -86.4, currency: 'GBP', category: 'Bills', status: 'posted' } });
+      transactions.push({ key: `tx-seed-${++n}`, data: { account: 'cur-1', date, description: 'Rent · Harbour Lettings', amount: -1150, currency: 'USD', category: 'Bills', status: 'posted' } });
+      transactions.push({ key: `tx-seed-${++n}`, data: { account: 'cur-1', date, description: 'Octopus Energy', amount: -86.4, currency: 'USD', category: 'Bills', status: 'posted' } });
     }
-    if (dayOfMonth === 26) transactions.push({ key: `tx-seed-${++n}`, data: { account: 'sav-1', date, description: 'Monthly saving', amount: 250, currency: 'GBP', category: 'Savings', status: 'posted' } });
+    if (dayOfMonth === 26) transactions.push({ key: `tx-seed-${++n}`, data: { account: 'sav-1', date, description: 'Monthly saving', amount: 250, currency: 'USD', category: 'Savings', status: 'posted' } });
   }
 
   const records: Array<{ collection: string; key: string; data: Record<string, unknown> }> = [
-    { collection: 'accounts', key: 'cur-1', data: { name: 'Everyday account', type: 'current', number: '•• 4417', sortCode: '04-00-04', balance: 2418.32, currency: 'GBP', status: 'active', openedAt: '2021-03-02' } },
-    { collection: 'accounts', key: 'sav-1', data: { name: 'Rainy day saver', type: 'savings', number: '•• 9021', sortCode: '04-00-04', balance: 8950, currency: 'GBP', rate: 3.1, status: 'active', openedAt: '2022-06-14' } },
+    { collection: 'accounts', key: 'cur-1', data: { name: 'Everyday account', type: 'current', number: '•• 4417', sortCode: '063100277', balance: 2418.32, currency: 'USD', status: 'active', openedAt: '2021-03-02' } },
+    { collection: 'accounts', key: 'sav-1', data: { name: 'Rainy day saver', type: 'savings', number: '•• 9021', sortCode: '063100277', balance: 8950, currency: 'USD', rate: 3.1, status: 'active', openedAt: '2022-06-14' } },
     { collection: 'cards', key: 'card-debit', data: { name: 'Debit card', type: 'debit', network: 'visa', last4: '4821', account: 'cur-1', status: 'active', expiry: '09/29', holder: input.name } },
     { collection: 'cards', key: 'card-credit', data: { name: 'Credit card', type: 'credit', network: 'mastercard', last4: '9034', account: 'card-credit', status: 'active', expiry: '02/28', holder: input.name, limit: 3000, balance: 412.5 } },
     { collection: 'budgets', key: 'groceries', data: { category: 'Groceries', limit: 400 } },

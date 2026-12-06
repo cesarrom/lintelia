@@ -6,7 +6,7 @@ import type { Databases } from '../clients/database.client';
 import { DATABASES } from '../injector/tokens/databases.token';
 import { env } from '../constants';
 import { INTERNAL_SIGNATURE_HEADER, internalSignature } from '../auth/internal-signature';
-import { cleanKey, LocalObjectStore, quarantineKey, type ObjectStore } from './object-store';
+import { cleanKey, LocalObjectStore, quarantineKey, SealedObjectStore, type ObjectStore } from './object-store';
 import { HttpSanitizer, HttpScanner, type ContentSanitizer, type MalwareScanner } from './intake';
 
 export const sha256Hex = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
@@ -14,11 +14,13 @@ export const sha256Hex = (bytes: Uint8Array) => createHash('sha256').update(byte
 /** Storage, scanning and the upload records shared by the HTTP side and the durable intake pipeline. */
 @Injectable()
 export class FileStore {
-  readonly objects: ObjectStore = new LocalObjectStore();
+  readonly objects: ObjectStore;
   readonly scanner: MalwareScanner = new HttpScanner();
   readonly sanitizer: ContentSanitizer = new HttpSanitizer();
 
-  constructor(@Inject(DATABASES) private readonly databases: Databases) { }
+  constructor(@Inject(DATABASES) private readonly databases: Databases) {
+    this.objects = new SealedObjectStore(new LocalObjectStore(), databases.keys);
+  }
 
   db(tenantId: string) {
     return this.databases.forTenant(tenantId);

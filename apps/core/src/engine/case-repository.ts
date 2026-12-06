@@ -3,6 +3,8 @@ import { randomBytes } from 'node:crypto';
 import { cases, tasks, users, workflowVersions, FINAL_CASE_STATUSES, type CaseStatus, type TaskOutcome, caseParties } from '../entities';
 import type { Databases } from '../clients/database.client';
 import { parseDefinition } from './definition';
+import { casePins } from '../decisions/pins';
+import { announce } from '../push/store';
 
 export type CaseRow = typeof cases.$inferSelect;
 export type TaskRow = typeof tasks.$inferSelect;
@@ -22,6 +24,10 @@ export const newCaseReference = (prefix = 'C') => {
 
 export const isFinalStatus = (status: string) => FINAL_CASE_STATUSES.includes(status as CaseStatus);
 
+/** Tokens of the words of a case's title and applicant (docs/architecture/encryption.md §Search). */
+export const caseTokens = async (databases: Databases, tenantId: string, title: string, applicantName?: string | null) =>
+  [...new Set((await databases.keys.sealer(tenantId)).tokens('cases', `${title} ${applicantName ?? ''}`, true))];
+
 /** Case and task persistence, shared by the case engine (Restate) and the API services. Always tenant-scoped. */
 export class CaseRepository {
   constructor(private readonly databases: Databases) { }
@@ -30,8 +36,19 @@ export class CaseRepository {
     return this.databases.forTenant(tenantId);
   }
 
+  /** Data keys of institutions (the engine seals what it hands to Restate with them). */
+  get keys() { return this.databases.keys; }
+
+  /** Tokens to find cases by words of their title or applicant. */
+  async searchTokens(tenantId: string, search: string) {
+    return (await this.databases.keys.sealer(tenantId)).tokens('cases', search, false);
+  }
+
   async createCase(tenantId: string, values: NewCase): Promise<CaseRow> {
-    const [row] = await this.db(tenantId).insert(cases).values({ ...values, reference: values.reference ?? newCaseReference() }).returning();
+    // The case keeps deciding with the rules of the day it was created (docs/plans/18 §5).
+    const decisionPins = values.decisionPins ?? await casePins(this.db(tenantId), values.workflowId, values.workflowVersion, values.parentCaseId);
+    const searchIndex = await caseTokens(this.databases, tenantId, values.title, values.applicantName);
+    const [row] = await this.db(tenantId).insert(cases).values({ ...values, searchIndex, decisionPins, reference: values.reference ?? newCaseReference() }).returning();
     return row;
   }
 
@@ -41,6 +58,11 @@ export class CaseRepository {
   }
 
   async updateCase(tenantId: string, caseId: string, changes: Partial<CaseRow>): Promise<CaseRow> {
+    // What a case is found by follows its title and applicant.
+    if (changes.title !== undefined || changes.applicantName !== undefined) {
+      const current = changes.title !== undefined && changes.applicantName !== undefined ? null : await this.getCase(tenantId, caseId);
+      changes = { ...changes, searchIndex: await caseTokens(this.databases, tenantId, changes.title ?? current?.title ?? '', changes.applicantName === undefined ? current?.applicantName : changes.applicantName) };
+    }
     const [row] = await this.db(tenantId).update(cases).set(changes).where(eq(cases.id, caseId)).returning();
     return row;
   }
@@ -71,7 +93,9 @@ export class CaseRepository {
 
   /** Idempotent on the task id (the engine derives ids from Restate's deterministic random). */
   async createTask(tenantId: string, values: typeof tasks.$inferInsert & { id: string }): Promise<TaskRow> {
-    await this.db(tenantId).insert(tasks).values(values).onConflictDoNothing();
+    const created = await this.db(tenantId).insert(tasks).values(values).onConflictDoNothing().returning({ id: tasks.id });
+    // Their phone, when they have the app. Screens of a journey are in front of them already.
+    if (created.length && values.audience === 'client' && values.assigneeId && values.kind !== 'screen') await announce(tenantId, values.assigneeId, { kind: 'request', id: values.id });
     return (await this.getTask(tenantId, values.id))!;
   }
 
@@ -132,11 +156,14 @@ export class CaseRepository {
  * the institution's systems), keyed by step name, for reviewers. Other step results (conditions, notifications,
  * decisions) are internal to the engine.
  */
-export async function calculationsOf(repository: CaseRepository, tenantId: string, kase: CaseRow): Promise<Array<{ step: string; name: string; values: Record<string, unknown> }>> {
+export async function calculationsOf(repository: CaseRepository, tenantId: string, kase: CaseRow): Promise<Array<{ step: string; name: string; values: Record<string, unknown>; decision?: unknown }>> {
   const version = await repository.version(tenantId, kase.workflowId, kase.workflowVersion);
   if (!version) return [];
   const results = (kase.results ?? {}) as Record<string, unknown>;
   return parseDefinition(version.yaml).steps
-    .filter((step) => (step.type === 'calculate' || step.type.startsWith('connector:')) && results[step.id] && typeof results[step.id] === 'object')
-    .map((step) => ({ step: step.id, name: step.name, values: results[step.id] as Record<string, unknown> }));
+    .filter((step) => (step.type === 'calculate' || step.type === 'decision' || step.type.startsWith('connector:')) && results[step.id] && typeof results[step.id] === 'object')
+    .map((step) => {
+      const { _decision, ...values } = results[step.id] as Record<string, unknown>;
+      return { step: step.id, name: step.name, values, ...(_decision ? { decision: _decision } : {}) };
+    });
 }

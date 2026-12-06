@@ -15,6 +15,7 @@ import { USER } from '../injector/tokens/user.token';
 import { CASE_REPOSITORY } from '../engine/engine.client';
 import type { CaseRepository } from '../engine/case-repository';
 import { functionWorkflowId } from '../engine/components';
+import { workflowDecisionErrors } from '../decisions/steps';
 import { functionComponent } from '../engine/components/parties';
 import { parseDefinition } from '../engine/definition';
 import { validateDefinition } from '../engine/components/validation';
@@ -78,6 +79,7 @@ export class WorkflowLifecycleService {
       errors = validateDefinition(definition, { roles: roleKeys });
       errors.push(...(await this.connectionErrors(definition.steps)));
       errors.push(...(await this.functionErrors(definition.steps, workflowId)));
+      errors.push(...(await workflowDecisionErrors(this.db, definition.steps)));
       errors.push(...(await workflowAccessErrors(this.db, workflowAccessOf(workflow.yaml))));
     } catch (error) {
       errors = [`Invalid YAML: ${(error as Error).message}`];

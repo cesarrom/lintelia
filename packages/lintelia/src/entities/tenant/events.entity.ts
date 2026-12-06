@@ -1,3 +1,4 @@
+import { sealedJson } from '../sealed';
 import { sql } from 'drizzle-orm';
 import { pgTable, uuid, varchar, text, jsonb, timestamp, boolean, bigserial, index, uniqueIndex, foreignKey } from 'drizzle-orm/pg-core';
 import { tenantIdColumn } from '../rls';
@@ -18,8 +19,8 @@ export const inboundEvents = pgTable('inbound_events', {
   source: varchar('source', { length: 255 }).notNull(),
   /** The sender's id of the event, deduplicated per sender (`api:<id>`, `connector:<installation>:<id>`). */
   dedupeKey: varchar('dedupe_key', { length: 320 }),
-  data: jsonb('data').$type<Record<string, unknown>>().default(sql`'{}'::jsonb`).notNull(),
-  applicant: jsonb('applicant').$type<{ id?: string | null; email?: string | null; name?: string | null } | null>(),
+  data: sealedJson<Record<string, unknown>>('inbound_events.data').default(sql`'{}'::jsonb`).notNull(),
+  applicant: sealedJson<{ id?: string | null; email?: string | null; name?: string | null }>('inbound_events.applicant'),
   /** Cases it was handed to and cases it started (for the sender and the audit). */
   deliveredTo: jsonb('delivered_to').$type<string[]>().default(sql`'[]'::jsonb`).notNull(),
   startedCases: jsonb('started_cases').$type<string[]>().default(sql`'[]'::jsonb`).notNull(),
@@ -106,7 +107,7 @@ export const liveMessages = pgTable('live_messages', {
   tenantId: tenantIdColumn(),
   seq: bigserial('seq', { mode: 'number' }).notNull(),
   topic: varchar('topic', { length: 255 }).notNull(),
-  payload: jsonb('payload').$type<Record<string, unknown>>().default(sql`'{}'::jsonb`).notNull(),
+  payload: sealedJson<Record<string, unknown>>('live_messages.payload').default(sql`'{}'::jsonb`).notNull(),
   createdAt: timestamp('created_at', { mode: 'date', withTimezone: true }).defaultNow().notNull(),
 }, (table) => [
   ...tenantTable('live_messages', table),

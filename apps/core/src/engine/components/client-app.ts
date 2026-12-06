@@ -1,3 +1,4 @@
+import { announce } from '../../push/store';
 import * as restate from '@restatedev/restate-sdk/fetch';
 import jsonata from 'jsonata';
 import { durationMs } from '../durations';
@@ -530,11 +531,12 @@ const clientNotify: EngineComponent = {
       const other = clientId !== kase.applicantId ? await deps.repository.userById(tenantId, clientId) : null;
       const email = other ? other.email : kase.applicantEmail;
       const params = Object.fromEntries(Object.entries((config.params ?? {}) as Record<string, unknown>).map(([k, v]) => [k, String(v)]));
-      await notify(deps.repository.db(tenantId), {
+      const message = await notify(deps.repository.db(tenantId), {
         clientId, title: String(config.title), body: config.body ? String(config.body) : null, tone: config.tone ? String(config.tone) : 'info',
         // The case rides along: the journey shows its last message when it ends (e.g. "Card frozen").
         link: config.page ? { page: String(config.page), params, ...(other ? {} : { caseId }) } : other ? null : { caseId },
       });
+      await announce(tenantId, clientId, { kind: 'message', id: message.id });
       if (config.email && email) {
         const tenant = await deps.loadTenant(tenantId);
         await deps.notifier.send(tenant, email, String(config.title), String(config.body ?? '').split(/\n{2,}/).filter(Boolean), { label: 'Open the app', url: deps.notifier.portalUrl(tenant) });

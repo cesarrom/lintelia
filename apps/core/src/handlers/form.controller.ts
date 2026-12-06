@@ -12,7 +12,7 @@ import { TENANT } from "../injector/tokens/tenant.token";
 import { type AppRequest, REQUEST_PROXY } from "../injector/tokens/request-proxy.token";
 import { Access, Require } from "../auth/access";
 import { PublicFormsService } from "../services/public-forms.service";
-import { handle } from "../http/respond";
+import { handle, publicMessage } from "../http/respond";
 
 
 @Controller({
@@ -85,7 +85,7 @@ export class FormHandler {
         status: 200
       });
     } catch (error: any) {
-      ctx.res = new Response(JSON.stringify({ error: error.message || 'Failed to generate form configuration' }), {
+      ctx.res = new Response(JSON.stringify({ error: publicMessage(error, 'Failed to generate form configuration') }), {
         headers: { 'Content-Type': 'application/json' },
         status: 500
       });
@@ -177,7 +177,7 @@ export class FormHandler {
         });
       }
     } catch (error: any) {
-      ctx.res = new Response(JSON.stringify({ error: error.message || 'Failed to get form instance' }), {
+      ctx.res = new Response(JSON.stringify({ error: publicMessage(error, 'Failed to get form instance') }), {
         headers: { 'Content-Type': 'application/json' },
         status: 500
       });
@@ -202,7 +202,7 @@ export class FormHandler {
         status: 201
       });
     } catch (error: any) {
-      ctx.res = new Response(JSON.stringify({ error: error.message || 'Failed to create test form instance' }), {
+      ctx.res = new Response(JSON.stringify({ error: publicMessage(error, 'Failed to create test form instance') }), {
         headers: { 'Content-Type': 'application/json' },
         status: 500
       });
@@ -255,7 +255,7 @@ export class FormHandler {
         });
       }
     } catch (error: any) {
-      ctx.res = new Response(JSON.stringify({ error: error.message || 'Failed to submit form answers' }), {
+      ctx.res = new Response(JSON.stringify({ error: publicMessage(error, 'Failed to submit form answers') }), {
         headers: { 'Content-Type': 'application/json' },
         status: 500
       });

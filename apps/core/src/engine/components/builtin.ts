@@ -2,6 +2,8 @@ import { PARTY_COMPONENTS } from './parties';
 import { CLIENT_APP_COMPONENTS } from './client-app';
 import { INTEGRATION_COMPONENTS } from './integration';
 import { EVENT_COMPONENTS } from './events';
+import { DECISION_COMPONENTS } from './decision';
+import { NOTICE_COMPONENTS } from './notices';
 import * as restate from '@restatedev/restate-sdk/fetch';
 import type { CaseStatus, TaskOutcome } from '../../entities';
 import { DEFAULT_REVIEW_OUTCOMES, type CaseRow } from '../case-repository';
@@ -51,7 +53,7 @@ function defaultDecisionMessage(status: string, title: string) {
 const role = (title: string, description?: string) => ({ type: 'string', title, description, 'x-widget': 'role', 'x-expression': true } as const);
 const duration = (title: string, description?: string) => ({ type: 'string', title, description, 'x-widget': 'duration' } as const);
 const text = (title: string, description?: string, widget?: string) => ({ type: 'string', title, description, 'x-expression': true, ...(widget ? { 'x-widget': widget } : {}) } as const);
-const RISK = { type: 'string', title: 'Risk level', enum: ['low', 'medium', 'high'], 'x-enum-labels': ['Low', 'Medium', 'High'] } as const;
+const RISK = { type: 'string', title: 'Risk level', 'x-expression': true, enum: ['low', 'medium', 'high'], 'x-enum-labels': ['Low', 'Medium', 'High'] } as const;
 const FLAGS = { type: 'array', title: 'Add flags', items: { type: 'string' }, description: 'Tags added to the case, e.g. under_investigation' } as const;
 
 // --- flow --------------------------------------------------------------------------------------------------------------
@@ -507,5 +509,5 @@ const clientRequest: EngineComponent = {
 };
 
 export const BUILTIN_COMPONENTS: EngineComponent[] = [
-  start, end, conditional, calculate, dataMap, wait, email, caseUpdate, caseDecision, review, workTask, clientRequest, ...PARTY_COMPONENTS, ...CLIENT_APP_COMPONENTS, ...INTEGRATION_COMPONENTS, ...EVENT_COMPONENTS,
+  start, end, conditional, calculate, dataMap, wait, email, caseUpdate, caseDecision, review, workTask, clientRequest, ...PARTY_COMPONENTS, ...CLIENT_APP_COMPONENTS, ...INTEGRATION_COMPONENTS, ...EVENT_COMPONENTS, ...DECISION_COMPONENTS, ...NOTICE_COMPONENTS,
 ];

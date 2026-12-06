@@ -1,3 +1,4 @@
+import { publicMessage } from '../http/respond';
 import { Access, Require } from "../auth/access";
 import { LogsService } from "../services/logs.service";
 import { Scope, Inject, Controller, Get, Post, Patch, Req, Res, type RawBodyRequest, Param } from "@nestjs/common";
@@ -51,7 +52,7 @@ export class LogHandler {
         status: 201
       });
     } catch (error: any) {
-      ctx.res = new Response(JSON.stringify({ error: error.message || 'Failed to create log' }), {
+      ctx.res = new Response(JSON.stringify({ error: publicMessage(error, 'Failed to create log') }), {
         headers: { 'Content-Type': 'application/json' },
         status: 500
       });
@@ -73,7 +74,7 @@ export class LogHandler {
         status: 200
       });
     } catch (error: any) {
-      ctx.res = new Response(JSON.stringify({ error: error.message || 'Failed to acknowledge log' }), {
+      ctx.res = new Response(JSON.stringify({ error: publicMessage(error, 'Failed to acknowledge log') }), {
         headers: { 'Content-Type': 'application/json' },
         status: 500
       });
@@ -93,7 +94,7 @@ export class LogHandler {
         status: 200
       });
     } catch (error: any) {
-      ctx.res = new Response(JSON.stringify({ error: error.message || 'Failed to get logs analytics' }), {
+      ctx.res = new Response(JSON.stringify({ error: publicMessage(error, 'Failed to get logs analytics') }), {
         headers: { 'Content-Type': 'application/json' },
         status: 500
       });
@@ -113,7 +114,7 @@ export class LogHandler {
         status: 200
       });
     } catch (error: any) {
-      ctx.res = new Response(JSON.stringify({ error: error.message || 'Failed to get top users' }), {
+      ctx.res = new Response(JSON.stringify({ error: publicMessage(error, 'Failed to get top users') }), {
         headers: { 'Content-Type': 'application/json' },
         status: 500
       });
@@ -133,7 +134,7 @@ export class LogHandler {
         status: 200
       });
     } catch (error: any) {
-      ctx.res = new Response(JSON.stringify({ error: error.message || 'Failed to get top sources' }), {
+      ctx.res = new Response(JSON.stringify({ error: publicMessage(error, 'Failed to get top sources') }), {
         headers: { 'Content-Type': 'application/json' },
         status: 500
       });
@@ -153,7 +154,7 @@ export class LogHandler {
         status: 200
       });
     } catch (error: any) {
-      ctx.res = new Response(JSON.stringify({ error: error.message || 'Failed to get logs trend' }), {
+      ctx.res = new Response(JSON.stringify({ error: publicMessage(error, 'Failed to get logs trend') }), {
         headers: { 'Content-Type': 'application/json' },
         status: 500
       });
@@ -180,7 +181,7 @@ export class LogHandler {
         });
       }
     } catch (error: any) {
-      ctx.res = new Response(JSON.stringify({ error: error.message || 'Failed to get log' }), {
+      ctx.res = new Response(JSON.stringify({ error: publicMessage(error, 'Failed to get log') }), {
         headers: { 'Content-Type': 'application/json' },
         status: 500
       });

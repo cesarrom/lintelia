@@ -1,3 +1,4 @@
+import { sealedJson, sealedText } from '../sealed';
 import { sql } from 'drizzle-orm';
 import { pgTable, uuid, varchar, text, jsonb, timestamp, index, uniqueIndex, foreignKey } from 'drizzle-orm/pg-core';
 import { tenantIdColumn } from '../rls';
@@ -42,8 +43,8 @@ export const caseRecords = pgTable('case_records', {
   connectorId: varchar('connector_id', { length: 64 }).notNull(),
   externalRef: varchar('external_ref', { length: 255 }).notNull(),
   status: varchar('status', { length: 32 }).notNull(),
-  summary: text('summary'),
-  data: jsonb('data').$type<Record<string, unknown>>().default(sql`'{}'::jsonb`).notNull(),
+  summary: sealedText('case_records.summary'),
+  data: sealedJson<Record<string, unknown>>('case_records.data').default(sql`'{}'::jsonb`).notNull(),
   history: jsonb('history').$type<Array<{ at: string; status: string }>>().default(sql`'[]'::jsonb`).notNull(),
   createdAt: timestamp('created_at', { mode: 'date', withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp('updated_at', { mode: 'date', withTimezone: true }).defaultNow().notNull().$onUpdate(() => new Date()),

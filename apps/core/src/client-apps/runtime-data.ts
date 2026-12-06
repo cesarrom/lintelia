@@ -1,7 +1,7 @@
 import { and, desc, eq, ne, sql } from 'drizzle-orm';
 import jsonata from 'jsonata';
 import { appSources, clientAppDefinitionSchema, isRecordSource, ordered, recordCollectionOf, type ClientAppDefinition } from '@repo/lintelia/schemas';
-import { cases, clientApps, clientAppVersions, clientNotifications, tasks } from '../entities';
+import { caseNotices, cases, clientApps, clientAppVersions, clientNotifications, tasks } from '../entities';
 import type { TenantDatabase } from '../clients/database.client';
 import { isFinalStatus } from '../engine/case-repository';
 import { listNotifications, listRecords, loadMe, type MeView } from './profiles';
@@ -158,6 +158,8 @@ export async function journeyState(db: TenantDatabase, clientId: string, caseId:
     stages: stagesOf(definition, journeyKey, currentStage, final),
     screen: screenTask && screen ? { taskId: screenTask.id, ...screen } : null,
     message: message ? { title: message.title, body: message.body, tone: message.tone } : null,
+    // Legal notices: read here, signed in.
+    notices: (await db.select().from(caseNotices).where(eq(caseNotices.caseId, caseId)).orderBy(caseNotices.issuedAt)).map((n) => ({ id: n.id, title: n.title, body: n.body, issuedAt: n.issuedAt })),
     requests: requests.map((t) => ({
       id: t.id, kind: t.kind, title: t.title, description: t.description, status: t.status, items: t.requestItems ?? [], dueAt: t.dueAt, answeredAt: null,
       action: t.clientAction ? clientActionView(t.clientAction) : null,

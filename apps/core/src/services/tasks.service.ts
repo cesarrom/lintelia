@@ -2,7 +2,7 @@ import { Inject, Injectable, Scope } from '@nestjs/common';
 import { and, asc, desc, eq, inArray, isNull, ne, notInArray, or, sql, type SQL } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
 import type { Tenant, User } from '@repo/lintelia/schemas';
-import { caseFiles, caseParties, cases, sysForms, tasks, users } from '../entities';
+import { caseFiles, caseParties, caseNotices, cases, sysForms, tasks, users } from '../entities';
 import { hiddenWorkflowIds, subjectOf } from '../access/rules';
 import { TENANT } from '../injector/tokens/tenant.token';
 import { USER } from '../injector/tokens/user.token';
@@ -13,7 +13,8 @@ import type { Notifier } from '../engine/notifier';
 import { AuditWriter } from './audit.writer';
 import { toTaskSummary } from './cases.service';
 import { parseDefinition } from '../engine/definition';
-import { BadRequestError, ConflictError, ForbiddenError, NotFoundError } from '../http/errors';
+import { checkAnswers, formFields } from '@repo/lintelia/utilities';
+import { BadRequestError, ConflictError, ForbiddenError, NotFoundError, UnprocessableError } from '../http/errors';
 
 const OPEN_STATUSES = ['open', 'claimed', 'escalated', 'pending_second_approval', 'pending_client'] as const;
 const ACTIONABLE = ['open', 'claimed', 'escalated', 'pending_second_approval'];
@@ -36,6 +37,16 @@ export interface DecisionInput {
  *  - `request_info` asks the applicant and parks the task until they answer.
  * Final decisions are signalled to the waiting workflow step.
  */
+/** Files of a form's field are uploaded for this item of the request. */
+export const formFileKey = (field: string) => `form.${field}`;
+
+/** Answers a form does not accept: 422 with the reason of each field (`fields`). */
+export class FormAnswersError extends UnprocessableError {
+  constructor(readonly fields: Record<string, string>, all: Array<{ name: string; label: string }>) {
+    super('Please check your answers', Object.entries(fields).map(([name, why]) => `${all.find((f) => f.name === name)?.label ?? name}: ${why}`));
+  }
+}
+
 @Injectable({ scope: Scope.REQUEST })
 export class TasksService {
   constructor(
@@ -84,7 +95,7 @@ export class TasksService {
         // High-authority work is also open to everyone who may decide it.
         this.can('cases:approve_high_risk') ? and(eq(tasks.authority, 'high'), inArray(tasks.status, ['open', 'escalated'])) : sql`false`,
         this.can('cases:approve_high_risk')
-          ? and(eq(tasks.status, 'pending_second_approval'), sql`coalesce(${tasks.firstDecision}->>'by', '') <> ${this.user.userId}`)
+          ? eq(tasks.status, 'pending_second_approval')
           : sql`false`,
       ));
     } else {
@@ -92,9 +103,11 @@ export class TasksService {
       condition = and(member, inArray(tasks.status, [...OPEN_STATUSES]));
     }
     const hidden = await this.hiddenWorkflows();
-    const rows = await this.db.select({ task: tasks, kase: cases }).from(tasks)
+    const rows = (await this.db.select({ task: tasks, kase: cases }).from(tasks)
       .innerJoin(cases, and(eq(cases.id, tasks.caseId), eq(cases.tenantId, tasks.tenantId)))
-      .where(and(condition, hidden.length ? notInArray(cases.workflowId, hidden) : undefined)).orderBy(asc(tasks.dueAt), asc(tasks.createdAt)).limit(500);
+      .where(and(condition, hidden.length ? notInArray(cases.workflowId, hidden) : undefined)).orderBy(asc(tasks.dueAt), asc(tasks.createdAt)).limit(500))
+      // Whoever decided first is not the second approver (who decided is sealed: it cannot be a condition in SQL).
+      .filter(({ task }) => view !== 'queue' || task.status !== 'pending_second_approval' || task.firstDecision?.by !== this.user.userId);
     const emails = await this.emailsOf(rows.map((r) => r.task.assigneeId).filter(Boolean) as string[]);
     return rows.map(({ task, kase }) => this.present(task, kase, emails));
   }
@@ -298,6 +311,8 @@ export class ClientTasksService {
     return {
       id: kase.id, reference: kase.reference, title: kase.title, status: kase.status, createdAt: kase.createdAt, updatedAt: kase.updatedAt,
       answers: kase.data, consents: kase.consents, steps, requests,
+      // Legal notices: the client reads what the institution has to tell them.
+      notices: (await this.db.select().from(caseNotices).where(eq(caseNotices.caseId, caseId)).orderBy(caseNotices.issuedAt)).map((n) => ({ id: n.id, title: n.title, body: n.body, issuedAt: n.issuedAt })),
       confirmation: confirmation ? { id: confirmation.id, title: confirmation.title, description: confirmation.description } : null,
     };
   }
@@ -408,6 +423,22 @@ export class ClientTasksService {
       const files = await this.db.select().from(caseFiles).where(and(inArray(caseFiles.id, ids), eq(caseFiles.taskId, task.id), eq(caseFiles.itemKey, item.key), eq(caseFiles.uploadedById, this.user.userId)));
       if (files.length !== new Set(ids).size) throw new BadRequestError(`${item.label}: the files are not ready yet or were refused`);
       response[item.key] = files.map((f) => ({ fileId: f.id, name: f.name, contentType: f.contentType, size: f.size }));
+    }
+
+    // Forms: their own rules, checked here whatever the screen did (the portal and the app show the same messages).
+    for (const item of (task.requestItems ?? []).filter((i) => (i.type as string) === 'form')) {
+      const form = await this.requestForm(taskId);
+      const checked = checkAnswers(form.config as never, response[item.key] as Record<string, unknown>);
+      if (Object.keys(checked.errors).length) throw new FormAnswersError(checked.errors, formFields(form.config as never));
+      for (const field of formFields(form.config as never).filter((f) => ['file', 'image'].includes(f.type))) {
+        const given = checked.answers[field.name];
+        if (!Array.isArray(given) || !given.length) continue;
+        const ids = given.map((f) => String((f as { fileId?: unknown }).fileId ?? f));
+        const files = await this.db.select().from(caseFiles).where(and(inArray(caseFiles.id, ids.filter((id) => /^[0-9a-f-]{36}$/i.test(id))), eq(caseFiles.taskId, task.id), eq(caseFiles.itemKey, formFileKey(field.name)), eq(caseFiles.uploadedById, this.user.userId)));
+        if (files.length !== new Set(ids).size) throw new FormAnswersError({ [field.name]: 'The files are not ready yet or were refused' }, [field]);
+        checked.answers[field.name] = files.map((f) => ({ fileId: f.id, name: f.name, contentType: f.contentType, size: f.size }));
+      }
+      response[item.key] = checked.answers;
     }
 
     await this.repository.updateTask(this.tenant.id, taskId, { status: 'completed', response });

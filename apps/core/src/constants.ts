@@ -33,6 +33,20 @@ export const env = {
   DATABASE_URL: e.get('DATABASE_URL').required().asString(),
   DATABASE_PLATFORM_URL: e.get('DATABASE_PLATFORM_URL').required().asString(),
 
+  // Key management (docs/architecture/encryption.md): AWS KMS; locally fake-services/kms through the same SDK.
+  AWS_REGION: e.get('AWS_REGION').default('us-east-1').asString(),
+  /** Endpoint of the key service; empty: AWS itself (FIPS endpoints). */
+  KMS_ENDPOINT: e.get('KMS_ENDPOINT').default(process.env.NODE_ENV === 'production' ? '' : 'http://localhost:9413').asString(),
+
+  /** Read values of sealed columns that are not sealed: only while an existing database is being sealed. */
+  ENCRYPTION_ACCEPT_PLAIN: e.get('ENCRYPTION_ACCEPT_PLAIN').default('false').asBool(),
+
+  // Push notifications to the institutions' mobile apps (docs/plans/19): the Expo push service; locally its fake.
+  PUSH_URL: e.get('PUSH_URL').default(process.env.NODE_ENV === 'production' ? 'https://exp.host' : 'http://localhost:9414').asUrlString(),
+  PUSH_ACCESS_TOKEN: e.get('PUSH_ACCESS_TOKEN').asString(),
+  /** When to ask the service what became of a notification. */
+  PUSH_RECEIPT_SECONDS: e.get('PUSH_RECEIPT_SECONDS').default(process.env.NODE_ENV === 'production' ? '900' : '1').asIntPositive(),
+
   // Auth (local provider)
   AUTH_JWT_SECRET: e.get('AUTH_JWT_SECRET').required().asString(),
   /** Access token lifetime (seconds). Sessions continue through rotating refresh tokens. */
@@ -108,6 +122,9 @@ export const env = {
   DNS_HTTP_URL: e.get('DNS_HTTP_URL').default('http://localhost:9408/resolve').asUrlString(),
   /** Where institutions point their custom host names (CNAME target of the edge). */
   CUSTOM_DOMAIN_TARGET: e.get('CUSTOM_DOMAIN_TARGET').default('custom.lintelia.local').asString(),
+
+  /** End-to-end tests only: directory of armed fault points (engine/faults.ts). Ignored in production. */
+  FAULT_DIR: e.get('FAULT_DIR').asString(),
 
   // Vendors without a local fake yet: features using them fail with a clear "not configured" error.
   OPENAI_API_KEY: e.get('OPENAI_API_KEY').asString(),

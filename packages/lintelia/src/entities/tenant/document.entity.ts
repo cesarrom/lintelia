@@ -1,3 +1,4 @@
+import { sealedJson } from '../sealed';
 import { pgTable, uuid, varchar, jsonb, timestamp, foreignKey } from 'drizzle-orm/pg-core';
 import { type WorkflowValue } from '../../schemas/workflows.schema';
 import { sysDocumentTemplates } from './document-template.entity';
@@ -11,7 +12,7 @@ export const sysDocuments = pgTable('sys_documents', {
   targetUsers: jsonb('target_users').$type<string[]>().notNull(),
   name: varchar('name', { length: 255 }).notNull(),
   documentTemplateId: uuid('document_template_id').notNull(),
-  values: jsonb('values').$type<Record<string, WorkflowValue>>().notNull(),
+  values: sealedJson<Record<string, WorkflowValue>>('sys_documents.values').notNull(),
   createdBy: varchar('created_by').notNull(),
   createdAt: timestamp('created_at', { mode: 'date', withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp('updated_at', { mode: 'date', withTimezone: true }).defaultNow().notNull().$onUpdate(() => new Date()),

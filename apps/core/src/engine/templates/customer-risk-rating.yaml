@@ -1,0 +1,92 @@
+schemaVersion: "1"
+name: Customer risk rating (decision tables)
+description: Rates a new customer with the "Customer risk rating" decision model, applies the due diligence it asks for, and rates again once the file is complete
+version: 1
+caseTitle: "Risk rating: {{input.customerName}}"
+clientVisibility: requests_only
+triggers: []
+inputs:
+  - { id: customerName, name: customerName, label: Customer, type: string, required: true }
+  - { id: customerType, name: customerType, label: Type, type: string, required: true }
+  - { id: countryRisk, name: countryRisk, label: Country risk, type: string, required: true }
+  - { id: pep, name: pep, label: PEP status, type: string, required: true }
+  - { id: sanctions, name: sanctions, label: Sanctions match, type: boolean, required: true }
+  - { id: adverseMedia, name: adverseMedia, label: Adverse media, type: boolean, required: true }
+  - { id: products, name: products, label: Products, type: array, required: true }
+  - { id: turnover, name: turnover, label: Monthly turnover, type: number, required: true }
+  - { id: channel, name: channel, label: Channel, type: string, required: true }
+  - { id: ownershipLayers, name: ownershipLayers, label: Ownership layers, type: number, required: false }
+  - { id: onboardingDate, name: onboardingDate, label: Onboarding date, type: date, required: true }
+steps:
+  - id: start
+    name: Start
+    type: start
+    events:
+      - { name: finished, outputs: [], next: [rate] }
+  - id: rate
+    name: Rate the customer
+    type: decision
+    config:
+      model: customer-risk
+      decisions: [Risk Score, Risk Rating, Due Diligence, Required Documents, Next Review]
+      inputs: &facts
+        Customer Type: "= input.customerType"
+        Country Risk: "= input.countryRisk"
+        PEP Status: "= input.pep"
+        Sanctions Match: "= input.sanctions"
+        Adverse Media: "= input.adverseMedia"
+        Products: "= [input.products]"
+        Monthly Turnover: "= input.turnover"
+        Channel: "= input.channel"
+        Ownership Layers: "= input.ownershipLayers"
+        Onboarding Date: "= input.onboardingDate"
+      branchOn: Due Diligence
+      outcomes: [{ key: simplified }, { key: standard }, { key: enhanced }, { key: refuse }]
+    events:
+      - { name: simplified, outputs: [], next: [record] }
+      - { name: standard, outputs: [], next: [due_diligence] }
+      - { name: enhanced, outputs: [], next: [due_diligence] }
+      - { name: refuse, outputs: [], next: [refuse] }
+  - id: due_diligence
+    name: Due diligence
+    type: review
+    config:
+      title: "{{steps.rate.Due Diligence}} due diligence: {{input.customerName}}"
+      description: "Score {{steps.rate.Risk Score}}, rating {{steps.rate.Risk Rating}}. Documents: {{steps.rate.Required Documents}}"
+      kind: due_diligence
+      assignTo: { role: "= steps.rate.`Due Diligence` = 'enhanced' ? 'compliance_officer' : 'reviewer'" }
+      sla: P5D
+    events:
+      - { name: review_approved, outputs: [], next: [confirm] }
+      - { name: review_rejected, outputs: [], next: [refuse] }
+  - id: confirm
+    name: Confirm the rating
+    type: decision
+    config:
+      model: customer-risk
+      decisions: [Risk Rating, Next Review, Risk Score]
+      inputs: *facts
+    events:
+      - { name: done, outputs: [], next: [record] }
+  - id: record
+    name: Record the rating
+    type: case.update
+    config:
+      riskLevel: "= steps.rate.`Risk Rating`"
+      data: { nextReview: "= steps.rate.`Next Review`" }
+    events:
+      - { name: done, outputs: [], next: [accept] }
+  - id: accept
+    name: Accept
+    type: case.decision
+    config: { status: approved, outcome: accepted, notifyApplicant: false }
+    isTerminal: true
+    events:
+      - { name: done, outputs: [], next: [] }
+  - id: refuse
+    name: Refuse
+    type: case.decision
+    config: { status: rejected, outcome: refused, notifyApplicant: false }
+    isTerminal: true
+    events:
+      - { name: done, outputs: [], next: [] }

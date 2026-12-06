@@ -154,7 +154,11 @@ export class TenantsService extends AbstractService {
     if (caseIds.length) {
       await this.engine.killCases(caseIds).catch((error) => console.warn(`Could not stop the cases of ${tenant.domain}: ${error.message}`));
     }
+    const wrappingKeys = await this.databases.keys.wrappingKeys(tenant.id);
     await this.databases.platform.delete(tenants).where(eq(tenants.id, tenant.id));
     await this.platformAudit.record(this.staffActor, 'tenant.deleted', { type: 'tenant', id: tenant.id, name: tenant.name }, tenant);
+    // What is left in backups, replicas and journals can never be read again (docs/architecture/encryption.md).
+    const shredded = await this.databases.keys.shred(tenant.id, wrappingKeys).catch((error) => ({ error: (error as Error).message }));
+    await this.platformAudit.record(this.staffActor, Array.isArray(shredded) ? 'tenant.keys_shredded' : 'tenant.keys_shred_failed', { type: 'tenant', id: tenant.id, name: tenant.name }, tenant, { keys: wrappingKeys, ...(Array.isArray(shredded) ? { deletedAt: shredded.map((k) => k.deletedAt) } : shredded) });
   }
 }

@@ -12,6 +12,7 @@ import type { AuditWriter } from '../services/audit.writer';
 import type { TenantDirectory } from '../services/tenant-directory.service';
 import { INTERNAL_SIGNATURE_HEADER, verifyInternalSignature } from '../auth/internal-signature';
 import { getComponent } from './components';
+import { passOn, sealedContext, sealedSerde } from '../crypto/journal';
 import { WORKFLOW_ACTOR, type EngineDeps, type EngineServices, type StepResult, type TaskSignal } from './components/types';
 
 export type { TaskSignal } from './components/types';
@@ -81,12 +82,22 @@ export function createCaseRunner({ repository, audit, notifier, directory, servi
     });
   }
 
+  /** The context of a case, sealing what it writes down; an institution that no longer exists ends the case. */
+  async function open(ctx: restate.WorkflowContext, tenantId: string) {
+    try {
+      return sealedContext(ctx, sealedSerde<any>(repository.keys, await repository.keys.sealer(tenantId)));
+    } catch (error) {
+      if (!(await directory.findById(tenantId).catch(() => true))) throw new restate.TerminalError('The institution of this case no longer exists');
+      throw error;
+    }
+  }
+
   async function run(ctx: restate.WorkflowContext, input: CaseRunInput) {
-    return runCase(input?.tenantId ? guardTenant(ctx, input.tenantId) : ctx, input);
+    verify(ctx, input);
+    return runCase(guardTenant(await open(ctx, input.tenantId), input.tenantId), input);
   }
 
   async function runCase(ctx: restate.WorkflowContext, input: CaseRunInput) {
-    verify(ctx, input);
     const { tenantId, caseId } = input;
     const kase = await ctx.run('load-case', () => repository.getCase(tenantId, caseId));
     if (!kase) throw new restate.TerminalError('Case not found');
@@ -140,6 +151,8 @@ export function createCaseRunner({ repository, audit, notifier, directory, servi
           if (kase.parentCaseId && services.notifyParent) {
             await ctx.run(`notify-parent-failed-${label}`, () => services.notifyParent!(tenantId, caseId, { outcome: 'failed', output: { caseId, reference: kase.reference, status: 'failed', error: error.message } }));
           }
+          // Why is on the case (sealed): the journal and the logs of the engine only learn where.
+          throw new restate.TerminalError(`The case failed at step "${step.id}"`);
         }
         throw error;
       }
@@ -195,15 +208,15 @@ export function createCaseRunner({ repository, audit, notifier, directory, servi
     handlers: {
       run,
       /** Resolve the durable promise of a task (decision or client answer). Only the API can call it (signature). */
-      signal: restate.handlers.workflow.shared(async (ctx: restate.WorkflowSharedContext, input: CaseRunInput & { taskId: string; signal: TaskSignal }) => {
+      signal: restate.handlers.workflow.shared(async (ctx: restate.WorkflowSharedContext, input: CaseRunInput & { taskId: string; signal: TaskSignal | string }) => {
         verify(ctx, input);
-        await ctx.promise<TaskSignal>(`task:${input.taskId}`).resolve(input.signal);
+        await ctx.promise(`task:${input.taskId}`, passOn).resolve(input.signal);
       }),
       /** Resolve a named promise: connector callbacks (`connector:*`) and child cases (`child:*`). API only. */
-      resolve: restate.handlers.workflow.shared(async (ctx: restate.WorkflowSharedContext, input: CaseRunInput & { promise: string; signal: TaskSignal }) => {
+      resolve: restate.handlers.workflow.shared(async (ctx: restate.WorkflowSharedContext, input: CaseRunInput & { promise: string; signal: TaskSignal | string }) => {
         verify(ctx, input);
         if (!/^(connector|child|party|hook|event):/.test(input.promise)) throw new restate.TerminalError('Unknown promise', { errorCode: 400 });
-        await ctx.promise<TaskSignal>(input.promise).resolve(input.signal);
+        await ctx.promise(input.promise, passOn).resolve(input.signal);
       }),
     },
   });

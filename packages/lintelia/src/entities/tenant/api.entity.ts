@@ -1,3 +1,4 @@
+import { sealedJson } from '../sealed';
 import { sql } from 'drizzle-orm';
 import { pgTable, uuid, varchar, text, jsonb, timestamp, boolean, integer, index, uniqueIndex, foreignKey } from 'drizzle-orm/pg-core';
 import { tenantIdColumn } from '../rls';
@@ -45,7 +46,7 @@ export const eventOutbox = pgTable('event_outbox', {
   id: varchar('id', { length: 40 }).primaryKey(),
   tenantId: tenantIdColumn(),
   type: varchar('type', { length: 64 }).notNull(),
-  payload: jsonb('payload').$type<Record<string, unknown>>().notNull(),
+  payload: sealedJson<Record<string, unknown>>('event_outbox.payload').notNull(),
   createdAt: timestamp('created_at', { mode: 'date', withTimezone: true }).defaultNow().notNull(),
   dispatchedAt: timestamp('dispatched_at', { mode: 'date', withTimezone: true }),
 }, (table) => [

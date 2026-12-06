@@ -3,6 +3,8 @@ import { createHash } from 'node:crypto';
 import { redis } from '../clients/redis.client';
 import { env } from '../constants';
 import type { AuthContext } from '../auth/auth-context';
+import type { KeyRing } from '../crypto/key-ring';
+import { isSealed } from '../crypto/seal';
 
 /**
  * Traffic rules for API clients (docs/plans/04): rate limits per client and per institution (fixed one-minute
@@ -18,7 +20,7 @@ async function hit(key: string, limit: number) {
   return count > limit;
 }
 
-export const machineTraffic = (): MiddlewareHandler => async (c, next) => {
+export const machineTraffic = (keys: KeyRing): MiddlewareHandler => async (c, next) => {
   const auth = (c.req as unknown as { auth?: AuthContext }).auth;
   if (auth?.claims?.kind !== 'api_client' || !auth.user || !auth.tenant) return next();
   const window = Math.floor(Date.now() / 60_000);
@@ -38,7 +40,8 @@ export const machineTraffic = (): MiddlewareHandler => async (c, next) => {
     const previous = JSON.parse(String(await redis().get(storeKey) ?? '{}')) as { state?: string; bodyHash?: string; status?: number; body?: string; contentType?: string };
     if (previous.bodyHash !== bodyHash) return c.json({ error: 'This Idempotency-Key was used with a different request' }, 422);
     if (previous.state !== 'done') return c.json({ error: 'A request with this Idempotency-Key is still in progress' }, 409);
-    return new Response(previous.body ?? null, { status: previous.status, headers: { 'Content-Type': previous.contentType ?? 'application/json', 'Idempotent-Replayed': 'true' } });
+    const answer = previous.body && isSealed(previous.body) ? (await keys.open(auth.tenant.id, previous.body)).text : previous.body;
+    return new Response(answer ?? null, { status: previous.status, headers: { 'Content-Type': previous.contentType ?? 'application/json', 'Idempotent-Replayed': 'true' } });
   }
   try {
     await next();
@@ -51,6 +54,7 @@ export const machineTraffic = (): MiddlewareHandler => async (c, next) => {
     await redis().del(storeKey);
     return;
   }
+  // The answer is the institution's data: kept sealed.
   const text = await c.res.clone().text();
-  await redis().set(storeKey, JSON.stringify({ state: 'done', bodyHash, status: c.res.status, body: text, contentType: c.res.headers.get('content-type') }), 'EX', IDEMPOTENCY_TTL_SECONDS);
+  await redis().set(storeKey, JSON.stringify({ state: 'done', bodyHash, status: c.res.status, body: text ? (await keys.sealer(auth.tenant.id)).seal('t', 'idempotency', text) : '', contentType: c.res.headers.get('content-type') }), 'EX', IDEMPOTENCY_TTL_SECONDS);
 };

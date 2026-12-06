@@ -37,12 +37,12 @@ steps:
         payee: "$exists(input.codeDetails.payee) ? input.codeDetails.payee : 'the payee'"
         place: "$exists(input.codeDetails.city) ? ', ' & input.codeDetails.city : ''"
         amount: "$round($exists(input.codeDetails.amount) ? input.codeDetails.amount : $number(input.amount), 2)"
-        currency: "$exists(input.codeDetails.currency) ? input.codeDetails.currency : 'GBP'"
+        currency: "$exists(input.codeDetails.currency) ? input.codeDetails.currency : 'USD'"
         reference: "$exists(input.codeDetails.reference) ? input.codeDetails.reference : ''"
         problem: >-
           $count(steps.accounts.records) = 0 ? 'You need a current account to pay with a QR code.'
-          : ($exists(input.codeDetails.currency) and input.codeDetails.currency != 'GBP') ? 'This code asks for a payment in ' & input.codeDetails.currency & '; your account is in pounds.'
-          : ($round($exists(input.codeDetails.amount) ? input.codeDetails.amount : $number(input.amount), 2) > $number(steps.accounts.records[0].balance)) ? 'The amount is more than the £' & $formatNumber($number(steps.accounts.records[0].balance), '#,##0.00') & ' in your ' & steps.accounts.records[0].name & '.'
+          : ($exists(input.codeDetails.currency) and input.codeDetails.currency != 'USD') ? 'This code asks for a payment in ' & input.codeDetails.currency & '; your account is in pounds.'
+          : ($round($exists(input.codeDetails.amount) ? input.codeDetails.amount : $number(input.amount), 2) > $number(steps.accounts.records[0].balance)) ? 'The amount is more than the $' & $formatNumber($number(steps.accounts.records[0].balance), '#,##0.00') & ' in your ' & steps.accounts.records[0].name & '.'
           : ''
     events: [{ name: done, outputs: [], next: [possible] }]
   - id: possible
@@ -65,7 +65,7 @@ steps:
     config:
       title: "Pay {{steps.check.payee}}"
       stage: confirm
-      content: "**£{{steps.check.amount | money}}** to **{{steps.check.payee}}**{{steps.check.place}}\n\nFrom your {{steps.check.accountName}}. The money leaves your account straight away."
+      content: "**${{steps.check.amount | money}}** to **{{steps.check.payee}}**{{steps.check.place}}\n\nFrom your {{steps.check.accountName}}. The money leaves your account straight away."
       buttons: [{ key: pay, label: Pay now, style: primary }, { key: back, label: Scan again, style: secondary, skipValidation: true }]
     events: [{ name: pay, outputs: [], next: [debit] }, { name: back, outputs: [], next: [scan] }]
   - id: debit
@@ -80,12 +80,12 @@ steps:
       collection: transactions
       key: "= 'tx-' & case.reference"
       mode: upsert
-      data: { account: "{{steps.check.account}}", date: "= $now()", description: "= steps.check.payee & ($exists(input.note) and input.note != '' ? ' · ' & input.note : '')", amount: "= -steps.check.amount", currency: GBP, category: "= $exists(input.category) and input.category != '' ? input.category : 'Payments'", status: posted, reference: "= steps.check.reference", channel: qr }
+      data: { account: "{{steps.check.account}}", date: "= $now()", description: "= steps.check.payee & ($exists(input.note) and input.note != '' ? ' · ' & input.note : '')", amount: "= -steps.check.amount", currency: USD, category: "= $exists(input.category) and input.category != '' ? input.category : 'Payments'", status: posted, reference: "= steps.check.reference", channel: qr }
     events: [{ name: done, outputs: [], next: [notify] }]
   - id: notify
     name: Tell the client
     type: client.notify
-    config: { title: "Paid {{steps.check.payee}}", body: "£{{steps.check.amount | money}} from your {{steps.check.accountName}}.", tone: success, page: accounts }
+    config: { title: "Paid {{steps.check.payee}}", body: "${{steps.check.amount | money}} from your {{steps.check.accountName}}.", tone: success, page: accounts }
     events: [{ name: done, outputs: [], next: [done] }]
   - id: done
     name: Done
