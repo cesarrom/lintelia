@@ -56,11 +56,11 @@ const display = (value: unknown) => (value === undefined || value === null ? '' 
 
 /** Formats after a pipe, as in workflow templates: `{{ item.balance | money }}`. */
 const FORMATS: Record<string, (value: unknown) => string> = {
-  money: (v) => (v !== '' && v !== null && Number.isFinite(Number(v)) ? Number(v).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : display(v)),
-  number: (v) => (v !== '' && v !== null && Number.isFinite(Number(v)) ? Number(v).toLocaleString('en-GB', { maximumFractionDigits: 2 }) : display(v)),
+  money: (v) => (v !== '' && v !== null && Number.isFinite(Number(v)) ? Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : display(v)),
+  number: (v) => (v !== '' && v !== null && Number.isFinite(Number(v)) ? Number(v).toLocaleString('en-US', { maximumFractionDigits: 2 }) : display(v)),
   date: (v) => {
     const date = new Date(String(v));
-    return v && !Number.isNaN(date.getTime()) ? date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : display(v);
+    return v && !Number.isNaN(date.getTime()) ? date.toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' }) : display(v);
   },
   upper: (v) => display(v).toUpperCase(),
 };

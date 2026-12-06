@@ -25,7 +25,8 @@ import { CatalogContext, useComponentCatalog } from './catalog/catalog';
 import { ComponentNode, UnknownNode } from './catalog/ComponentNode';
 import { Palette } from './catalog/Palette';
 import { autoLayout } from './catalog/layout';
-import { apiErrorDetails, apiErrorMessage, useApiMutation } from '@/lib/services/api';
+import { apiErrorDetails, apiErrorMessage, useApiMutation, useApiQuery } from '@/lib/services/api';
+import type { CatalogModel } from '../../decisions/types';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -55,6 +56,8 @@ function WorkflowEditorContent({ workflowId }: { workflowId?: string }) {
   } = useWorkflow();
 
   const { data: catalogList = [] } = useComponentCatalog();
+  const { data: decisionModels = [], isFetched: decisionsLoaded } = useApiQuery<CatalogModel[]>(['decisions', 'catalog', 'drafts'], '/decisions/catalog?drafts=1');
+  const workflowInputs = useMemo(() => ((workflow?.inputs ?? []) as Array<{ name?: string; id?: string }>).map((i) => i.name ?? i.id ?? '').filter(Boolean), [workflow?.inputs]);
   const catalog = useMemo(() => new Map(catalogList.map((c) => [c.type, c])), [catalogList]);
   const catalogKey = catalogList.map((c) => c.type).join('|');
   // React Flow wants a stable nodeTypes object: rebuild only when the set of component types changes.
@@ -144,8 +147,18 @@ function WorkflowEditorContent({ workflowId }: { workflowId?: string }) {
     [reactFlowInstance, createNode]
   );
 
-  // Fit the graph once the catalogue (and so the nodes) are rendered.
-  void useEffect; void fitted;
+  // A workflow without saved positions (a template, hand-written YAML) is laid out by the sizes its steps turn out to have.
+  const measured = nodes.length > 1 && nodes.every((n) => n.width && n.height) && (decisionsLoaded || !nodes.some((n) => n.type === 'decision'));
+  useEffect(() => {
+    if (!measured || fitted.current || !reactFlowInstance) return;
+    fitted.current = true;
+    if (/^\s+ui:\s*$|\bui: ?\{/m.test(yaml)) return;
+    void autoLayout(nodes, edges).then((placed) => {
+      onNodesChange(placed.map((n) => ({ id: n.id, type: 'position' as const, position: n.position })));
+      setTimeout(() => reactFlowInstance.fitView({ padding: 0.15 }), 60);
+    });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [measured, reactFlowInstance]);
 
   /** Add a step next to the selected step (or below the last one), from the palette. */
   const addStep = useCallback((data: NodeData) => {
@@ -225,7 +238,7 @@ function WorkflowEditorContent({ workflowId }: { workflowId?: string }) {
     <div className="flex h-full w-full">
       {/* Component palette (catalogue) */}
       <aside className="w-60 shrink-0 overflow-y-auto border-r bg-canvas/70 p-3">
-        <Palette components={catalogList} onAdd={addStep} />
+        <Palette components={catalogList} onAdd={addStep} decisions={decisionModels} inputs={workflowInputs} />
       </aside>
       {/* Main Editor Area */}
       <div className="flex-1 min-w-0 flex flex-col">

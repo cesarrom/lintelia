@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { v4 as uuid } from 'uuid';
-import { ChevronDown, ChevronRight } from 'lucide-react';
+import { ChevronDown, ChevronRight, Table2 } from 'lucide-react';
 import { componentEvents, type ComponentDefinition, type NodeData } from '@repo/lintelia/schemas';
 import { CATEGORY_LABELS, categoryStyle, iconFor } from './catalog';
 import { cn } from '@/lib/utils';
+import type { CatalogModel } from '../../../decisions/types';
+import { matchInputs, outcomesOf } from './decision-step';
 
-const ORDER = ['people', 'client', 'case', 'flow', 'data', 'communication', 'connector', 'function'];
+const ORDER = ['people', 'client', 'case', 'rules', 'flow', 'data', 'communication', 'connector', 'function'];
 
 /** A new step of this component with its default configuration. */
 export function newStep(definition: ComponentDefinition): NodeData {
@@ -17,8 +19,22 @@ export function newStep(definition: ComponentDefinition): NodeData {
   } as NodeData;
 }
 
+/** A decision step on one model: inputs matched by name, one branch per value when the model answers one question. */
+export function decisionStep(definition: ComponentDefinition, model: CatalogModel, workflowInputs: string[]): NodeData {
+  const step = newStep(definition);
+  const tops = model.decisions.filter((d) => d.top);
+  const needed = new Set(tops.flatMap((d) => d.inputs));
+  const branch = tops.length === 1 ? outcomesOf(model).find((o) => o.decision === tops[0].name && o.values) : undefined;
+  const config = { ...step.config, model: model.key, inputs: matchInputs(model, workflowInputs, needed), ...(branch ? { branchOn: branch.path, outcomes: branch.values!.map((key) => ({ key })) } : {}) };
+  return { ...step, name: model.name, config, events: componentEvents(definition, config).map((name) => ({ name, outputs: [], next: [] })) } as NodeData;
+}
+
 /** Components grouped by category; drag onto the canvas or click to add. */
-export function Palette({ components, onAdd, legacy }: { components: ComponentDefinition[]; onAdd: (data: NodeData) => void; legacy?: React.ReactNode }) {
+export function Palette({ components, onAdd, legacy, decisions = [], inputs = [] }: {
+  components: ComponentDefinition[]; onAdd: (data: NodeData) => void; legacy?: React.ReactNode;
+  /** The institution's decision models, and the inputs of the workflow they are matched with. */
+  decisions?: CatalogModel[]; inputs?: string[];
+}) {
   const [showLegacy, setShowLegacy] = useState(false);
   const groups = ORDER.map((category) => ({ category, items: components.filter((c) => c.category === category && !c.hidden) })).filter((g) => g.items.length);
   return (
@@ -50,6 +66,18 @@ export function Palette({ components, onAdd, legacy }: { components: ComponentDe
               </button>
             );
           })}
+          {category === 'rules' && items[0] && decisions.map((m) => (
+            <button
+              key={m.key} type="button" draggable title={m.description ?? m.name} data-testid="palette-decision" data-key={m.key}
+              className="group flex w-full cursor-grab items-center gap-2.5 rounded-lg py-1 pl-4 pr-1.5 text-left text-[12.5px] transition-colors hover:bg-background hover:shadow-raised active:cursor-grabbing"
+              onDragStart={(event) => { event.dataTransfer.setData('application/reactflow', JSON.stringify(decisionStep(items[0], m, inputs))); event.dataTransfer.effectAllowed = 'move'; }}
+              onClick={() => onAdd(decisionStep(items[0], m, inputs))}
+            >
+              <Table2 className="h-3.5 w-3.5 shrink-0 text-orange-700 dark:text-orange-300" />
+              <span className="min-w-0 flex-1 truncate">{m.name}</span>
+              <span className="shrink-0 text-[10.5px] text-muted-foreground">{m.version ? `v${m.version}` : 'draft'}</span>
+            </button>
+          ))}
         </div>
       ))}
       {legacy && (

@@ -131,6 +131,8 @@ export interface ScreenView {
 }
 
 export interface JourneyState {
+  /** Legal notices of the case. */
+  notices?: Array<{ id: string; title: string; body: string; issuedAt: string }>;
   case: { id: string; reference: string; title: string; status: string; statusLabel: string; outcome: string | null };
   journey: { key: string; title: string; donePage: string | null; icon: string | null } | null;
   state: 'screen' | 'request' | 'waiting' | 'working' | 'done';

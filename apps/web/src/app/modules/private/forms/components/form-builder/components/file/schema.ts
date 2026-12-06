@@ -10,8 +10,8 @@ export class FileComponentSchema extends BaseComponentSchema<z.ZodArray<z.ZodObj
       name: z.string(),
       size: z.number(),
       type: z.string(),
-      lastModified: z.number(),
-    });
+      lastModified: z.number().optional(),
+    }).passthrough();
 
     super(z.array(fileSchema), propertyName);
   }

@@ -38,6 +38,11 @@ const ACTION_LABELS: Record<string, string> = {
   'client_request.answered': 'Client answered',
   'client_request.reminded': 'Client reminded',
   'client_request.expired': 'Client request expired',
+  'decision.made': 'Decided by rules',
+  'notice.issued': 'Notice given to the client',
+  'decision.reevaluated': 'Decided again after an interruption: the same result',
+  'decision.replayed': 'Decisions taken again to check them',
+  'decision.diverged': 'A decision taken again gave another result',
 };
 
 export const actionLabel = (action: string) => ACTION_LABELS[action] ?? humanize(action);
@@ -50,6 +55,8 @@ const describe = (entry: AuditEntry) => {
   if (d.reason) parts.push(`“${String(d.reason)}”`);
   if (d.queue) parts.push(`queue: ${humanize(String(d.queue))}`);
   if (d.to) parts.push(`to: ${String(d.to)}`);
+  if (entry.action === 'decision.made') parts.push(`${String(entry.target.name ?? d.model)} v${String(d.version)}${d.error ? `: ${humanize(String(typeof d.error === 'string' ? d.error : (d.error as { code?: string }).code))}` : ''}`);
+  if (entry.action === 'decision.replayed') parts.push(d.identical ? 'identical' : 'not identical');
   if (d.riskLevel) parts.push(`risk: ${String(d.riskLevel)}`);
   return parts.join(' · ');
 };

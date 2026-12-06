@@ -1,3 +1,4 @@
+import { Notices } from '@/components/app/notices';
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Check, CheckCircle2, Clock3, Loader2, XCircle } from 'lucide-react';
@@ -137,6 +138,7 @@ export function JourneyRunner({ caseId, onLeave, presentation = 'page', dismissi
             ))}
           </div>
         )}
+        {state.state === 'done' && !!state.notices?.length && <div className="mb-6 text-left"><Notices notices={state.notices} /></div>}
         {state.state === 'working' && (
           <div className="flex flex-col items-center gap-3 py-10 text-center" data-testid="journey-working">
             <Loader2 className="h-8 w-8 animate-spin text-primary" />

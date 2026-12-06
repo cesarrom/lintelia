@@ -1,7 +1,7 @@
 import type { LucideIcon } from 'lucide-react';
 import {
   AppWindow, Building2, Map as MapIcon, Cable, ClipboardCheck, Plug, FileLock2, LifeBuoy, FileIcon, FolderKanban, FormInput, KeyIcon, LayoutDashboard, Logs, MailIcon, ScrollText,
-  PanelsTopLeft, Settings, Shield, ShieldCheck, UserRound, Users, WebhookIcon, Workflow,
+  PanelsTopLeft, Settings, Shield, ShieldCheck, Table2, UserRound, Users, WebhookIcon, Workflow,
 } from 'lucide-react';
 
 export interface AppRoute {
@@ -22,6 +22,7 @@ export const memberRoutes: AppRoute[] = [
   { name: 'Map', href: '/app/map', icon: MapIcon, permissions: ['experience:read', 'workflows:read'], section: 'Build' },
   { name: 'Forms', href: '/app/forms', icon: FormInput, permissions: ['forms:read'], section: 'Build' },
   { name: 'Workflows', href: '/app/workflows', icon: Workflow, permissions: ['workflows:read'], section: 'Build' },
+  { name: 'Decisions', href: '/app/decisions', icon: Table2, permissions: ['decisions:read'], section: 'Build' },
   { name: 'Client app', href: '/app/experience', icon: AppWindow, permissions: ['experience:read'], section: 'Build' },
   { name: 'Back office', href: '/app/back-office', icon: PanelsTopLeft, permissions: ['backoffice:read'], section: 'Build' },
   { name: 'Email Templates', href: '/app/emails', icon: MailIcon, permissions: ['templates:manage'], section: 'Build' },

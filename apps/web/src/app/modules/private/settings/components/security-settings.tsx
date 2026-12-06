@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { apiErrorMessage, useApiMutation, useApiQuery } from '@/lib/services/api';
+import { EncryptionCard } from './encryption-settings';
 import { AccessApprovalCard, IdpRolesCard, ReadAuditCard } from './access-settings';
 
 interface SecurityPolicy { requireMfa: boolean; updatedAt: string | null; updatedBy: string | null }
@@ -117,6 +118,7 @@ export default function SecuritySettings() {
       <AccessApprovalCard />
       <ReadAuditCard />
       {sso?.configured && <IdpRolesCard roles={roles} />}
+      <EncryptionCard />
     </div>
   );
 }

@@ -18,6 +18,8 @@ import { useAxios } from '@/lib/services/axios';
 import { apiErrorMessage, useApiQuery } from '@/lib/services/api';
 import type { CaseDetail } from './types';
 import { FileList } from '@/components/app/files';
+import { Notices } from '@/components/app/notices';
+import { CaseDecisions } from './CaseDecisions';
 import { SignalsCard, StageBar } from './CaseStages';
 
 const FINAL = ['approved', 'rejected', 'completed', 'closed', 'withdrawn', 'failed', 'expired'];
@@ -34,7 +36,7 @@ export default function CasePage() {
   const { data: kase, error, isLoading } = useApiQuery<CaseDetail>(['cases', 'detail', caseId], `/cases/${caseId}`, { refetchInterval: poll });
   const { data: timeline = [] } = useApiQuery<AuditEntry[]>(['cases', 'timeline', caseId], `/cases/${caseId}/timeline`, { refetchInterval: poll });
   // The case moving (steps, tasks, signals, events): fetched again as it happens (docs/plans/17).
-  useLiveInvalidate([caseId && `case/${caseId}`], [['cases', 'detail', caseId], ['cases', 'timeline', caseId], ['cases', 'signals', caseId], ['backoffice', 'screens']]);
+  useLiveInvalidate([caseId && `case/${caseId}`], [['cases', 'detail', caseId], ['cases', 'timeline', caseId], ['cases', 'signals', caseId], ['cases', 'rules', caseId], ['backoffice', 'screens']]);
 
   if (isLoading) return <DetailLoader />;
   if (error || !kase) return <PageContainer><Alert variant="destructive"><AlertDescription>{apiErrorMessage(error) || 'Case not found'}</AlertDescription></Alert></PageContainer>;
@@ -110,7 +112,7 @@ export default function CasePage() {
             </CardHeader>
             <CardContent className="space-y-5">
               <KeyValues data={kase.data} />
-              {kase.calculations.map((calc) => (
+              {kase.calculations.filter((calc) => !calc.decision).map((calc) => (
                 <div key={calc.step} className="rounded-xl border border-primary/15 bg-primary-soft/50 p-4">
                   <h3 className="mb-3 flex items-center gap-2 text-[13px] font-semibold"><Calculator className="h-3.5 w-3.5 text-primary" />{calc.name}</h3>
                   <KeyValues data={calc.values} />
@@ -145,6 +147,10 @@ export default function CasePage() {
               )}
             </CardContent>
           </Card>
+
+          <CaseDecisions caseId={kase.id} />
+
+          <Notices notices={kase.notices ?? []} staff />
 
           <SignalsCard caseId={kase.id} active={!FINAL.includes(kase.status)} />
 

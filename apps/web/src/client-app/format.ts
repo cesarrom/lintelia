@@ -6,18 +6,18 @@ export type ValueFormat = 'text' | 'money' | 'number' | 'percent' | 'date' | 'da
  * The app's regional settings (docs/plans/14): its default currency and locale, set by the runtime from the app
  * definition (`currency`, `locale`). Amounts of a record in another currency keep theirs.
  */
-const defaults = { currency: 'GBP', locale: undefined as string | undefined };
+const defaults = { currency: 'USD', locale: undefined as string | undefined };
 export function setFormatDefaults(settings: { currency?: string; locale?: string }) {
-  defaults.currency = settings.currency && /^[A-Z]{3}$/.test(settings.currency) ? settings.currency : 'GBP';
+  defaults.currency = settings.currency && /^[A-Z]{3}$/.test(settings.currency) ? settings.currency : 'USD';
   defaults.locale = settings.locale || undefined;
 }
 export const appCurrency = () => defaults.currency;
-const appLocale = () => defaults.locale ?? 'en-GB';
+const appLocale = () => defaults.locale ?? 'en-US';
 
 const money = new Map<string, Intl.NumberFormat>();
 /** Amounts read the way the currency's clients expect ($1,234.50 for USD, not US$1,234.50). */
 const CURRENCY_LOCALE: Record<string, string> = { USD: 'en-US', CAD: 'en-CA', AUD: 'en-AU', NZD: 'en-NZ', EUR: 'en-IE', MXN: 'es-MX', BRL: 'pt-BR', ARS: 'es-AR', INR: 'en-IN' };
-const localeFor = (code: string) => (defaults.locale && code === defaults.currency ? defaults.locale : CURRENCY_LOCALE[code] ?? defaults.locale ?? 'en-GB');
+const localeFor = (code: string) => (defaults.locale && code === defaults.currency ? defaults.locale : CURRENCY_LOCALE[code] ?? defaults.locale ?? 'en-US');
 const moneyFormat = (currency: string) => {
   const code = /^[A-Z]{3}$/.test(currency) ? currency : defaults.currency;
   const key = `${code}|${localeFor(code)}`;

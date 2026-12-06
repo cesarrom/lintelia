@@ -35,6 +35,8 @@ export interface TaskSummary {
 }
 
 export interface Calculation {
+  /** Taken with a decision model: the version, the rules that applied. */
+  decision?: unknown;
   step: string;
   name: string;
   values: Record<string, unknown>;

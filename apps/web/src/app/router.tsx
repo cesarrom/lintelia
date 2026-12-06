@@ -33,6 +33,8 @@ const LogsPage = lazy(() => import("./modules/private/logs/LogsPage"));
 const WorkflowsPage = lazy(() => import("./modules/private/workflows/WorkflowsPage"));
 const ExistingWorkflowPage = lazy(() => import("./modules/private/workflows/WorkflowByIdPage"));
 const NewWorkflowPage = lazy(() => import("./modules/private/workflows/NewWorkflowPage"));
+const DecisionsPage = lazy(() => import("./modules/private/decisions/DecisionsPage"));
+const DecisionPage = lazy(() => import("./modules/private/decisions/DecisionPage"));
 const EmailTemplatesPage = lazy(() => import("./modules/private/emails/EmailTemplatesPage"));
 const DocumentsPage = lazy(() => import("./modules/private/documents/DocumentsPage"));
 const TasksPage = lazy(() => import("./modules/private/tasks/TasksPage"));
@@ -211,6 +213,8 @@ export const router = createBrowserRouter([
                   },
                 ]
               },
+              { path: 'decisions', Component: DecisionsPage },
+              { path: 'decisions/:key', Component: DecisionPage },
               {
                 path: 'users',
                 Component: UsersPage

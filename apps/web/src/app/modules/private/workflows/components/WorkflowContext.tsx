@@ -32,7 +32,8 @@ interface WorkflowContextType extends WorkflowState {
   onNodesChange: ReturnType<typeof useNodesState>[2];
   onEdgesChange: ReturnType<typeof useEdgesState>[2];
   updateNodes: (nodes: Node<NodeData>[]) => void;
-  updateEdges: (edges: Edge[]) => void;
+  /** `nodes`: the nodes as they will be, when they change in the same gesture (else the current ones). */
+  updateEdges: (edges: Edge[], nodes?: Node<NodeData>[]) => void;
   updateTriggers: (triggers: TriggerDefinition[]) => void;
   updateWorkflow: (workflow: Workflow | ((workflow: Workflow) => Workflow)) => void;
 
@@ -165,8 +166,8 @@ export function WorkflowProvider({
     });
   }, [nodes, edges, notifyChange]);
 
-  const updateEdges = useCallback((newEdges: Edge[]) => {
-    const newNodes = nodes.map(node => {
+  const updateEdges = useCallback((newEdges: Edge[], baseNodes: Node<NodeData>[] = nodes) => {
+    const newNodes = baseNodes.map(node => {
       const newNode = { ...node, data: { ...node.data } };
 
       newNode.data.events = node.data.events.map(event => {

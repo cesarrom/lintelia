@@ -127,7 +127,7 @@ export function RequestsWidget({ props, scope }: WidgetProps) {
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-warning-soft text-[hsl(30_85%_38%)]"><BellRing className="h-[18px] w-[18px]" /></span>
               <span className="min-w-0 flex-1">
                 <span className="block font-medium">{r.kind === 'screen' && r.case ? `Continue: ${r.case.title}` : r.title}</span>
-                <span className="block truncate text-xs text-muted-foreground">{r.kind === 'screen' ? r.title : r.case?.title ?? r.description ?? ''}{r.dueAt ? ` · by ${new Date(r.dueAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` : ''}</span>
+                <span className="block truncate text-xs text-muted-foreground">{r.kind === 'screen' ? r.title : r.case?.title ?? r.description ?? ''}{r.dueAt ? ` · by ${new Date(r.dueAt).toLocaleDateString('en-US', { day: 'numeric', month: 'short' })}` : ''}</span>
               </span>
               <Button size="sm" onClick={() => (r.case ? runtime.openCase(r.case.id, r.journey) : runtime.openPage('__requests'))}>{r.kind === 'screen' ? 'Continue' : 'Answer'}<ArrowRight className="h-4 w-4" /></Button>
             </li>

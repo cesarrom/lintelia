@@ -3,9 +3,9 @@ import { useSearchParams } from 'react-router';
 import jsonata from 'jsonata';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
+import { MobileAppDialog, type MobileSettings } from './MobileAppDialog';
 import {
-  AppWindow, Database, ExternalLink, FileStack, LayoutTemplate, Loader2, Rocket, Route, Settings2,
-} from 'lucide-react';
+  AppWindow, Database, ExternalLink, FileStack, LayoutTemplate, Loader2, Rocket, Route, Settings2, Smartphone } from 'lucide-react';
 import { appSources, ordered, validateClientApp, type ClientWidget } from '@repo/lintelia/schemas';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -89,7 +89,7 @@ export default function StudioPage() {
   const [device, setDevice] = useState<Device>('desktop');
   const [saveState, setSaveState] = useState<'saved' | 'dirty' | 'saving' | 'error'>('saved');
   const [previewClient, setPreviewClient] = useState<{ id: string; email: string; name: string | null } | null>(null);
-  const [dialog, setDialog] = useState<null | 'page' | 'journey' | 'collection' | 'templates'>(null);
+  const [dialog, setDialog] = useState<null | 'page' | 'journey' | 'collection' | 'templates' | 'mobile'>(null);
   const [publishing, setPublishing] = useState(false);
   const loaded = useRef(false);
 
@@ -246,6 +246,7 @@ export default function StudioPage() {
           <ProblemsButton errors={errors} />
           {canManage && <Button size="sm" variant="ghost" onClick={() => setDialog('templates')} data-testid="open-templates"><LayoutTemplate className="h-4 w-4" />Templates</Button>}
           <VersionsMenu app={app} canPublish={canPublish} canManage={canManage} onActivate={activate} onRestore={restore} />
+          <Button size="sm" variant="ghost" onClick={() => setDialog('mobile')} data-testid="open-mobile"><Smartphone className="h-4 w-4" />Mobile app</Button>
           <Button size="sm" variant="outline" asChild><a href={app.portalUrl} target="_blank" rel="noreferrer"><ExternalLink className="h-4 w-4" />Open app</a></Button>
           {canPublish && (
             <Button size="sm" onClick={() => void publish()} disabled={publishing || errors.length > 0} data-testid="publish-app" title={errors.length ? 'Fix the problems first' : undefined}>
@@ -254,6 +255,8 @@ export default function StudioPage() {
           )}
         </span>
       </header>
+
+      <MobileAppDialog open={dialog === 'mobile'} onOpenChange={(o) => setDialog(o ? 'mobile' : null)} settings={(definition as { mobile?: MobileSettings }).mobile ?? {}} onSettings={(mobile) => { if (JSON.stringify(mobile) !== JSON.stringify((definition as { mobile?: MobileSettings }).mobile ?? {})) edit((d) => ({ ...d, mobile })); }} activeVersion={app.activeVersion} canManage={canManage} canPublish={canPublish} />
 
       <div className="flex min-h-0 flex-1">
         {/* Left: structure */}

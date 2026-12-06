@@ -10,6 +10,8 @@ import { useAuth } from '@/lib/auth/AuthContext';
 import { useQuery } from '@tanstack/react-query';
 import { useAxios } from '@/lib/services/axios';
 import { useWorkflow } from '../WorkflowContext';
+import { ModelerOverlay } from '../../../decisions/modeler/ModelerOverlay';
+import { DecisionStepForm } from './DecisionStepForm';
 import { ObjectFields } from './SchemaForm';
 
 const API_BASE_URL = import.meta.env.VITE_FILES_API_BASE_URL as string;
@@ -33,7 +35,9 @@ function useConnectorOptions(connectionId: string | null, fields: Array<{ key: s
 export function ComponentConfigDialog({ nodeId, definition, open, onOpenChange }: {
   nodeId: string; definition: ComponentDefinition; open: boolean; onOpenChange: (open: boolean) => void;
 }) {
-  const { nodes, edges, updateNodes, updateEdges } = useWorkflow();
+  const { nodes, edges, updateNodes, updateEdges, workflow } = useWorkflow();
+  const workflowInputs = ((workflow?.inputs ?? []) as Array<{ name?: string; id?: string; type?: string }>).map((i) => ({ name: i.name ?? i.id ?? '', type: i.type })).filter((i) => i.name);
+  const [modeling, setModeling] = useState<string | null>(null);
   const node = nodes.find((n) => n.id === nodeId);
   const [name, setName] = useState(node?.data.name ?? '');
   const [description, setDescription] = useState(node?.data.description ?? '');
@@ -66,10 +70,15 @@ export function ComponentConfigDialog({ nodeId, definition, open, onOpenChange }
     const data: NodeData = { ...node.data, name: name.trim() || node.data.name, description, config, events };
     const valid = new Set(eventNames.map((e) => `${nodeId}-${e}`));
     const keptEdges = edges.filter((e) => e.source !== nodeId || (e.sourceHandle && valid.has(e.sourceHandle)));
-    updateNodes(nodes.map((n) => (n.id === nodeId ? { ...n, data } : n)));
-    if (keptEdges.length !== edges.length) updateEdges(keptEdges);
+    const newNodes = nodes.map((n) => (n.id === nodeId ? { ...n, data } : n));
+    // Branches that no longer exist go with their edges, on top of the new configuration.
+    if (keptEdges.length !== edges.length) updateEdges(keptEdges, newNodes);
+    else updateNodes(newNodes);
     onOpenChange(false);
   };
+
+  // Over the dialog, which keeps what was filled in.
+  if (modeling) return <ModelerOverlay modelKey={modeling} onClose={() => setModeling(null)} />;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -94,14 +103,14 @@ export function ComponentConfigDialog({ nodeId, definition, open, onOpenChange }
             <Label htmlFor="step-description">Notes</Label>
             <Textarea id="step-description" rows={2} value={description} onChange={(e) => setDescription(e.target.value)} />
           </div>
-          <ObjectFields schema={definition.configSchema} value={config} onChange={setConfig}
+          {definition.type === 'decision' ? <DecisionStepForm config={config} onChange={setConfig} inputs={workflowInputs} onOpen={setModeling} /> : <ObjectFields schema={definition.configSchema} value={config} onChange={setConfig}
             context={{
               roles: roles.map((r) => r.id),
               options: { connection: connectionOptions, ...dynamicOptions },
               workflows: workflows.filter((w) => w.status === 'active').map((w) => ({ value: w.id, label: w.name })),
               forms: (Array.isArray(forms) ? forms : []).map((f) => ({ value: f.id, label: f.name })),
               choices: Array.isArray(subscriptions) && subscriptions.length ? { webhook: subscriptions.map((w) => ({ value: w.id, label: w.description ? `${w.description} (${w.url})` : w.url })) } : undefined,
-            }} />
+            }} />}
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>

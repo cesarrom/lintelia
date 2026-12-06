@@ -51,7 +51,7 @@ export function renderSummary(template: string | undefined, config: Record<strin
 }
 
 export const CATEGORY_LABELS: Record<string, string> = {
-  flow: 'Flow', data: 'Data', people: 'People', client: 'Client', case: 'Case', communication: 'Communication', connector: 'Connectors', function: 'Your functions',
+  flow: 'Flow', rules: 'Decisions (DMN)', data: 'Data', people: 'People', client: 'Client', case: 'Case', communication: 'Communication', connector: 'Connectors', function: 'Your functions',
 };
 
 /** Colour of each component category (palette tiles, node icons and accents), light and dark. */
@@ -60,6 +60,8 @@ export const CATEGORY_STYLES: Record<string, { tile: string; accent: string }> =
   client: { tile: 'bg-sky-500/10 text-sky-600 dark:text-sky-300', accent: 'bg-sky-500' },
   case: { tile: 'bg-amber-500/15 text-amber-700 dark:text-amber-300', accent: 'bg-amber-500' },
   flow: { tile: 'bg-slate-500/10 text-slate-600 dark:text-slate-300', accent: 'bg-slate-400' },
+  // DMN decisions: business rule tasks (docs/plans/18).
+  rules: { tile: 'bg-orange-500/10 text-orange-700 dark:text-orange-300', accent: 'bg-orange-500' },
   data: { tile: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-300', accent: 'bg-emerald-500' },
   communication: { tile: 'bg-pink-500/10 text-pink-600 dark:text-pink-300', accent: 'bg-pink-500' },
   connector: { tile: 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-300', accent: 'bg-indigo-500' },

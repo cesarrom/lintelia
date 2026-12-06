@@ -1,12 +1,15 @@
 import { useSearchParams } from 'react-router';
 import { useMemo, useState } from 'react';
 import { Handle, Position, type NodeProps } from 'reactflow';
-import { AlertTriangle, Settings2 } from 'lucide-react';
+import { AlertTriangle, Settings2, Table2 } from 'lucide-react';
 import { componentEvents, type NodeData } from '@repo/lintelia/schemas';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { categoryStyle, iconFor, renderSummary, useCatalog } from './catalog';
+import { useApiQuery } from '@/lib/services/api';
+import { ModelerOverlay } from '../../../decisions/modeler/ModelerOverlay';
+import type { CatalogModel } from '../../../decisions/types';
 import { ComponentConfigDialog } from './ComponentConfigDialog';
 
 const KIND_BADGES: Record<string, string> = { human: 'Human task', client: 'Client', timer: 'Timer', container: 'Container' };
@@ -64,7 +67,8 @@ export function ComponentNode({ id, data, selected }: NodeProps<NodeData>) {
             </Button>
           )}
         </div>
-        {(summary || KIND_BADGES[definition.kind]) && (
+        {data.type === 'decision' && <DecisionPreview config={data.config as Record<string, unknown>} onConfigure={() => setOpen(true)} />}
+        {data.type !== 'decision' && (summary || KIND_BADGES[definition.kind]) && (
           <div className="space-y-1.5 border-t border-dashed px-3.5 py-2.5">
             <div className="flex flex-wrap gap-1">
               {KIND_BADGES[definition.kind] && <span className="rounded-md bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">{KIND_BADGES[definition.kind]}</span>}
@@ -88,6 +92,33 @@ export function ComponentNode({ id, data, selected }: NodeProps<NodeData>) {
       </div>
       {open && <ComponentConfigDialog nodeId={id} definition={definition} open={open} onOpenChange={setOpen} />}
     </>
+  );
+}
+
+/** What a DMN decision step decides with, as a small table; opened from here. */
+function DecisionPreview({ config, onConfigure }: { config: Record<string, unknown> | undefined; onConfigure: () => void }) {
+  const { data: models = [] } = useApiQuery<CatalogModel[]>(['decisions', 'catalog', 'drafts'], '/decisions/catalog?drafts=1');
+  const [modeling, setModeling] = useState(false);
+  const key = String(config?.model ?? '');
+  const model = models.find((m) => m.key === key);
+  const wanted = Array.isArray(config?.decisions) && config.decisions.length ? (config.decisions as string[]) : model?.decisions.filter((d) => d.top).map((d) => d.name) ?? [];
+  const pin = config?.version;
+  if (!key) return <button type="button" className="nodrag w-full border-t border-dashed px-3.5 py-2.5 text-left text-[11.5px] text-muted-foreground hover:text-foreground" onClick={onConfigure} data-testid="node-summary">Choose a decision, or make one</button>;
+  return (
+    <div className="border-t border-dashed px-3.5 py-2.5" data-testid="decision-preview">
+      <div className="flex items-center gap-2">
+        <p className="min-w-0 flex-1 truncate text-[12px] font-medium" data-testid="node-summary">{model?.name ?? key}</p>
+        <span className={cn('shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-medium', model?.version ? 'bg-muted text-muted-foreground' : 'bg-warning/15')}>{!model ? 'missing' : !model.version ? 'draft' : typeof pin === 'number' || /^\d+$/.test(String(pin ?? '')) ? `v${pin}, always` : `v${model.version}`}</span>
+        {model && <button type="button" title="Open in the modeler" aria-label={`Open ${model.name} in the modeler`} data-testid="node-open-modeler" className="nodrag flex h-6 w-6 shrink-0 items-center justify-center rounded border bg-card text-orange-700 hover:bg-muted dark:text-orange-300" onClick={(e) => { e.stopPropagation(); setModeling(true); }}><Table2 className="h-3.5 w-3.5" /></button>}
+      </div>
+      {wanted.length > 0 && (
+        <ul className="mt-1.5 overflow-hidden rounded border text-[10.5px]">
+          {wanted.slice(0, 4).map((name) => { const d = model?.decisions.find((x) => x.name === name); return <li key={name} className="flex items-center gap-2 border-b px-1.5 py-0.5 last:border-0"><b className="w-5 shrink-0 text-center font-mono text-muted-foreground">{d?.hitPolicy ?? (d ? 'ƒ' : '?')}</b><span className="min-w-0 flex-1 truncate">{name}</span>{d?.rules != null && <span className="text-muted-foreground">{d.rules} rule{d.rules === 1 ? '' : 's'}</span>}</li>; })}
+          {wanted.length > 4 && <li className="px-1.5 py-0.5 text-muted-foreground">and {wanted.length - 4} more</li>}
+        </ul>
+      )}
+      {modeling && <ModelerOverlay modelKey={key} onClose={() => setModeling(false)} />}
+    </div>
   );
 }
 

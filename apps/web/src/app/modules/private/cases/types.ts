@@ -1,3 +1,4 @@
+import type { Notice } from '@/components/app/notices';
 import type { Calculation, TaskSummary } from '../tasks/types';
 
 export interface CaseSummary {
@@ -29,6 +30,8 @@ export interface CaseDetail extends CaseSummary {
   calculations: Calculation[];
   tasks: TaskSummary[];
   decisions: Array<{ taskId: string; step: string; decision: string; by: string; reason: string | null; at: string; stage: 'first_approval' | 'final' }>;
+  /** Legal notices the client was given. */
+  notices?: Notice[];
   /** Results connected systems wrote on the case (verifications, signature requests, messages). */
   records?: CaseRecord[];
   parties?: Array<{ id: string; role: string; name: string | null; email: string; status: string; verification: string | null; childCaseId: string | null }>;

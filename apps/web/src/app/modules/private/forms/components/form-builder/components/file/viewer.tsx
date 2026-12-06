@@ -1,6 +1,8 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useContext, useState } from 'react';
+import { RequestFileUploader } from '@/components/app/files';
+import { FormUploadContext } from './upload-context';
 import { FileUp, X } from 'lucide-react';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
@@ -56,6 +58,8 @@ export function FileViewer({
   
   const field = controllerResult?.field || {} as Partial<ControllerRenderProps>;
   const fieldState = controllerResult?.fieldState || {} as Partial<ControllerFieldState>;
+
+  const upload = useContext(FormUploadContext);
 
   // Get error message from react-hook-form or from props
   const errorMessage = isUsingReactHookForm && fieldState.error
@@ -159,6 +163,16 @@ export function FileViewer({
       if (onBlur) onBlur();
     }
   };
+
+  if (upload) {
+    const put = (ids: string[]) => { const files = ids.map((fileId) => ({ fileId, name: fileId, size: 0, type: '' })); if (isUsingReactHookForm && field.onChange) field.onChange(files); else onChange?.(files as never); };
+    return (
+      <div className="space-y-2">
+        <RequestFileUploader taskId={upload.taskId} itemKey={`form.${config.propertyName}`} label={`${config.label}${config.required ? ' *' : ''}`} onChange={put} />
+        {errorMessage && <p className="text-sm text-destructive">{errorMessage}</p>}
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-2">

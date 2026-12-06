@@ -34,8 +34,8 @@ export function bankingRecords(collection: string, holder: string): Array<Record
   switch (collection) {
     case 'accounts':
       return [
-        { key: 'cur-1', name: 'Everyday account', type: 'current', number: '•• 4417', sortCode: '04-00-04', balance: 2418.32, currency: 'GBP', status: 'active', openedAt: '2021-03-02' },
-        { key: 'sav-1', name: 'Rainy day saver', type: 'savings', number: '•• 9021', sortCode: '04-00-04', balance: 8950, currency: 'GBP', rate: 3.1, status: 'active', openedAt: '2022-06-14' },
+        { key: 'cur-1', name: 'Everyday account', type: 'current', number: '•• 4417', sortCode: '063100277', balance: 2418.32, currency: 'USD', status: 'active', openedAt: '2021-03-02' },
+        { key: 'sav-1', name: 'Rainy day saver', type: 'savings', number: '•• 9021', sortCode: '063100277', balance: 8950, currency: 'USD', rate: 3.1, status: 'active', openedAt: '2022-06-14' },
       ];
     case 'cards':
       return [
@@ -55,10 +55,10 @@ export function bankingRecords(collection: string, holder: string): Array<Record
         const date = new Date(now - ago * DAY - Math.floor(rand() * 8) * 3_600_000).toISOString();
         for (const m of MERCHANTS) {
           if ((ago + m.description.length) % m.every !== 0) continue;
-          list.push({ key: `tx-${++n}`, account: 'cur-1', date, description: m.description, amount: -round(m.min + (m.max - m.min) * rand()), currency: 'GBP', category: m.category, status: 'posted' });
+          list.push({ key: `tx-${++n}`, account: 'cur-1', date, description: m.description, amount: -round(m.min + (m.max - m.min) * rand()), currency: 'USD', category: m.category, status: 'posted' });
         }
-        if (ago === 6) list.push({ key: `tx-${++n}`, account: 'cur-1', date, description: 'Salary · Northwind Ltd', amount: 3240, currency: 'GBP', category: 'Income', status: 'posted' });
-        if (ago === 20) list.push({ key: `tx-${++n}`, account: 'cur-1', date, description: 'Rent · Harbour Lettings', amount: -1150, currency: 'GBP', category: 'Bills', status: 'posted' });
+        if (ago === 6) list.push({ key: `tx-${++n}`, account: 'cur-1', date, description: 'Salary · Northwind Ltd', amount: 3240, currency: 'USD', category: 'Income', status: 'posted' });
+        if (ago === 20) list.push({ key: `tx-${++n}`, account: 'cur-1', date, description: 'Rent · Harbour Lettings', amount: -1150, currency: 'USD', category: 'Bills', status: 'posted' });
       }
       return list;
     }

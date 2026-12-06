@@ -1,3 +1,4 @@
+import { Notices, type Notice } from '@/components/app/notices';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { toast } from 'sonner';
@@ -25,6 +26,7 @@ interface MyCaseDetail {
   requests: ClientRequest[];
   answers: Record<string, unknown>;
   consents: Array<{ document: string; version: string; acceptedAt: string }>;
+  notices?: Notice[];
   confirmation: { id: string; title: string; description: string | null } | null;
 }
 
@@ -138,6 +140,7 @@ export default function PortalCasePage() {
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="space-y-6">
           {kase.confirmation && <ConfirmApplication kase={kase} />}
+          <Notices notices={kase.notices ?? []} />
           {kase.requests.length > 0 && (
             <section className="space-y-3">
               <h2 className="text-[15px] font-semibold tracking-tight">Requests</h2>
