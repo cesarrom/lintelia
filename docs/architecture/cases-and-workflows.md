@@ -50,6 +50,8 @@ steps:
       outcomes: [...]          # optional custom outcomes; default approve / reject / request_info
 ```
 
+Rules belong in decision models (*Build → Decisions*, docs/plans/18); expressions wire steps together.
+
 Expressions: `{{path}}` interpolates (`input.*`, `steps.<id>.*`, `case.*`); a string starting with `=` is a JSONata
 expression. Step types come from the **component catalogue** (`GET /workflow-components`; definitions in
 `apps/core/src/engine/components`), shared by the editor (palette, generated configuration forms, event handles), the
@@ -58,7 +60,7 @@ publish validation and the engine:
 | Group | Components |
 | --- | --- |
 | Flow | `start`, `end`, `conditional`, `wait`, `foreach` (a sub-workflow per item, child cases), `workflow.call` (one child case; `wait: false` starts it and carries on), `webhook.wait` (wait for a signal from another system, with a deadline), `event.wait` (wait for an event *about this case*, matched by its business keys), `poll` (call a step every so often until a condition holds) |
-| Data | `calculate`, `data.map` |
+| Data | `calculate`, `data.map`, `decision` (take decisions of a published decision model — DMN tables — with the version the case is pinned to; branch on a result: docs/plans/18) |
 | People | `review` (decisions with authority, SLA, escalation, four-eyes), `task` (work items; `sameAssigneeAs: siblings`), `parties.wait`, `parties.update` |
 | Client | `client.request` (text and `file` items; files go through the upload intake), `form.request` (one of the institution's forms, to the applicant or a party), `parties.collect` |
 | Client app | `client.screen` (a screen of a journey: fields, text, buttons — each button an event; answers become `input.<key>`), `client.data` (read the client's records), `client.record` (write one: upsert or merge), `client.profile` (attributes, segments), `client.notify` (a notification in the app, optionally by e-mail), `client.upsert` (create or find a client by e-mail / external id, segments, attributes, invitation) — docs/plans/11, 12. `client.data/record/profile/notify` act on the applicant, or on another client given in `client` (e.g. the borrower a dealer's deal created) |
@@ -67,7 +69,8 @@ publish validation and the engine:
 | Communication | `email` (platform mailer), `live.publish` (a live message: on a channel of the case, to the applicant, a member, a role's members, or one webhook subscription — docs/plans/17) |
 | Connectors | `connector:<id>/<key>` from the institution's active connections, e.g. `connector:didit/kyc.verify`, `connector:documenso/signature.request`, `connector:postgres-datasource/query.run`, `connector:smtp-mailer/email.send`, `connector:screening/screening.check`, `connector:http/request`, `connector:ai/document.extract`, `connector:loanpro/loan.board` ([integrations.md](integrations.md)) |
 
-Publishing refuses unknown step types, invalid configurations, events a component never emits, unknown roles,
+Publishing refuses decision steps whose model is not published, whose inputs are not given or whose results have no
+branch, unknown step types, invalid configurations, events a component never emits, unknown roles,
 connector steps whose connection is missing or not set up, moves to stages the workflow does not declare, and function
 steps whose target is not a published function (or is the workflow itself). Branches may use a component's short
 outcome names (`approve` / `reject` for a review's `review_approved` / `review_rejected`).

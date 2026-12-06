@@ -223,6 +223,8 @@ servers built on `packages/fake-kit`, started by `bun run stack` (ports in `dev/
 | Didit | 9401 | SCN-01/02/03/07/09, CLI-04, CLI-08 | sessions, decisions, hosted page speaking the web SDK's postMessage protocol, signed webhooks; `/__control/decisions` per applicant e-mail (`Approved`, `Declined`, `In Review`, `Abandoned` = never completes) |
 | Documenso | 9402 | SCN-01, CLI-06 | v2 API subset from `docs/vendor-api/documenso-openapi-v2.json`, signing page, webhooks; `/__control/signatures` per signer |
 | Webhook receiver | 9404 | X-07, WH-01/02 | records deliveries per path, verifies Standard Webhooks signatures (`/__control/secrets`), `/__control/fail-next`, `/__control/respond` |
+| AWS KMS | 9413 | ENC-01…04, every test (keys) | the KMS JSON API; `/__control/keys`, `/__control/outage` |
+| Expo push | 9414 | APP-16 | `/--/api/v2/push/*`; `/__emulator/devices` (phones), `/__control/uninstall`, `/__control/outage` |
 | Screening | 9407 | SCN-05, CMP-01 | `POST /v1/searches`; `/__control/results` per subject name |
 | DNS | 9408 | FIA-03 | DNS-over-HTTPS JSON `/resolve`; `/__control/records` |
 | LLM | 9409 | AUT-05, SCN-12 | OpenAI-compatible `/v1/chat/completions`, `/v1/models`; structured extraction reads `Label: value` lines (deterministic); keys ending in `invalid` refused; `/` lists completions |

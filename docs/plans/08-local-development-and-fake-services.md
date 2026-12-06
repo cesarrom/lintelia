@@ -30,6 +30,8 @@ locally and in production, and **incoming and outgoing webhooks are tested for r
 | `core-banking-api` | 9403 | an institution's REST API | `rest-api` connector |
 | `webhook-receiver` | 9404 | an institution's webhook endpoint (04) | outbound webhooks tests |
 | `sms` | 9406 | Twilio-compatible Messages API | SMS connector |
+| `kms` | 9413 | AWS Key Management Service | every institution's keys |
+| `expo-push` | 9414 | Expo push service and phones | notifications of the mobile app |
 | `screening` | 9407 | sanctions/PEP/adverse-media screening | screening connector (CMP-01) |
 | `open-banking` | 9408 | AIS provider with consent redirect | open-banking connector (client audience) |
 | `object-store` | 9500 | S3 (s3rver) (07) | files |

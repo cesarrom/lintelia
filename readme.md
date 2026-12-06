@@ -11,10 +11,12 @@ Multi-tenant onboarding and KYC workflow platform for financial institutions.
 | `apps/core` | API: NestJS on Hono, served by Bun. Durable workflow execution on [Restate](RESTATE.md) (`/restate`). |
 | `apps/web` | Vite + React app (platform staff app, tenant back-office, client-facing forms). |
 | `packages/lintelia` | Shared Drizzle schema (entities + RLS policies), zod schemas, workflow utilities. |
+| `packages/dmn` | DMN engine: FEEL, decision tables, requirements graph, gap/overlap analysis, DMN XML. Pure; runs in the API and in the browser. |
 | `packages/connector-sdk` | Build connectors: manifest, signed core requests, core client, encrypted secrets, settings pages. |
 | `integrations/*` | Connectors (separate services with their own databases): smtp-mailer, postgres-datasource, didit, documenso, screening, http (any REST API + its webhooks), ai (document extraction, summaries), loanpro (loan servicing). |
-| `fake-services/*` | Local stand-ins for vendors (WorkOS, OIDC IdP, Didit, Documenso, screening, LLM, LoanPro, QuickBooks, Google Sheets, mailbox, webhook receiver, DNS, scanner, sanitiser). |
+| `fake-services/*` | Local stand-ins for vendors (WorkOS, OIDC IdP, Didit, Documenso, screening, LLM, LoanPro, QuickBooks, Google Sheets, KMS, Expo push, mailbox, webhook receiver, DNS, scanner, sanitiser). |
 | `apps/core/src/solutions` | Ready-made solutions (workflows, functions and a client app wired to the institution's connections): dealer finance. |
+| `apps/core/src/mobile` | The mobile app: the published client app as a React Native project (template + code generation). |
 | `apps/e2e` | Playwright suite (API and UI journeys per persona and flow). |
 | `dev/`, `scripts/stack.ts` | The one-command local stack. |
 
@@ -43,7 +45,7 @@ Demo data helpers (`bun run demo:workflows`, `demo:case`, `demo:token`, `demo:fi
 | API | http://localhost:8000 | NestJS on Hono (Bun); Restate endpoint `/restate` |
 | Mailbox | http://localhost:8025 | every e-mail the stack sends (SMTP :1025), with a REST API for tests |
 | Connectors | :4101 smtp-mailer, :4102 didit, :4103 documenso, :4104 postgres-datasource, :4105 screening, :4106 http, :4107 ai, :4108 loanpro | separate services, own databases |
-| Fakes | :9300 WorkOS, :9400 OIDC IdP, :9401 Didit, :9402 Documenso, :9404 webhook receiver, :9407 screening, :9408 DNS, :9409 LLM, :9410 LoanPro, :9411 QuickBooks, :9412 Google Sheets, :9501 scanner, :9502 sanitiser | vendors we cannot reach locally, same APIs |
+| Fakes | :9300 WorkOS, :9400 OIDC IdP, :9401 Didit, :9402 Documenso, :9404 webhook receiver, :9407 screening, :9408 DNS, :9409 LLM, :9410 LoanPro, :9411 QuickBooks, :9412 Google Sheets, :9413 AWS KMS, :9414 Expo push, :9501 scanner, :9502 sanitiser | vendors we cannot reach locally, same APIs |
 | Demo Auto Finance | http://demo-auto.localhost:3001 | dealer finance: the dealer & borrower portal, wired to the fakes by the stack |
 | Demo Bank website | http://localhost:4000 | the loan form embedded on a third-party site |
 | Restate admin | http://localhost:9070 | durable executions |
@@ -69,6 +71,14 @@ The seeded institutions do not require a second factor for their members (develo
 institutions do (members enrol an authenticator app on first sign-in).
 
 Try the journeys (each is an e2e test in `apps/e2e/tests`):
+
+0. **Decisions** ([docs/changes/0017](docs/changes/0017-regulated-decisions.md)): as `designer@demo-bank.test`, *Build →
+   Decisions → Personal loan underwriting*: the diagram, the blue mark of a decision opens its table; change a cell (a gap
+   appears, one click makes it a rule), type values in *Test*, submit. As `compliance@demo-bank.test`, *Approval*: what
+   changes, approve. *Cases → Loan: Alan Turing*: *Decisions by rules*, *Take again* — still version 1. **The mobile app**
+   ([docs/changes/0018](docs/changes/0018-mobile-push-forms.md)): *Build → Client app → Mobile app → Download project (zip)*.
+   **Encryption**: *Settings → Security* as `admin@demo-bank.test`; [how](docs/architecture/encryption.md). What the law asks
+   and where it is answered: [docs/compliance/us-florida.md](docs/compliance/us-florida.md).
 
 1. **The experience map** ([docs/changes/0009](docs/changes/0009-experience-map.md)): as `designer@demo-auto.test` or
    `designer@demo-bank.test`, *Build → Map* — the app's layout, pages, journeys with their screens and what happens
@@ -142,6 +152,10 @@ Without the stack script, the pieces still start one by one: `bun run db:start`,
 Other commands (run from the repository root or `apps/core`):
 
 ```sh
+bun run demo:decisions  # Demo Bank's decision flows (the stack runs it)
+bun e2e:chaos           # only the decision scenarios and the tests that kill the worker (`bun e2e` runs them last)
+bun e2e:mobile          # export the mobile app, install, compile for both platforms, use it (npm registry needed)
+bun test --cwd packages/dmn   # the DMN engine
 bun run db:reset        # drop + recreate the dev database, migrate, seed
 bun run db:seed         # (re)seed development data, idempotent
 bun run --cwd apps/core db:generate   # generate a migration after changing packages/lintelia/src/entities

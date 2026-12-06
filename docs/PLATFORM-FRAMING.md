@@ -8,7 +8,7 @@ Date: 2026-11-21. Branch: demo/sales-kit. Read-only investigation of the reposit
 2. "Enterprise n8n" is the wrong comparison. n8n automates app-to-app triggers and actions. Lintelia runs long-lived cases with people in them (queues, authority, four-eyes, client requests, audit). The right neighbours are Camunda/Pega/Appian-style case management (the repo's own docs say so, `docs/architecture/cases-and-workflows.md`), with Restate (a Temporal peer) underneath.
 3. Workflows, steps, routing, authority, SLAs, forms, roles, permissions, access rules, e-mail templates, the customer app and the back-office screens are data per tenant, edited in the UI or API and published as versions without a deploy.
 4. An engineer must still code: connectors (first-party only), new built-in step types, client-app and back-office widgets, "solution" installers, and several fixed-function services (data rights, access changes, file intake, webhooks).
-5. Decision policies are JSONata expressions inside steps. There is no decision-table or rules/pricing engine (`apps/core/src/utils/dmn.ts` is a stub).
+5. Decision policies are DMN decision models (tables, FEEL) published as versions and pinned per case (`packages/dmn`, `docs/plans/18-decisions.md`); JSONata wires steps together.
 6. Every outward surface frames the product as one narrow use case (`readme.md` tagline, `demo/PLAN.md` promise, `lib/products.ts` kind and logline). The code supports a wider claim.
 7. Supportable today: (b) "workflow and case platform for regulated customer operations, onboarding as the flagship". (a) is true but under-sells. (c) is not supportable.
 8. Weak spots to stay honest about: every vendor integration is proven only against fakes; no deployment artefacts (no Dockerfile, IaC or license file); no connector catalogue, marketplace or code node; no scheduled (cron) start found in the engine.
@@ -78,7 +78,7 @@ Expression language: JSONata (`= expr`) and `{{template}}` in any field marked `
 | Connections to the systems the connectors cover; any REST API through the HTTP connector (API key, bearer, basic, OAuth client credentials) | Real vendor sandboxes and assumptions (`integrations/*/docs/ASSUMPTIONS.md`) |
 | Customer app: pages, journeys (screens), eligibility, branding (studio, versions, rollback) | Fixed-function services that are not workflows: data-rights requests, access-change control, invitations, file intake, tenant lifecycle, webhook dispatcher |
 | Back-office pages, buttons, tabs, actions that start workflows, role homes (BOA-01..08) | OAuth flows Google and Intuit need (plan 12 section 6.4) |
-| API clients, outbound webhooks, SSO and SCIM | Decision tables, pricing and rules engine (not built) |
+| API clients, outbound webhooks, SSO and SCIM; decision models (DMN tables, versions, pins) | Pricing engine beyond decision tables (not built) |
 
 ### 1.6 Every business use case the repo demonstrates
 
@@ -109,7 +109,7 @@ Rows 1 to 14 are configuration on the generic engine. Rows 15 to 17 are platform
 ### 1.7 Limits of the generality (honest)
 
 - The case is person-centred: `cases.applicantId/Email/Name`, client profiles, a client portal, `client.*` steps, statuses like approved and rejected. Internal processes (procurement, HR, IT tickets) would fit technically (API or event start, no applicant) but nothing in the repo demonstrates one. Do not claim them.
-- Decision policy is JSONata inside `conditional`, `calculate`, `assignTo` and `authority`. No decision tables, no versioned rule sets, no pricing or scorecard engine (plan 12 section 6.3 lists them as missing; `apps/core/src/utils/dmn.ts` has its evaluator commented out and returns `{}`).
+- Decision policy is DMN decision models: tables with hit policies, gap/overlap analysis at publication, immutable versions pinned per case, replay (`packages/dmn`, `apps/core/src/decisions`, `docs/plans/18-decisions.md`). A second person approves every publication, reading what changed and how many recorded decisions it would have changed; conduct rules (ECOA, Fla. Stat. 655.0323) are checked (`docs/compliance/us-florida.md`).
 - Scheduled start (cron): `docs/product/flows.md` DES-03 mentions "schedule", but I found no cron or scheduled-start code in `engine/` or `services/system-triggers.service.ts`. Timers exist inside a case (`wait`, `poll`, `buffer`, SLA). Verify before claiming scheduled workflows.
 - No code node. Custom logic means JSONata, an HTTP call, or a connector we build.
 - Fan-out exists (`foreach` child cases, `workflow.call`). I did not verify general parallel branches inside one case.
@@ -145,7 +145,7 @@ Rows 1 to 14 are configuration on the generic engine. Rows 15 to 17 are platform
 | Marketplace or template exchange | None. 3 workflow templates and 2 app templates ship in the repo |
 | Code nodes (JS, Python) | None; JSONata only |
 | Mature visual designer (sub-flows, BPMN, DMN, simulation, time-travel debugging) | A React Flow canvas with generated palette and dialogs works (DES-06). The `foreach` container node and a stage designer are listed as not built (plans 06, 12) |
-| Decision tables and rules | Not built (1.7) |
+| Decision tables and rules | Built (`docs/changes/0015-decisions.md`, `0017`; DEC-01…11, SCN-13…15, X-10), with a modeler like Camunda's |
 | Self-host story | No Dockerfile, Helm chart, Terraform or license file at the repo root. `docs/plans/10-infrastructure-gaps.md` is an AWS, Azure and GCP gap matrix, not an implementation. The Restate server is BSL licensed (`RESTATE.md`) |
 | Scale and reliability evidence | One load script for the live stream (`apps/core/scripts/live-load.ts`); no case-throughput numbers; no production deployment recorded |
 | Operator observability (metrics, traces, run replay) | Restate admin only; the case timeline and audit log are the user-facing record |
@@ -188,7 +188,7 @@ Not yet, and the evidence that would unlock each:
 | "Self-hostable", "deploy in your cloud" | A container build, a deployment guide and a recorded deploy |
 | "Enterprise-ready", "scales", "bank-grade", "compliant", "certified" | A load test with numbers, a penetration test or audit report, a production tenant. The kit already bans these words (`demo/PLAN.md` 1.4) |
 | "Connector marketplace", "build your own connectors" | A released connector SDK with docs and one connector built by someone else |
-| "Rules engine", "decision tables", "pricing engine" | A decision-table step plus a worked example (rate sheet or scorecard) with a spec |
+| "Rules engine", "decision tables" | Supported by tests (SCN-13: scorecard, rate sheet, authorities). "Pricing engine": say decision tables |
 | "Scheduled workflows" | A cron start with a spec (or proof that one exists; I did not find it) |
 | "Any process, not only customer ones" | One non-customer workflow (an internal approval started by API) shown running |
 | "AI" beyond "AI reads documents in the dealer-finance example" | A recorded story using the AI connector against a real model |
@@ -262,7 +262,7 @@ Not recommended yet: a dealer-finance film (`scenarios/dealer-finance.ui.spec.ts
 1. Copy only, zero spend: `products.ts`, `readme.md` tagline, `demo/PLAN.md` promise, reel cards, video titles.
 2. N2 then N1. Together they answer the hypothesis directly on screen.
 3. N3 last.
-4. Close evidence gaps in this order of value for a platform pitch: one real-sandbox run of one connector (Didit or Documenso), a container build with a deploy note, a decision-table step, a scheduled start.
+4. Close evidence gaps in this order of value for a platform pitch: one real-sandbox run of one connector (Didit or Documenso), a container build with a deploy note, a scheduled start.
 
 ---
 
@@ -276,5 +276,5 @@ Not recommended yet: a dealer-finance film (`scenarios/dealer-finance.ui.spec.ts
 | Editor | `apps/web/src/app/modules/private/workflows/components/WorkflowEditor.tsx`, `catalog/*`, `yaml/YamlActions.tsx`; `apps/e2e/tests/fi-roles/workflow-editor.ui.spec.ts` |
 | Workflows as data | `apps/core/src/engine/templates/*.yaml`, `apps/e2e/fixtures/workflows/*.yaml`, `apps/core/src/solutions/dealer-finance/*.yaml` |
 | Dealer finance | `docs/changes/0008-dealer-finance.md`, `docs/plans/12-dealer-finance.md`, `apps/e2e/tests/scenarios/dealer-finance.*.spec.ts` |
-| Gaps | `docs/plans/README.md`, `docs/plans/10-infrastructure-gaps.md`, `apps/core/src/utils/dmn.ts`, `integrations/*/docs/ASSUMPTIONS.md` |
+| Gaps | `docs/plans/README.md`, `docs/plans/10-infrastructure-gaps.md`, `integrations/*/docs/ASSUMPTIONS.md` |
 | Current framing | `readme.md` line 3, `demo/PLAN.md` section 1.3, `demo/PRIORITY.md`, `askn-us/lib/products.ts` lines 160 to 173, `askn-us/content/videos.json` |

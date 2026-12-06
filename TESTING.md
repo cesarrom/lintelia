@@ -25,6 +25,8 @@ Latest batches (details in `docs/changes/`):
 
 | Batch | What | Try it |
 | --- | --- | --- |
+| [0018](docs/changes/0018-mobile-push-forms.md) | **Mobile app**: push notifications that say nothing, native forms, and an e2e stage that starts the app and uses it | journey [J23](#j23--the-mobile-app-docschanges0016-0018) |
+| [0017](docs/changes/0017-regulated-decisions.md) | **Regulated decisions**: a DMN node and a modeler like Camunda's, a second approver, conduct rules of the U.S. and Florida, adverse action notices, encryption with each institution's key | journeys [J22](#j22--decisions-by-tables-docschanges0015-0017), [J24](#j24--encryption-docsarchitectureencryptionmd) |
 | [0014](docs/changes/0014-live-data-and-events.md) | **Live data and events**: events from your systems reach the running cases they are about (business keys: a loan, a card) — `event.wait`, start-or-deliver, `poll`; `POST /events` needs `events:publish`; pages update by themselves (Server-Sent Events: balances, notifications, tasks, queues, journeys' progress); `live.publish` to a case channel, the applicant, a member, a role or a webhook subscription | journey [J24](#j24--live-data-and-events) |
 | [0013](docs/changes/0013-back-office.md) | **The institution's own back office**: designers build pages, menu items, buttons and tabs on the client and case pages, dashboard widgets and actions that run workflows with **staff screens** (`team.screen`), each item gated by *Who gets it*; preview as a role, *Who gets what* per role; the *Fee waivers* template (Demo Bank has it published). Read auditing in *Settings → Security* | *Build → Back office*, journey [J23](#j23--the-institutions-own-back-office-fee-waivers) |
 | [0012](docs/changes/0012-access-control.md) | **Who sees what**: custom permissions, system roles extended with them, who may start a workflow and see its cases, roles from the identity provider, member attributes, time-bound roles, *Access changes* with notifications and an optional second administrator, staff restoring access | *Administration → Roles*, journey [J22](#j22--who-sees-what-custom-permissions-gated-workflows-a-second-administrator-roles-from-the-idp) |
@@ -109,7 +111,7 @@ Services that are already running and healthy (started another way) are reused, 
 | Postgres | `localhost:5433` (owner `postgres` / `postgres`) | databases `lintelia`, `lintelia_test`, `connector_*`, `fi_core_banking` |
 | Redis | `localhost:6380` | sessions, one-time codes, rate limits |
 | Connectors | smtp-mailer :4101, didit :4102, documenso :4103, postgres-datasource :4104, screening :4105, http :4106, ai :4107, loanpro :4108 | each serves `/.well-known/lintelia-connector.json` and `/health` |
-| Fakes | WorkOS :9300, OIDC IdP :9400, Didit :9401, Documenso :9402, webhook receiver :9404, screening :9407, DNS :9408, LLM :9409, LoanPro :9410, QuickBooks :9411, Google Sheets :9412, scanner :9501, sanitiser :9502 | each has `/__health` and `/__control/*`; LLM, LoanPro, QuickBooks and Sheets show what happened at `/` |
+| Fakes | WorkOS :9300, OIDC IdP :9400, Didit :9401, Documenso :9402, webhook receiver :9404, screening :9407, DNS :9408, LLM :9409, LoanPro :9410, QuickBooks :9411, Google Sheets :9412, scanner :9501, sanitiser :9502, KMS :9413, push :9414 | each has `/__health` and `/__control/*`; LLM, LoanPro, QuickBooks and Sheets show what happened at `/` |
 
 Browsers resolve `*.localhost` to 127.0.0.1; server-side code always uses `localhost:<port>` because Bun does not.
 The first page you open after a start can take 20–30 seconds while Vite compiles it.
@@ -875,6 +877,36 @@ Change log: [docs/changes/0014](docs/changes/0014-live-data-and-events.md); e2e:
 5. A system listening: *Send a live message* with `to: webhook` and one of your subscriptions (*Build → Webhooks*):
    the receiver gets a signed `case.message`.
 6. Load (spike S5): `bun run --cwd apps/core live:load 1000 300 100`.
+
+### J22 — Decisions by tables (docs/changes/0015, 0017)
+
+1. `designer@demo-bank.test`, *Build → Decisions → Personal loan underwriting*: the diagram; the blue mark of *Credit Band* opens
+   its table. *Test*: results show in the diagram, the rule that applies is green. Change `[760..850]` to `[780..850]`: the gap
+   `[760..779]` appears and *Submit* is disabled; *Add rule*, result `"B"`, submit with a note.
+2. `compliance@demo-bank.test`, same page, *Approval*: what changes, how many recorded decisions would have come out differently,
+   the permitted uses; *Approve and publish*. (The designer cannot: they edited it.)
+3. `admin@demo-bank.test`, *Workflows → Personal loan (decision tables) → Run*: a new case decides with the new version.
+   *Cases → Loan: Charles Babbage* was declined: *Notices* holds what he was told and why.
+4. *Workflows → Personal loan*: *Underwrite* is a DMN node; the table mark opens the modeler over the workflow. Drag *DMN
+   decision* in, *Configure → New decision*.
+5. Rename an input *Religion*: refused, whatever is written down. *Date of Birth* needs its permitted use.
+6. Kill the worker while a case runs (`kill -9 $(lsof -tiTCP:8000 -sTCP:LISTEN)`): decided once. `bun e2e:chaos` does it at the
+   worst moments. *File → Download DMN*, *Decisions → Import DMN*.
+
+### J23 — The mobile app (docs/changes/0016, 0018)
+
+`designer@demo-bank.test`, *Build → Client app → Mobile app → Download project*. Unzip, `npm install`,
+`EXPO_PUBLIC_PUSH_EMULATOR=http://localhost:9414 npm run web` (or `npm start` and a simulator). Sign in as
+`client@demo-bank.test`, the bell, *Turn on*; run *Demo: document request* for the client: the notification says there is
+something to do, and opens it. `bun e2e:mobile` does all of it.
+
+### J24 — Encryption (docs/architecture/encryption.md)
+
+1. `admin@demo-bank.test`, *Settings → Security → Encryption*: the institution's key, what is sealed, *Rotate the key*.
+2. `bun run --cwd apps/core encryption status`: per column, which version. `… encryption reseal demo-bank`.
+3. `psql postgres://postgres:postgres@localhost:5433/lintelia -c "select title, data from cases limit 3"`: nothing to read.
+4. `curl -X POST localhost:9413/__control/outage -d '{"on":true}' -H 'content-type: application/json'`, `bun run stack:restart
+   api`: nothing opens; switch it off again.
 
 ## 7. Troubleshooting
 

@@ -186,6 +186,24 @@ escalates to `senior_reviewer`.
 their labels and property names, then "Publish & embed": chooses the published workflow and the websites allowed to
 embed it, and copies the script snippet.
 
+### Decisions (DEC)
+
+Decision models (DMN): docs/plans/18, [0015](../changes/0015-decisions.md).
+
+| Id | Flow | Status | Tech |
+| --- | --- | --- | --- |
+| DEC-01 | Model decisions: template, scratch; who reads, edits, publishes, evaluates | works | decision models, `decisions:*` |
+| DEC-02 | Publishing refuses gaps, overlaps, mistakes, clocks and failing examples | works | table analysis, examples |
+| DEC-03 | Versions and the log cannot be altered; restore, retire | works | column grants, checksums |
+| DEC-04 | The institution's systems take decisions; recorded and repeatable | works | `POST /decisions/:key/evaluate`, replay |
+| DEC-05 | Decisions in workflows: branches, errors, version pins, sub-workflows | works | `decision` component, pins |
+| DEC-06 | DMN files in and out | works | DMN XML |
+| DEC-07 | Edit, try, check, submit and approve a model in the back office | works | engine in the browser |
+| DEC-08 | A DMN decision is a node of the workflow: dragged in with its model, made from the node, opened in the modeler; what a case decided, taken again | works | node, step form, modeler overlay, case page |
+| DEC-09 | Two people publish a decision: submit, what changed and what it would have changed, approve, reject, withdraw; nobody their own; the database holds the same rule | works | `decision_reviews`, `decisions:approve`, migration 0028 |
+| DEC-10 | What the law lets decide (ECOA, FCRA, Fla. Stat. 655.0323): prohibited bases, permitted uses written down, adverse action with reasons and its notice | works | `conduct`, `case.adverse_action` |
+| DEC-11 | The modeler: diagram (palette, context pad, connect, undo), tables (hit policy, columns, choices, menus, paste), expressions, XML | works | `decisions/modeler` |
+
 ### Reviewer / KYC analyst (REV)
 
 | Id | Flow | Status | Tech |
@@ -311,6 +329,10 @@ What an institution's clients see and do in the institution's own app, built in 
 | APP-10 | Who may build, publish and preview the app | works | `experience:*`, audited preview as a client |
 | APP-11 | See and navigate everything built on one map: layout, pages, journeys with their screens and what happens in between, workflows, functions, forms, events; follow links, personas, layers, open each editor and come back | works | `GET /experience-map`, React Flow canvas, client-app runtime frames ([0009](../changes/0009-experience-map.md)) |
 | APP-12 | UI building blocks: journeys that open as a dialog, a sheet or full screen (floating button, quick action, deep link); a QR / barcode scanner that reads payment codes; screens that continue by themselves after a countdown; signatures, one-time codes, sliders, calculated and conditional fields, format rules; branding (presets, accent, fonts, button shapes, light/dark, colours from the logo, readability) and region | works | `client.screen` field types and `autoSubmit`, journey `presentation`, `fab` / `qr-code` widgets, theme and region ([0011](../changes/0011-ui-building-blocks.md)) |
+| APP-13 | Export the published app as a React Native project (zip): who may, identifiers, same version same bytes | works | code generation, docs/plans/19 |
+| APP-14 | The exported project compiles for iOS and Android, starts (`expo start`) and works against the platform (last stage of `bun e2e`) | works (JavaScript; native compilation needs the vendors' tools) | Expo, Metro, Hermes |
+| APP-15 | Forms the institution sends are filled natively in the app, with files; the API refuses what the form does not accept | works | `FormRequest.tsx`, `form-answers.ts` |
+| APP-16 | Notifications on the phone: offered, registered, private, open what they are about, stop when signing out or uninstalling | works (Apple and Google emulated) | `client_devices`, Restate `push` |
 
 ## The institution's own back office (BOA)
 
@@ -386,6 +408,15 @@ to cases in their scope (or that they started), their own topics and their roles
 of a client only to that client; no credentials, no stream (`401`); a ticket opens one stream once; signing out ends
 open streams (`revoked`).
 
+## Encryption (ENC)
+
+| Id | Flow | Status | Built on |
+| --- | --- | --- | --- |
+| ENC-01 | Everything is encrypted before it is stored: database, files, workflow journal, Redis; found by words; errors and headers say nothing | works | `sealedJson`, key ring, journal serde |
+| ENC-02 | Each institution its own key: nothing of one opens for another; altered data refused; the key destroyed when it leaves | works | AWS KMS, encryption context |
+| ENC-03 | Keys rotated, data sealed again, trail and search intact | works | `POST /security/encryption/rotate`, `bun run encryption reseal` |
+| ENC-04 | The key service down: what is in memory goes on, nothing is written or shown plain, cases go on when it is back | works | key ring |
+
 ## Cross-cutting (X)
 
 | Id | Flow | Status | Tech |
@@ -397,6 +428,7 @@ open streams (`revoked`).
 | X-05 | Durable workflow identity (no tokens in the journal, survives initiator changes) | works | execution principal |
 | X-06 | The Restate ingress is not a way around authorization | works | `ingressPrivate` handlers, guarded public handlers |
 | X-07 | Signed outbound webhooks | works | Standard Webhooks |
+| X-10 | The worker is killed in the middle of cases that take decisions: nothing decided twice, differently or not at all | works | Restate journal, decision log, fault points |
 | WH-01 | Webhook retries, delivery log, resend, secret rotation, disabling on 410 | works | Restate dispatcher, outbox, webhook-receiver fake |
 | WH-02 | The bank's system starts a workflow with an event and hears back by webhook | works | API clients, `startOn: api:*`, `case.decided` |
 
@@ -419,3 +451,6 @@ scenarios"). Workflow definitions live in `apps/e2e/fixtures/workflows` and use 
 | SCN-10 | Loan pre-approval from a form embedded on the bank's website: automatic pre-approval of small affordable loans, reviewer approval of mid-size loans, four-eyes above 50,000, automatic decline when unaffordable; applicants follow in the portal (UI) | DES-01/02/03/05, CLI-03/07, REV-01/02, SUP-01 |
 | SCN-11 | Suspicious activity: an RM flags a client → L1 triage (false positive / escalate) → investigation with a request to the client → MLRO decision (SAR / exit / no action), without tipping off the client (UI) | RM-03, REV-02/03, CMP-04, CLI-05, AUD-01 |
 | SCN-12 | Dealer finance (indirect auto lending): a dealer applies and submits deals with stipulations; AI reads them, the numbers and flags are computed, the deal is logged (Google Sheets); underwriting asks the dealer for more as often as needed, then decides; buyer and dealer sign (Documenso); the funding package is audited; the dealer is paid (QuickBooks, through a function of HTTP steps); the loan is boarded in LoanPro; the buyer becomes a client, pays from their app; LoanPro servicing events reach them; the title arrives by signal (API and UI) | AUT-01…07, APP-01/04, REV-02/03, SUP-01, CLI-05/06 |
+| SCN-13 | Personal loan decided by tables (Regulation B, Florida rate limits): score bands, pricing grid, affordability, principal reasons, delegated authorities; the terms confirmed after the review by the rules the case started with; 30 vectors, three versions of the policy | DEC-04/05, REV-02, SUP-01, X-10 |
+| SCN-14 | Customer risk rating: points, legal overrides, due diligence, documents, next review; rated again when the file is complete; 30 vectors, three versions | DEC-04/05, CMP-01, X-10 |
+| SCN-15 | Card dispute (Regulations E and Z): time limits, the client's liability, provisional credit, deadlines, routing; settled by the same rules; 30 vectors, three versions | DEC-04/05, REV-02, X-10 |
