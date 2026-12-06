@@ -11,8 +11,7 @@
     ]
   },
   "include": [
-    "."
-, "../../apps/core/src/utils/dmn.ts"  ],
+    "."  ],
   "exclude": [
     "node_modules",
     "dist"

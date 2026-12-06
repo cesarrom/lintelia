@@ -19,6 +19,8 @@
     "e2e": "bun scripts/e2e.ts",
     "e2e:watch": "bun scripts/e2e.ts --headed",
     "e2e:headless": "bun scripts/e2e.ts --headless",
+    "e2e:chaos": "E2E_CHAOS=1 bun scripts/e2e.ts --headless",
+    "e2e:mobile": "E2E_MOBILE=1 bun scripts/e2e.ts --headless",
     "e2e:status": "bun run --cwd apps/e2e flow-status",
     "redis:start": "bun run --cwd apps/core redis:start",
     "demo:site": "bun run --cwd apps/core demo:site",
@@ -37,6 +39,7 @@
     "connectors:register": "bun run --cwd apps/core connectors:register",
     "db:migrate": "bun run --cwd apps/core db:migrate",
     "demo:files": "bun run --cwd apps/core demo:files",
+    "demo:decisions": "bun run --cwd apps/core demo:decisions",
     "demo:auto-finance": "bun run --cwd apps/core demo:auto-finance"
   },
   "devDependencies": {

@@ -1,0 +1,12 @@
+export * from './feel';
+export * from './model/schema';
+export { ANY, BASIC_TYPES, coerceInput, conform, TypeRegistry, type ResolvedType } from './model/types';
+export { compileModel, type CompiledModel, type CompiledTable } from './model/compile';
+export { DecisionError, evaluateModel, findDecision, requiredInputs, topDecisions, type DecisionTrace, type Evaluation, type TableTrace } from './model/evaluate';
+export { analyzeModel, analyzeTable, type Gap, type ModelAnalysis, type Overlap, type TableAnalysis } from './analysis/analyze';
+export { checkModel, runTests, type ModelCheck, type TestResult } from './model/check';
+export { CONDUCT_CODES, conductProblems } from './model/conduct';
+export { diffModels, type ModelChange } from './model/diff';
+export { graphOf, NODE_SIZE, type GraphEdge, type GraphNode, type GraphNodeKind, type ModelGraph } from './model/graph';
+export { exportDmn, importDmn } from './xml/dmn';
+export { ENGINE_VERSION } from './version';

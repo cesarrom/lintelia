@@ -1,0 +1,9 @@
+{
+  "name": "@fake/kms",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Local AWS Key Management Service: the JSON API of KMS, keys in .data/fake-services/kms.",
+  "scripts": { "dev": "bun --watch src/index.ts", "start": "bun src/index.ts" },
+  "dependencies": { "@repo/fake-kit": "*", "hono": "^4.7.8" }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "@repo/dmn",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "DMN engine: FEEL (lexer, parser, evaluator), decision tables, decision requirements graph, gap/overlap analysis, DMN XML. Pure and deterministic: no I/O, no clock, no randomness (docs/plans/18).",
+  "exports": {
+    ".": "./src/index.ts",
+    "./feel": "./src/feel/index.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "check-types": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "decimal.js": "10.6.0",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "dmn-moddle": "12.2.1",
+    "feelin": "8.2.0",
+    "typescript": "5.8.2"
+  }
+}

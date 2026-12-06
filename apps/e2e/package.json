@@ -8,6 +8,8 @@
     "test:api": "playwright test --project=api",
     "test:ui": "playwright test --project=ui",
     "test:flow": "playwright test --grep",
+    "test:chaos": "E2E_CHAOS=1 playwright test",
+    "test:mobile": "E2E_MOBILE=1 playwright test",
     "test:watch": "E2E_VISUAL=1 playwright test",
     "test:headless": "E2E_VISUAL=0 playwright test",
     "report": "playwright show-report",
@@ -17,6 +19,7 @@
   },
   "devDependencies": {
     "@playwright/test": "1.58.2",
+    "fflate": "0.8.3",
     "@types/node": "^22.15.3",
     "pdf-lib": "^1.17.1",
     "postgres": "^3.4.5",

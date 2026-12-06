@@ -115,6 +115,14 @@
     "connector-loanpro": {
       "port": 4108,
       "url": "http://localhost:4108"
+    },
+    "kms": {
+      "port": 9413,
+      "url": "http://localhost:9413"
+    },
+    "expo-push": {
+      "port": 9414,
+      "url": "http://localhost:9414"
     }
   }
 }

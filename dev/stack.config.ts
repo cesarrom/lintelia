@@ -51,8 +51,13 @@ const full: StackEntry['profiles'] = ['full', 'e2e'];
 
 export const stack: StackEntry[] = [
   {
+    name: 'kms', kind: 'service', description: 'AWS KMS fake (the keys institutions\' data is encrypted with)',
+    cwd: 'fake-services/kms', command: ['bun', 'src/index.ts'],
+    check: { type: 'http', url: `${p.kms.url}/__health` }, profiles: all, url: p.kms.url, label: 'Key management (fake)',
+  },
+  {
     name: 'postgres', kind: 'service', description: 'embedded Postgres 17 (creates, migrates and seeds on first run)',
-    cwd: 'apps/core', command: ['bun', './scripts/db.ts', 'start'],
+    cwd: 'apps/core', command: ['bun', './scripts/db.ts', 'start'], dependsOn: ['kms'],
     check: { type: 'log', pattern: /ready: /, port: p.postgres.port }, profiles: all, timeout: 180,
   },
   {
@@ -116,6 +121,11 @@ export const stack: StackEntry[] = [
     check: { type: 'http', url: `${p.screening.url}/__health` }, profiles: full, url: p.screening.url, label: 'Screening (fake)',
   },
   {
+    name: 'expo-push', kind: 'service', description: 'Expo push service fake (notifications to the mobile apps, phones emulated)',
+    cwd: 'fake-services/expo-push', command: ['bun', 'src/index.ts'],
+    check: { type: 'http', url: `${p['expo-push'].url}/__health` }, profiles: full, url: p['expo-push'].url, label: 'Push (fake)',
+  },
+  {
     name: 'llm', kind: 'service', description: 'language model fake (OpenAI-compatible; deterministic extraction)',
     cwd: 'fake-services/llm', command: ['bun', 'src/index.ts'],
     check: { type: 'http', url: `${p.llm.url}/__health` }, profiles: full, url: p.llm.url, label: 'Language model (fake)',
@@ -140,8 +150,12 @@ export const stack: StackEntry[] = [
     cwd: 'apps/core', command: ['bun', './scripts/db.ts', 'migrate'], dependsOn: ['postgres'], profiles: all,
   },
   {
+    name: 'seal', kind: 'task', description: 'data of institutions sealed with their keys (an installation of before encryption; otherwise nothing to do)',
+    cwd: 'apps/core', command: ['bun', './scripts/encryption.ts', 'seal'], dependsOn: ['migrate', 'kms'], profiles: all,
+  },
+  {
     name: 'seed', kind: 'task', description: 'development data (idempotent)',
-    cwd: 'apps/core', command: ['bun', './scripts/db.ts', 'seed'], dependsOn: ['migrate'], profiles: all,
+    cwd: 'apps/core', command: ['bun', './scripts/db.ts', 'seed'], dependsOn: ['seal'], profiles: all,
   },
   {
     name: 'package', kind: 'service', description: 'shared package @repo/lintelia (build + watch)',
@@ -151,6 +165,8 @@ export const stack: StackEntry[] = [
   {
     name: 'api', kind: 'service', description: 'API (NestJS on Hono, Bun, watch mode); registers with Restate',
     cwd: 'apps/core', command: ['bun', '--watch', './src/main.ts'],
+    // Where the e2e suite arms the points at which it kills the worker (apps/core/src/engine/faults.ts).
+    env: { FAULT_DIR: join(import.meta.dir, '../.data/faults') },
     dependsOn: ['seed', 'redis', 'restate', 'mailbox', 'package', 'scanner', 'sanitizer', 'workos'],
     check: { type: 'http', url: `${p.api.url}/health` }, profiles: all, url: p.api.url, timeout: 120,
   },
@@ -177,6 +193,10 @@ export const stack: StackEntry[] = [
     name: 'demo-auto-finance', kind: 'task', description: 'Demo Auto Finance: connections to the fakes + the dealer & borrower portal (docs/plans/12)',
     cwd: 'apps/core', command: ['bun', './scripts/demo-auto-finance.ts'],
     dependsOn: ['api', 'register-connectors', 'llm', 'loanpro', 'documenso', 'sheets', 'quickbooks'], profiles: full,
+  },
+  {
+    name: 'demo-decisions', kind: 'task', description: "Demo Bank's decision flows: underwriting, customer risk, card disputes (docs/plans/18)",
+    cwd: 'apps/core', command: ['bun', './scripts/demo-decisions.ts'], dependsOn: ['api'], profiles: all,
   },
   {
     name: 'demo-site', kind: 'service', description: "Demo Bank's public website: the loan form and the banking app embedded",

@@ -1,0 +1,9 @@
+{
+  "name": "@fake/expo-push",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Local Expo push service: send and receipts, with an emulator of phones for the web build of the apps.",
+  "scripts": { "dev": "bun --watch src/index.ts", "start": "bun src/index.ts" },
+  "dependencies": { "@repo/fake-kit": "*", "hono": "^4.7.8" }
+}
