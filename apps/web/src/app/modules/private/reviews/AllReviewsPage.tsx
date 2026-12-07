@@ -1,34 +1,29 @@
-import { Metadata } from 'next';
-import { getReviews } from '../../(actions)/actions';
+import { Link, useSearchParams } from 'react-router';
 import ReviewsTable from './components/reviews-table';
 import ReviewsFilter from './components/reviews-filter';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useReviewsGetReviewsQuery } from '@/lib/services/reviews.hook';
 
-export const metadata: Metadata = {
-  title: 'Reviews',
-  description: 'Manage and process review requests',
-};
+export default function ReviewsPage() {
+  const [searchParams] = useSearchParams();
 
-export default async function ReviewsPage({
-  searchParams,
-}: {
-  searchParams?: {
-    status?: string;
-    assignedTo?: string;
-    fromDate?: string;
-    toDate?: string;
-    view?: string;
+  const { data: reviews = [] } = useReviewsGetReviewsQuery({
+    status: searchParams.get('status') ?? undefined,
+    assignedTo: searchParams.get('assignedTo') ?? undefined,
+    fromDate: searchParams.get('fromDate') ?? undefined,
+    toDate: searchParams.get('toDate') ?? undefined,
+  });
+  const activeView = searchParams.get('view') || 'all';
+
+  // Link to a tab: sets the view (and status), and keeps the other filters.
+  const tabHref = (view: string, status?: string) => {
+    const params = new URLSearchParams({ view });
+    if (status) params.set('status', status);
+    searchParams.forEach((value, key) => {
+      if (key !== 'view' && key !== 'status') params.set(key, value);
+    });
+    return `/app/reviews?${params.toString()}`;
   };
-}) {
-  const filter = searchParams ? {
-    status: searchParams.status as any,
-    assignedTo: searchParams.assignedTo,
-    fromDate: searchParams.fromDate ? new Date(searchParams.fromDate) : undefined,
-    toDate: searchParams.toDate ? new Date(searchParams.toDate) : undefined,
-  } : undefined;
-
-  const reviews = await getReviews(filter);
-  const activeView = searchParams?.view || 'all';
 
   return (
     <div className="container mx-auto py-10">
@@ -39,44 +34,20 @@ export default async function ReviewsPage({
         </p>
       </div>
 
-      <Tabs defaultValue={activeView} className="space-y-4">
+      <Tabs value={activeView} className="space-y-4">
         <div className="flex justify-between items-center">
           <TabsList>
             <TabsTrigger value="all" asChild>
-              <a href={`/reviews?view=all${searchParams ? `&${new URLSearchParams({
-                ...Object.fromEntries(
-                  Object.entries(searchParams).filter(([key]) => key !== 'view' && key !== 'status')
-                )
-              }).toString()}` : ''}`}>
-                All Reviews
-              </a>
+              <Link to={tabHref('all')}>All Reviews</Link>
             </TabsTrigger>
             <TabsTrigger value="pending" asChild>
-              <a href={`/reviews?view=pending&status=pending${searchParams ? `&${new URLSearchParams({
-                ...Object.fromEntries(
-                  Object.entries(searchParams).filter(([key]) => key !== 'view' && key !== 'status')
-                )
-              }).toString()}` : ''}`}>
-                Pending
-              </a>
+              <Link to={tabHref('pending', 'pending')}>Pending</Link>
             </TabsTrigger>
             <TabsTrigger value="in_progress" asChild>
-              <a href={`/reviews?view=in_progress&status=in_progress${searchParams ? `&${new URLSearchParams({
-                ...Object.fromEntries(
-                  Object.entries(searchParams).filter(([key]) => key !== 'view' && key !== 'status')
-                )
-              }).toString()}` : ''}`}>
-                In Progress
-              </a>
+              <Link to={tabHref('in_progress', 'in_progress')}>In Progress</Link>
             </TabsTrigger>
             <TabsTrigger value="completed" asChild>
-              <a href={`/reviews?view=completed&status=approved,rejected,additional_data_requested${searchParams ? `&${new URLSearchParams({
-                ...Object.fromEntries(
-                  Object.entries(searchParams).filter(([key]) => key !== 'view' && key !== 'status')
-                )
-              }).toString()}` : ''}`}>
-                Completed
-              </a>
+              <Link to={tabHref('completed', 'approved,rejected,additional_data_requested')}>Completed</Link>
             </TabsTrigger>
           </TabsList>
         </div>

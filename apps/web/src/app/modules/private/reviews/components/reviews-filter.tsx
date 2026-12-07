@@ -1,7 +1,5 @@
-'use client';
-
 import { useState, useEffect } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useNavigate, useSearchParams } from 'react-router';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -14,8 +12,8 @@ import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 
 export default function ReviewsFilter() {
-  const router = useRouter();
-  const searchParams = useSearchParams();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   
   const [assignedTo, setAssignedTo] = useState(searchParams.get('assignedTo') || '');
   const [fromDate, setFromDate] = useState<Date | undefined>(
@@ -44,11 +42,11 @@ export default function ReviewsFilter() {
     if (fromDate) params.set('fromDate', fromDate.toISOString().split('T')[0]);
     if (toDate) params.set('toDate', toDate.toISOString().split('T')[0]);
     
-    router.push(`/reviews?${params.toString()}`);
+    navigate(`/app/reviews?${params.toString()}`);
   };
 
   const clearFilters = () => {
-    router.push(`/reviews?view=${view}`);
+    navigate(`/app/reviews?view=${view}`);
   };
 
   const hasActiveFilters = assignedTo || fromDate || toDate || (status && view !== 'pending' && view !== 'in_progress' && view !== 'completed');

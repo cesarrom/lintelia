@@ -1,7 +1,4 @@
-'use client';
-
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -19,17 +16,18 @@ import {
   Calendar,
 } from 'lucide-react';
 import { format } from 'date-fns';
-import { 
-  approveReview, 
-  rejectReview, 
-  assignReview,
-  requestAdditionalData
-} from '../../../(actions)/actions';
-import type { Review } from '@/lib/entities';
 import { useAuth } from '@/lib/auth/AuthContext';
+import { useQueryClient } from '@tanstack/react-query';
+import {
+  useReviewsApproveReviewMutation,
+  useReviewsAssignReviewMutation,
+  useReviewsRejectReviewMutation,
+  useReviewsRequestAdditionalDataMutation,
+} from '@/lib/services/reviews.hook';
+import type { ReviewRecord } from '@repo/lintelia/schemas';
 
 interface ViewReviewDialogProps {
-  review: Review | null;
+  review: ReviewRecord | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
@@ -39,7 +37,12 @@ export default function ViewReviewDialog({
   open, 
   onOpenChange 
 }: ViewReviewDialogProps) {
-  const router = useRouter();
+  const queryClient = useQueryClient();
+  const { mutateAsync: assignReview } = useReviewsAssignReviewMutation();
+  const { mutateAsync: approveReview } = useReviewsApproveReviewMutation();
+  const { mutateAsync: rejectReview } = useReviewsRejectReviewMutation();
+  const { mutateAsync: requestAdditionalData } = useReviewsRequestAdditionalDataMutation();
+  const refresh = () => queryClient.invalidateQueries({ queryKey: ['reviews'] });
   const { user } = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [comments, setComments] = useState('');
@@ -52,12 +55,12 @@ export default function ViewReviewDialog({
   if (!review) return null;
   
   const handleAssign = async () => {
-    if (!user?.email) return;
+    if (!user?.userId) return;
     
     try {
       setIsSubmitting(true);
-      await assignReview(review.id, user.email);
-      router.refresh();
+      await assignReview({ id: review.id, assigneeId: user.userId });
+      await refresh();
       onOpenChange(false);
     } catch (error) {
       console.error('Failed to assign review:', error);
@@ -79,12 +82,12 @@ export default function ViewReviewDialog({
         comments: itemComments[item.answer_id] || undefined
       }));
       
-      await approveReview(review.id, {
-        comments,
-        reviewItems: updatedItems
+      await approveReview({
+        id: review.id,
+        data: { comments, reviewItems: updatedItems },
       });
       
-      router.refresh();
+      await refresh();
       onOpenChange(false);
     } catch (error) {
       console.error('Failed to approve review:', error);
@@ -116,14 +119,12 @@ export default function ViewReviewDialog({
           }))
         : undefined;
       
-      await rejectReview(review.id, {
-        rejectionReason,
-        comments,
-        reviewItems: updatedItems,
-        evidence
+      await rejectReview({
+        id: review.id,
+        data: { rejectionReason, comments, reviewItems: updatedItems, evidence },
       });
       
-      router.refresh();
+      await refresh();
       onOpenChange(false);
     } catch (error) {
       console.error('Failed to reject review:', error);
@@ -137,11 +138,11 @@ export default function ViewReviewDialog({
     
     try {
       setIsSubmitting(true);
-      await requestAdditionalData(review.id, {
-        additionalDataRequest,
-        comments
+      await requestAdditionalData({
+        id: review.id,
+        data: { additionalDataRequest, comments },
       });
-      router.refresh();
+      await refresh();
       onOpenChange(false);
     } catch (error) {
       console.error('Failed to request additional data:', error);
@@ -174,10 +175,10 @@ export default function ViewReviewDialog({
     }
   };
   
-  const canAssign = review.status === 'pending' && user?.email;
-  const canApprove = review.status === 'in_progress' && review.assignedTo === user?.email;
-  const canReject = review.status === 'in_progress' && review.assignedTo === user?.email;
-  const canRequestData = review.status === 'in_progress' && review.assignedTo === user?.email;
+  const canAssign = review.status === 'pending' && user?.userId;
+  const canApprove = review.status === 'in_progress' && review.assignedTo === user?.userId;
+  const canReject = review.status === 'in_progress' && review.assignedTo === user?.userId;
+  const canRequestData = review.status === 'in_progress' && review.assignedTo === user?.userId;
   
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

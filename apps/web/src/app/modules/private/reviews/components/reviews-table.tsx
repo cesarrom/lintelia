@@ -1,7 +1,5 @@
-'use client';
-
 import { useState } from 'react';
-import type { Review } from '@/lib/entities';
+import type { ReviewRecord } from '@repo/lintelia/schemas';
 import { 
   Table, 
   TableHeader, 
@@ -22,31 +20,32 @@ import {
   Calendar
 } from 'lucide-react';
 import { format } from 'date-fns';
-import { useRouter } from 'next/navigation';
-import { assignReview } from '../../../(actions)/actions';
+import { useQueryClient } from '@tanstack/react-query';
+import { useReviewsAssignReviewMutation } from '@/lib/services/reviews.hook';
 import { useAuth } from '@/lib/auth/AuthContext';
 import ViewReviewDialog from './view-review-dialog';
 
 interface ReviewsTableProps {
-  reviews: Review[];
+  reviews: ReviewRecord[];
 }
 
 export default function ReviewsTable({ reviews }: ReviewsTableProps) {
-  const router = useRouter();
+  const queryClient = useQueryClient();
+  const { mutateAsync: assignReview } = useReviewsAssignReviewMutation();
   const { user } = useAuth();
-  const [selectedReview, setSelectedReview] = useState<Review | null>(null);
+  const [selectedReview, setSelectedReview] = useState<ReviewRecord | null>(null);
   const [isViewDialogOpen, setIsViewDialogOpen] = useState(false);
 
   const handleAssign = async (id: string) => {
     if (!user?.userId) return;
     
     if (confirm('Are you sure you want to assign this review to yourself?')) {
-      await assignReview(id, user.userId);
-      router.refresh();
+      await assignReview({ id, assigneeId: user.userId });
+      await queryClient.invalidateQueries({ queryKey: ['reviews'] });
     }
   };
 
-  const handleView = (review: Review) => {
+  const handleView = (review: ReviewRecord) => {
     setSelectedReview(review);
     setIsViewDialogOpen(true);
   };
@@ -58,11 +57,11 @@ export default function ReviewsTable({ reviews }: ReviewsTableProps) {
       case 'in_progress':
         return <Badge variant="secondary" className="flex items-center gap-1"><AlertCircle className="h-3 w-3" /> In Progress</Badge>;
       case 'approved':
-        return <Badge variant="success" className="bg-green-500 hover:bg-green-600 flex items-center gap-1"><CheckCircle2 className="h-3 w-3" /> Approved</Badge>;
+        return <Badge className="bg-green-500 hover:bg-green-600 flex items-center gap-1"><CheckCircle2 className="h-3 w-3" /> Approved</Badge>;
       case 'rejected':
         return <Badge variant="destructive" className="flex items-center gap-1"><XCircle className="h-3 w-3" /> Rejected</Badge>;
       case 'additional_data_requested':
-        return <Badge variant="warning" className="bg-yellow-500 hover:bg-yellow-600 flex items-center gap-1"><AlertCircle className="h-3 w-3" /> Data Requested</Badge>;
+        return <Badge className="bg-yellow-500 hover:bg-yellow-600 flex items-center gap-1"><AlertCircle className="h-3 w-3" /> Data Requested</Badge>;
       default:
         return <Badge variant="outline">{status}</Badge>;
     }

@@ -1,7 +1,5 @@
-'use client';
-
-import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import { useNavigate } from 'react-router';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -16,41 +14,23 @@ import {
 import { format } from 'date-fns';
 import { useAuth } from '@/lib/auth/AuthContext';
 import ViewReviewDialog from './components/view-review-dialog';
-import type { Review } from '@/lib/entities';
-import { getAssignedReviews } from '../../(actions)/actions';
+import type { ReviewRecord } from '@repo/lintelia/schemas';
+import { useReviewsGetAssignedReviewsQuery } from '@/lib/services/reviews.hook';
 
 export default function MyReviewsPage() {
-  const router = useRouter();
+  const navigate = useNavigate();
   const { user } = useAuth();
-  const [reviews, setReviews] = useState<Review[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [selectedReview, setSelectedReview] = useState<Review | null>(null);
+  const { data: reviews = [], isLoading: loading } = useReviewsGetAssignedReviewsQuery({ userId: user?.userId ?? '' });
+  const [selectedReview, setSelectedReview] = useState<ReviewRecord | null>(null);
   const [isViewDialogOpen, setIsViewDialogOpen] = useState(false);
 
-  useEffect(() => {
-    const fetchReviews = async () => {
-      if (!user?.userId) return;
-      
-      try {
-        const assignedReviews = await getAssignedReviews(user.userId);
-        setReviews(assignedReviews);
-      } catch (error) {
-        console.error('Failed to fetch assigned reviews:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchReviews();
-  }, [user]);
-
-  const handleView = (review: Review) => {
+  const handleView = (review: ReviewRecord) => {
     setSelectedReview(review);
     setIsViewDialogOpen(true);
   };
 
   const handleViewDetails = (id: string) => {
-    router.push(`/reviews/${id}`);
+    navigate(`/app/reviews/${id}`);
   };
 
   const getStatusBadge = (status: string) => {
@@ -136,7 +116,7 @@ export default function MyReviewsPage() {
         <Card>
           <CardContent className="py-8 text-center">
             <p className="text-muted-foreground mb-4">You don't have any reviews assigned to you.</p>
-            <Button onClick={() => router.push('/reviews')}>
+            <Button onClick={() => navigate('/app/reviews')}>
               View All Reviews
             </Button>
           </CardContent>

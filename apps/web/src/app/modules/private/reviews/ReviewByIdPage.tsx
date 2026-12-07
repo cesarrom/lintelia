@@ -1,31 +1,25 @@
-import { Metadata } from 'next';
-import { notFound } from 'next/navigation';
-import { getReview } from '../../../(actions)/actions';
+import { Link, Navigate, useParams } from 'react-router';
 import ReviewDetail from './components/review-detail';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft } from 'lucide-react';
-import Link from 'next/link';
+import { useReviewsGetReviewQuery } from '@/lib/services/reviews.hook';
 
-export const metadata: Metadata = {
-  title: 'Review Details',
-  description: 'View and manage review details',
-};
+export default function ReviewDetailPage() {
+  const { id = '' } = useParams<{ id: string }>();
+  const { data: review, isLoading } = useReviewsGetReviewQuery({ id });
 
-export default async function ReviewDetailPage({
-  params,
-}: {
-  params: { id: string };
-}) {
-  const review = await getReview(params.id);
-  
+  if (isLoading) {
+    return <div className="container mx-auto py-10">Loading...</div>;
+  }
+
   if (!review) {
-    notFound();
+    return <Navigate to="/not-found" replace />;
   }
 
   return (
     <div className="container mx-auto py-10">
       <div className="mb-8">
-        <Link href="/reviews">
+        <Link to="/app/reviews">
           <Button variant="ghost" size="sm" className="mb-4">
             <ArrowLeft className="mr-2 h-4 w-4" />
             Back to Reviews
@@ -42,4 +36,4 @@ export default async function ReviewDetailPage({
       <ReviewDetail review={review} />
     </div>
   );
-} 
+}

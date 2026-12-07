@@ -1,8 +1,4 @@
-'use client';
-
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import type { Review } from '@/lib/entities';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -18,24 +14,30 @@ import {
   User, 
   Calendar,
   FileText,
-  Upload,
-  ArrowLeft
+  Upload
 } from 'lucide-react';
 import { format } from 'date-fns';
-import { 
-  approveReview, 
-  rejectReview, 
-  requestAdditionalData, 
-  assignReview 
-} from '../../../../(actions)/actions';
 import { useAuth } from '@/lib/auth/AuthContext';
+import { useQueryClient } from '@tanstack/react-query';
+import {
+  useReviewsApproveReviewMutation,
+  useReviewsAssignReviewMutation,
+  useReviewsRejectReviewMutation,
+  useReviewsRequestAdditionalDataMutation,
+} from '@/lib/services/reviews.hook';
+import type { ReviewRecord } from '@repo/lintelia/schemas';
 
 interface ReviewDetailProps {
-  review: Review;
+  review: ReviewRecord;
 }
 
 export default function ReviewDetail({ review }: ReviewDetailProps) {
-  const router = useRouter();
+  const queryClient = useQueryClient();
+  const { mutateAsync: assignReview } = useReviewsAssignReviewMutation();
+  const { mutateAsync: approveReview } = useReviewsApproveReviewMutation();
+  const { mutateAsync: rejectReview } = useReviewsRejectReviewMutation();
+  const { mutateAsync: requestAdditionalData } = useReviewsRequestAdditionalDataMutation();
+  const refresh = () => queryClient.invalidateQueries({ queryKey: ['reviews'] });
   const { user } = useAuth();
   const [comments, setComments] = useState('');
   const [rejectionReason, setRejectionReason] = useState('');
@@ -45,12 +47,12 @@ export default function ReviewDetail({ review }: ReviewDetailProps) {
   const [itemComments, setItemComments] = useState<Record<string, string>>({});
 
   const handleAssign = async () => {
-    if (!user?.email) return;
+    if (!user?.userId) return;
     
     try {
       setIsSubmitting(true);
-      await assignReview(review.id, user.email);
-      router.refresh();
+      await assignReview({ id: review.id, assigneeId: user.userId });
+      await refresh();
     } catch (error) {
       console.error('Failed to assign review:', error);
     } finally {
@@ -69,11 +71,11 @@ export default function ReviewDetail({ review }: ReviewDetailProps) {
         comments: itemComments[item.answer_id] || undefined
       }));
       
-      await approveReview(review.id, {
-        comments,
-        reviewItems: updatedItems
+      await approveReview({
+        id: review.id,
+        data: { comments, reviewItems: updatedItems },
       });
-      router.refresh();
+      await refresh();
     } catch (error) {
       console.error('Failed to approve review:', error);
     } finally {
@@ -94,12 +96,11 @@ export default function ReviewDetail({ review }: ReviewDetailProps) {
         comments: itemComments[item.answer_id] || undefined
       }));
       
-      await rejectReview(review.id, {
-        rejectionReason,
-        comments,
-        reviewItems: updatedItems
+      await rejectReview({
+        id: review.id,
+        data: { rejectionReason, comments, reviewItems: updatedItems },
       });
-      router.refresh();
+      await refresh();
     } catch (error) {
       console.error('Failed to reject review:', error);
     } finally {
@@ -112,11 +113,11 @@ export default function ReviewDetail({ review }: ReviewDetailProps) {
     
     try {
       setIsSubmitting(true);
-      await requestAdditionalData(review.id, {
-        additionalDataRequest,
-        comments
+      await requestAdditionalData({
+        id: review.id,
+        data: { additionalDataRequest, comments },
       });
-      router.refresh();
+      await refresh();
     } catch (error) {
       console.error('Failed to request additional data:', error);
     } finally {
@@ -150,7 +151,7 @@ export default function ReviewDetail({ review }: ReviewDetailProps) {
 
   const canTakeAction = 
     (review.status === 'pending' || review.status === 'in_progress') && 
-    (review.assignedTo === user?.email);
+    (review.assignedTo === user?.userId);
 
   return (
     <div className="space-y-6">
@@ -160,7 +161,7 @@ export default function ReviewDetail({ review }: ReviewDetailProps) {
             Status
             <span className="ml-2">{getStatusBadge(review.status)}</span>
           </CardTitle>
-          {review.status === 'pending' && !review.assignedTo && user?.email && (
+          {review.status === 'pending' && !review.assignedTo && user?.userId && (
             <Button 
               onClick={handleAssign}
               disabled={isSubmitting}
