@@ -1,4 +1,4 @@
-import { NodeData } from "@/app/(modules)/(private)/(workflows)/(components)/yaml/types";
+import type { NodeData } from "@repo/lintelia/schemas";
 import { type ClassValue, clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
 

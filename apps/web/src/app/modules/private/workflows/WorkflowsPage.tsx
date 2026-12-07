@@ -179,7 +179,7 @@ export default function WorkflowsPage() {
 
       <TemplateGallery open={galleryOpen} onOpenChange={setGalleryOpen} />
       {running && (
-        <RunWorkflowDialog open onOpenChange={(open) => !open && setRunning(null)} workflowId={running.id} yaml={running.yaml} onRun={onStart} />
+        <RunWorkflowDialog open onOpenChange={(open) => !open && setRunning(null)} yaml={running.yaml} onRun={onStart} />
       )}
     </PageContainer>
   );

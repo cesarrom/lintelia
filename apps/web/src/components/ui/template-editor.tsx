@@ -173,8 +173,11 @@ export function TemplateEditor({
             const event = node.data.events.find(e => e.name === eventName);
             if (event) {
               const output = event.outputs.find(o => o.name === outputName);
-              if (output && typeof output.type === 'object' && 'properties' in output.type) {
-                const properties = output.type.properties as Record<string, { type: string }>;
+              // The port schema types `type` as a plain value-type string, but object types
+              // (with `properties`) can still come through in node definitions, so inspect it as unknown.
+              const outputType: unknown = output?.type;
+              if (outputType && typeof outputType === 'object' && 'properties' in outputType) {
+                const properties = outputType.properties as Record<string, { type: string }>;
                 Object.entries(properties).forEach(([prop, propType]) => {
                   suggestions.push({
                     label: prop,
@@ -216,7 +219,7 @@ export function TemplateEditor({
     });
 
     // Listen for content changes to trigger suggestions
-    editor.onDidChangeModelContent((e: any) => {
+    editor.onDidChangeModelContent(() => {
       const model = editor.getModel();
       if (!model) return;
       

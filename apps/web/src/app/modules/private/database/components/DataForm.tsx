@@ -1,13 +1,13 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { VariableInput } from '@/components/ui/variable-input';
-import { type TableColumn } from '@/lib/services/database.service';
+import type { ColumnDefinition } from '@repo/lintelia/schemas';
 
 interface DataFormProps {
   operation: 'insert' | 'update';
   tableMetadata: {
     name: string;
-    columns: TableColumn[];
+    columns: ColumnDefinition[];
   };
   data: Record<string, any>;
   onChange: (data: Record<string, any>) => void;

@@ -17,7 +17,6 @@ import { WorkflowInputYaml } from '@repo/lintelia/schemas';
 interface RunWorkflowDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  workflowId: string;
   yaml: string;
   onRun: (inputs: Record<string, unknown>) => Promise<void>;
 }
@@ -25,7 +24,6 @@ interface RunWorkflowDialogProps {
 export function RunWorkflowDialog({
   open,
   onOpenChange,
-  workflowId,
   yaml,
   onRun,
 }: RunWorkflowDialogProps) {

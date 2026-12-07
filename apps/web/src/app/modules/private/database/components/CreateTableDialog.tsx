@@ -1,14 +1,7 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import {
-  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogClose
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Switch } from '@/components/ui/switch';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Dialog, DialogContent, DialogFooter, DialogClose } from '@/components/ui/dialog';
 import { ColumnDefinition, GetTablesResponse } from '@repo/lintelia/schemas';
-import { PlusCircle, Trash2 } from 'lucide-react';
 import { CreateTable } from './CreateTable';
 
 interface CreateTableDialogProps {
@@ -19,46 +12,18 @@ interface CreateTableDialogProps {
 
 const defaultColumn: ColumnDefinition = {
   name: '',
-  type: 'string',
+  type: 'text',
   required: false,
   unique: false,
   primary: false,
   defaultValue: undefined,
 };
 
-const columnTypes: ColumnDefinition['type'][] = ['string', 'number', 'boolean', 'date', 'json'];
-
 export default function CreateTableDialog({ isOpen, onClose, onCreateTable }: CreateTableDialogProps) {
   const [tableName, setTableName] = useState('');
   const [columns, setColumns] = useState<ColumnDefinition[]>([{ ...defaultColumn }]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  const handleAddColumn = () => {
-    setColumns([...columns, { ...defaultColumn }]);
-  };
-
-  const handleRemoveColumn = (index: number) => {
-    setColumns(columns.filter((_, i) => i !== index));
-  };
-
-  const handleColumnChange = (index: number, field: keyof ColumnDefinition, value: any) => {
-    const newColumns = [...columns];
-    const columnToUpdate = { ...newColumns[index] };
-
-    if (field === 'primary') {
-      // Ensure only one primary key if value is true
-      if (value === true) {
-        newColumns.forEach((_, i) => { // Changed 'col' to '_' as it's not used
-          if (i !== index) newColumns[i] = { ...newColumns[i], primary: false };
-        });
-      }
-    }
-
-    (columnToUpdate[field] as any) = value;
-    newColumns[index] = columnToUpdate;
-    setColumns(newColumns);
-  };
 
   const handleSubmit = async () => {
     if (!tableName.trim()) {
@@ -126,6 +91,7 @@ export default function CreateTableDialog({ isOpen, onClose, onCreateTable }: Cr
               setColumns(schema.columns);
             }}
           />
+          {error && <p className="text-sm text-destructive">{error}</p>}
         </div>
         <DialogFooter>
           <DialogClose asChild>

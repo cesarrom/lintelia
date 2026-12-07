@@ -1,15 +1,9 @@
-'use client';
-
-import React, { useState, useCallback, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 
 import TableList from './components/TableList';
 import CreateTableDialog from './components/CreateTableDialog';
-import SchemaView from './components/SchemaView';
-import DataView from './components/DataView';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable';
-import { useDatabaseExecuteQuery, useDatabaseGetTableSchema, useDatabaseListTables, useDatabaseCreateTableSchema } from '@/lib/services/database.hooks';
-import { GetTablesResponse } from '@repo/lintelia/schemas';
+import { useDatabaseListTables, useDatabaseCreateTableSchema } from '@/lib/services/database.hooks';
 import { Outlet, useNavigate, useParams } from 'react-router';
 
 export default function TablesPage() {

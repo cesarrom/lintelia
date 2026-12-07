@@ -399,7 +399,6 @@ function WorkflowEditorContent({ workflowId }: { workflowId?: string }) {
       {workflow.id && yaml && <RunWorkflowDialog
         open={isRunDialogOpen}
         onOpenChange={setIsRunDialogOpen}
-        workflowId={workflow.id}
         onRun={handleRunWorkflow}
         yaml={yaml}
       />}

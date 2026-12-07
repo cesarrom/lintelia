@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, useCallback, ReactNode, useRef, useMemo } from 'react';
 import { Node, Edge, useNodesState, useEdgesState, useNodeId, NodeProps } from 'reactflow';
-import { NodeData, TriggerDefinition, WorkflowYaml as Workflow, WorkflowSchema } from '@repo/lintelia/schemas';
+import type { NodeData, TriggerDefinition, WorkflowSchema as Workflow } from '@repo/lintelia/schemas';
 import React from 'react';
 import { ensureStartNode, validateWorkflowYaml, workflowToYaml, yamlToWorkflow } from '@repo/lintelia/utilities';
 
@@ -69,7 +69,7 @@ export function WorkflowProvider({
 }: WorkflowProviderProps) {
   // Parse initial YAML to get internal state
   const initialState = initialYaml ? yamlToWorkflow(initialYaml) : {
-    workflow: { id: '', name: 'Untitled Workflow', description: '', version: 1, inputs: [], schemaVersion: '1.0', triggers: [], steps: [] } as Workflow,
+    workflow: { id: '', name: 'Untitled Workflow', description: '', version: 1, inputs: [] } satisfies Workflow,
     nodes: [],
     edges: [],
     triggers: [],
@@ -151,7 +151,7 @@ export function WorkflowProvider({
     const nodesWithStart = ensureStartNode(newNodes);
     setNodes(nodesWithStart);
     setState(prev => {
-      const newYaml = workflowToYaml(prev.workflow as WorkflowSchema, nodesWithStart, edges, prev.triggers);
+      const newYaml = workflowToYaml(prev.workflow, nodesWithStart, edges, prev.triggers);
       notifyChange(newYaml);
       return { ...prev, yaml: newYaml, isDirty: true };
     });
@@ -159,8 +159,8 @@ export function WorkflowProvider({
 
   const updateWorkflow = useCallback((newWorkflow: Workflow | ((workflow: Workflow) => Workflow)) => {
     setState(prev => {
-      const nw = typeof newWorkflow === 'function' ? (newWorkflow as (w: Workflow) => Workflow)(prev.workflow as Workflow) : newWorkflow;
-      const newYaml = workflowToYaml(nw as WorkflowSchema, nodes, edges, prev.triggers);
+      const nw = typeof newWorkflow === 'function' ? newWorkflow(prev.workflow) : newWorkflow;
+      const newYaml = workflowToYaml(nw, nodes, edges, prev.triggers);
       notifyChange(newYaml);
       return { ...prev, yaml: newYaml, isDirty: true, workflow: nw };
     });
@@ -182,7 +182,7 @@ export function WorkflowProvider({
     setEdges(newEdges);
     setNodes(ensureStartNode(newNodes));
     setState(prev => {
-      const newYaml = workflowToYaml(prev.workflow as WorkflowSchema, ensureStartNode(newNodes), newEdges, prev.triggers);
+      const newYaml = workflowToYaml(prev.workflow, ensureStartNode(newNodes), newEdges, prev.triggers);
       notifyChange(newYaml);
       return { ...prev, yaml: newYaml, isDirty: true };
     });
