@@ -5,23 +5,27 @@ import LogsDashboard from './components/logs-dashboard';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useSearchParams } from 'react-router';
 import { useLogsGetLogs } from '@/lib/services/logs.hooks';
+import type { LogCategory, LogLevel, LogsFilterRequest } from '@repo/lintelia/schemas';
 
 
 export default function LogsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const filter = searchParams ? {
+  const level = searchParams.get('level');
+  const category = searchParams.get('category');
+  const acknowledged = searchParams.get('acknowledged');
+  const filter: LogsFilterRequest = {
     startDate: searchParams.get('startDate') ? new Date(searchParams.get('startDate')!) : undefined,
     endDate: searchParams.get('endDate') ? new Date(searchParams.get('endDate')!) : undefined,
-    level: searchParams.get('level') ? searchParams.get('level') as any : undefined,
-    category: searchParams.get('category') ? searchParams.get('category') as any : undefined,
-    source: searchParams.get('source'),
-    userId: searchParams.get('userId'),
-    acknowledged: searchParams.get('acknowledged') !== undefined ? searchParams.get('acknowledged') === 'true' : undefined,
-    search: searchParams.get('search'),
-  } : undefined;
+    level: level ? level as LogLevel : undefined,
+    category: category ? category as LogCategory : undefined,
+    source: searchParams.get('source') ?? undefined,
+    userId: searchParams.get('userId') ?? undefined,
+    acknowledged: acknowledged ? acknowledged === 'true' : undefined,
+    search: searchParams.get('search') ?? undefined,
+  };
 
-  const { data: logs = [] } = useLogsGetLogs((filter || {}) as any);
-  const activeView = searchParams?.get('view') || 'analytics';
+  const { data: logs = [] } = useLogsGetLogs({ filter });
+  const activeView = searchParams.get('view') || 'analytics';
 
   return (
     <PageContainer>

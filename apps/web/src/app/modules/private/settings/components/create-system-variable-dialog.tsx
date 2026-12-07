@@ -145,7 +145,7 @@ export default function CreateSystemVariableDialog({
               <Select
                 value={String(type)}
                 onValueChange={(value: string) => {
-                  setType(value as SystemVariableType);
+                  setType(value as ValueType);
                   setValue('');
                 }}
               >

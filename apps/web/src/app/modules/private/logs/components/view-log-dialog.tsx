@@ -10,10 +10,10 @@ import { Badge } from '@/components/ui/badge';
 import { format } from 'date-fns';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { User } from 'lucide-react';
-import { Log } from '@repo/lintelia/schemas';
+import { LogRecord } from '@repo/lintelia/schemas';
 
 interface ViewLogDialogProps {
-  log: Log | null;
+  log: LogRecord | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }

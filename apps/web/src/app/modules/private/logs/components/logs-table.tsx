@@ -30,16 +30,16 @@ import { useAuth } from '@/lib/auth/AuthContext';
 import { formatDistanceToNow } from 'date-fns';
 import ViewLogDialog from './view-log-dialog';
 import { useLogsAcknowledgeLog } from '@/lib/services/logs.hooks';
-import { Log } from '@repo/lintelia/schemas';
+import { LogRecord } from '@repo/lintelia/schemas';
 
 interface LogsTableProps {
-  logs: Log[];
+  logs: LogRecord[];
 }
 
 export default function LogsTable({ logs }: LogsTableProps) {
   const { mutateAsync: acknowledgeLog } = useLogsAcknowledgeLog();
   const { user } = useAuth();
-  const [selectedLog, setSelectedLog] = useState<Log | null>(null);
+  const [selectedLog, setSelectedLog] = useState<LogRecord | null>(null);
   const [isViewDialogOpen, setIsViewDialogOpen] = useState(false);
 
   const handleAcknowledge = async (id: string) => {
@@ -49,7 +49,7 @@ export default function LogsTable({ logs }: LogsTableProps) {
 
   };
 
-  const handleView = (log: Log) => {
+  const handleView = (log: LogRecord) => {
     setSelectedLog(log);
     setIsViewDialogOpen(true);
   };

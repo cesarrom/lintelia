@@ -29,7 +29,8 @@ export default function SystemVariablesTable({ variables }: SystemVariablesTable
 
   const handleDelete = async (id: string) => {
     if (confirm('Are you sure you want to delete this variable?')) {
-      await deleteSystemVariable({id});
+      // The route is DELETE /system-variables/:key, and the API resolves that key as the variable id.
+      await deleteSystemVariable({ key: id });
       window.location.reload();
     }
   };

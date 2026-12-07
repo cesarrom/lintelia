@@ -1,10 +1,10 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
-import { AlertCircle, Info, Bug, User, Clock, CheckCircle2 } from 'lucide-react';
+import { AlertCircle, User, Clock, CheckCircle2 } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 
 // Import recharts directly - it's already installed in the project
@@ -23,7 +23,7 @@ import {
   Pie,
   Cell
 } from 'recharts';
-import { LogsFilterRequest } from '@repo/lintelia/schemas';
+import { LogRecord, LogsFilterRequest } from '@repo/lintelia/schemas';
 import { useLogsGetLogsAnalytics, useLogsGetLogsTrend, useLogsGetTopSources, useLogsGetTopUsers } from '@/lib/services/logs.hooks';
 
 interface LogsDashboardProps {
@@ -50,7 +50,8 @@ export default function LogsDashboard({ initialFilter }: LogsDashboardProps) {
   const { data: topUsers = [], isLoading: topUsersLoading } = useLogsGetTopUsers({ limit: 10 });
   const { data: topSources = [], isLoading: topSourcesLoading } = useLogsGetTopSources({ limit: 10 });
   const { data: trend = [], isLoading: trendLoading } = useLogsGetLogsTrend({ days: 30 });
-  const { data: analytics = null, isLoading: analyticsLoading } = useLogsGetLogsAnalytics(initialFilter || {});
+  const { data: analytics = null, isLoading: analyticsLoading } = useLogsGetLogsAnalytics({ filter: initialFilter });
+  const errorCount = analytics?.byLevel.error ?? 0;
   const loading = topUsersLoading || topSourcesLoading || trendLoading || analyticsLoading;
   // Colors for charts
   const COLORS = {
@@ -108,21 +109,6 @@ export default function LogsDashboard({ initialFilter }: LogsDashboardProps) {
     value: item.count
   }));
 
-  const getLevelIcon = (level: string) => {
-    switch (level) {
-      case 'error':
-        return <AlertCircle className="h-4 w-4 text-destructive" />;
-      case 'warning':
-        return <AlertCircle className="h-4 w-4 text-amber-500" />;
-      case 'info':
-        return <Info className="h-4 w-4 text-blue-500" />;
-      case 'debug':
-        return <Bug className="h-4 w-4 text-gray-500" />;
-      default:
-        return null;
-    }
-  };
-
   const getLevelBadge = (level: string) => {
     switch (level) {
       case 'error':
@@ -161,10 +147,10 @@ export default function LogsDashboard({ initialFilter }: LogsDashboardProps) {
             <AlertCircle className="h-4 w-4 text-destructive" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{analytics?.byLevel.error || 0}</div>
+            <div className="text-2xl font-bold">{errorCount}</div>
             <p className="text-xs text-muted-foreground">
-              {analytics?.byLevel.error > 0
-                ? `${((analytics.byLevel.error / analytics.totalCount) * 100).toFixed(1)}% of total logs`
+              {analytics && errorCount > 0
+                ? `${((errorCount / analytics.totalCount) * 100).toFixed(1)}% of total logs`
                 : 'No errors recorded'}
             </p>
           </CardContent>
@@ -190,7 +176,7 @@ export default function LogsDashboard({ initialFilter }: LogsDashboardProps) {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              {analytics?.recentActivity.filter((log: Log) => log.acknowledged).length || 0} / {analytics?.recentActivity.length || 0}
+              {analytics?.recentActivity.filter((log: LogRecord) => log.acknowledged).length || 0} / {analytics?.recentActivity.length || 0}
             </div>
             <p className="text-xs text-muted-foreground">
               Recent logs acknowledged
@@ -282,8 +268,8 @@ export default function LogsDashboard({ initialFilter }: LogsDashboardProps) {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {analytics?.topErrors.length > 0 ? (
-                  analytics.topErrors.map((log: Log) => (
+                {analytics && analytics.topErrors.length > 0 ? (
+                  analytics.topErrors.map((log: LogRecord) => (
                     <div key={log.id} className="flex items-start space-x-3 p-3 border rounded-md">
                       <AlertCircle className="h-5 w-5 text-destructive mt-0.5" />
                       <div className="space-y-1">
@@ -385,9 +371,9 @@ export default function LogsDashboard({ initialFilter }: LogsDashboardProps) {
             <CardContent>
               <div className="space-y-4">
                 {analytics?.recentActivity
-                  .filter((log: Log) => log.userId)
+                  .filter((log: LogRecord) => log.userId)
                   .slice(0, 5)
-                  .map((log: Log) => (
+                  .map((log: LogRecord) => (
                     <div key={log.id} className="flex items-start space-x-3 p-3 border rounded-md">
                       <User className="h-5 w-5 text-muted-foreground mt-0.5" />
                       <div className="space-y-1">
@@ -447,7 +433,7 @@ export default function LogsDashboard({ initialFilter }: LogsDashboardProps) {
                       `${name}: ${(percent * 100).toFixed(0)}%`
                     }
                   >
-                    {topSourcesData.map((entry, index) => (
+                    {topSourcesData.map((_, index) => (
                       <Cell key={`cell-${index}`} fill={PIE_COLORS[index % PIE_COLORS.length]} />
                     ))}
                   </Pie>
@@ -471,7 +457,7 @@ export default function LogsDashboard({ initialFilter }: LogsDashboardProps) {
                 <BarChart
                   data={Object.entries(analytics?.byCategory || {}).map(([category, count]) => ({
                     name: category,
-                    errors: analytics?.topErrors.filter((log: Log) => log.category === category).length || 0,
+                    errors: analytics?.topErrors.filter((log: LogRecord) => log.category === category).length || 0,
                     total: count
                   }))}
                 >
@@ -494,8 +480,8 @@ export default function LogsDashboard({ initialFilter }: LogsDashboardProps) {
             </CardHeader>
             <CardContent>
               <div className="space-y-4 max-h-96 overflow-auto">
-                {analytics?.topErrors.length > 0 ? (
-                  analytics.topErrors.map((log: Log) => (
+                {analytics && analytics.topErrors.length > 0 ? (
+                  analytics.topErrors.map((log: LogRecord) => (
                     <div key={log.id} className="flex items-start space-x-3 p-3 border rounded-md">
                       <AlertCircle className="h-5 w-5 text-destructive mt-0.5" />
                       <div className="space-y-1 w-full">
