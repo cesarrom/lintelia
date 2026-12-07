@@ -44,9 +44,15 @@ export const logSchema = createSelectSchema(sysLogs);
 
 export type Log = typeof sysLogs.$inferInsert;
 
+/** A log row as returned by the API: server-generated fields (id, level, createdAt, ...) are always present. */
+export type LogRecord = typeof sysLogs.$inferSelect;
+
 export const reviewSchema = createSelectSchema(sysReviews);
 
 export type Review = typeof sysReviews.$inferInsert
+
+/** A review row as returned by the API: server-generated fields (id, status, createdAt, ...) are always present. */
+export type ReviewRecord = typeof sysReviews.$inferSelect;
 
 export const systemTriggerSchema = createSelectSchema(sysSystemTriggers);
 

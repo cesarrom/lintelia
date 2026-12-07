@@ -1,5 +1,5 @@
 import { useQuery, useMutation } from '@tanstack/react-query';
-import { LogsFilterRequest, Log, LogsAnalyticsResponse, TopUserLogsResponse, TopSourceLogsResponse, LogTrendsResponse, CreateLogRequest, AcknowledgeLogRequest } from '@repo/lintelia/schemas';
+import { LogsFilterRequest, LogRecord, LogsAnalyticsResponse, TopUserLogsResponse, TopSourceLogsResponse, LogTrendsResponse, CreateLogRequest, AcknowledgeLogRequest } from '@repo/lintelia/schemas';
 import { useAxios } from './axios';
 
 const API_BASE_URL = import.meta.env.VITE_FILES_API_BASE_URL;
@@ -10,7 +10,7 @@ export const useLogsGetLogs = ({ filter, enabled = true }: { filter?: LogsFilter
   const { axios, ready } = useAxios();
   return useQuery({
     queryKey: ['logs', 'getLogs', filter],
-    queryFn: async (): Promise<Log[]> => {
+    queryFn: async (): Promise<LogRecord[]> => {
       const response = await axios.get(`${API_BASE_URL}/logs`, {
         params: filter, // Pass filter as query params
         headers: {
@@ -28,7 +28,7 @@ export const useLogsGetLog = ({ id, enabled = true }: { id: string, enabled?: bo
   const { axios, ready } = useAxios();
   return useQuery({
     queryKey: ['logs', 'getLog', id],
-    queryFn: async (): Promise<Log> => {
+    queryFn: async (): Promise<LogRecord> => {
       const response = await axios.get(`${API_BASE_URL}/logs/${id}`, {
         headers: {
           'Content-Type': 'application/json',
@@ -44,7 +44,7 @@ export const useLogsGetLog = ({ id, enabled = true }: { id: string, enabled?: bo
 export const useLogsCreateLog = () => {
   const { axios } = useAxios();
   return useMutation({
-    mutationFn: async (data: CreateLogRequest): Promise<Log> => {
+    mutationFn: async (data: CreateLogRequest): Promise<LogRecord> => {
       const response = await axios.post(`${API_BASE_URL}/logs`, data, {
         headers: {
           'Content-Type': 'application/json',

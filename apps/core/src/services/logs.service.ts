@@ -3,7 +3,7 @@ import { SystemTriggersService } from "./system-triggers.service";
 import { AbstractService } from "./service";
 import { desc, eq, lt, sql } from "drizzle-orm";
 import { WebService } from "./web.service";
-import { CreateLogRequest, Log, LogCategory, LogLevel, LogsAnalyticsResponse, LogsFilterRequest, LogTrendsResponse, TopSourceLogsResponse, TopUserLogsResponse } from "@repo/lintelia/schemas";
+import { CreateLogRequest, Log, LogCategory, LogRecord, LogLevel, LogsAnalyticsResponse, LogsFilterRequest, LogTrendsResponse, TopSourceLogsResponse, TopUserLogsResponse } from "@repo/lintelia/schemas";
 import { TENANT_CONNECTION } from "../injector/tokens/tenant-connection.token";
 import { type TenantDatabase } from "../clients/database.client";
 import { Injectable, Inject, Scope } from "@nestjs/common";
@@ -40,7 +40,7 @@ export class LogsService extends AbstractService {
     return this.justInsert(log);
   }
 
-  async list(filter?: LogsFilterRequest): Promise<Log[]> {
+  async list(filter?: LogsFilterRequest): Promise<LogRecord[]> {
     let q = sql`1 = 1`
 
     if (filter?.startDate && filter?.endDate) {
@@ -82,7 +82,7 @@ export class LogsService extends AbstractService {
     return result;
   }
 
-  async getById(id: string): Promise<Log | null> {
+  async getById(id: string): Promise<LogRecord | null> {
     const [result] = await this.db.select().from(sysLogs).where(eq(sysLogs.id, id)).execute()
     return result;
   }

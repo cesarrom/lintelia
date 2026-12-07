@@ -1,7 +1,7 @@
 import { FormConfig } from "./forms.schema";
 import { Tenant } from "./globals.schema";
 import { LogCategory, LogLevel } from "./shared.schema";
-import { Log } from "./tenants.schema";
+import { LogRecord } from "./tenants.schema";
 import { ColumnDefinition, NodeData, ValueType, WorkflowValue } from "./workflows.schema";
 
 export type GetTablesResponse = { name: string; columns: ColumnDefinition[] }
@@ -46,7 +46,8 @@ export type CreateReviewRequest = {
   title: string;
   description?: string;
   reviewItems: Array<{ answer_id: string }>;
-  nodeExecutionId: string;
+  /** Set when the review originates from a workflow node execution; manual reviews omit it. */
+  nodeExecutionId?: string;
 };
 
 
@@ -82,8 +83,8 @@ export interface LogsAnalyticsResponse {
     count: number;
     byLevel: Record<LogLevel, number>;
   }>;
-  topErrors: Log[];
-  recentActivity: Log[];
+  topErrors: LogRecord[];
+  recentActivity: LogRecord[];
 }
 
 export type AcknowledgeLogRequest = { id: string, userId: string };

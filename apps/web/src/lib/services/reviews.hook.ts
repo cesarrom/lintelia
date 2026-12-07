@@ -1,6 +1,6 @@
 import { useQuery, useMutation, UseQueryOptions, UseMutationOptions, QueryKey } from '@tanstack/react-query';
 import type {
-  Review,
+  ReviewRecord,
   GetReviewsRequest,
   UpdateReviewsRequest,
   ApproveReviewRequest,
@@ -26,11 +26,11 @@ interface AssignReviewArgs {
 }
 
 export const useReviewsCreateReviewMutation = (
-  options?: UseMutationOptions<Review, Error, CreateReviewRequest>
+  options?: UseMutationOptions<ReviewRecord, Error, CreateReviewRequest>
 ) => {
   const { axios } = useAxios();
-  return useMutation<Review, Error, CreateReviewRequest>({
-    mutationFn: async (args: CreateReviewRequest): Promise<Review> => {
+  return useMutation<ReviewRecord, Error, CreateReviewRequest>({
+    mutationFn: async (args: CreateReviewRequest): Promise<ReviewRecord> => {
       const response = await axios.post(`${API_BASE_URL}/reviews`, args, {
         headers: {
           'Content-Type': 'application/json',
@@ -44,12 +44,12 @@ export const useReviewsCreateReviewMutation = (
 
 export const useReviewsGetReviewsQuery = (
   args?: GetReviewsRequest,
-  options?: Omit<UseQueryOptions<Review[], Error, Review[], QueryKey>, 'queryKey' | 'queryFn'>
+  options?: Omit<UseQueryOptions<ReviewRecord[], Error, ReviewRecord[], QueryKey>, 'queryKey' | 'queryFn'>
 ) => {
   const { axios, ready } = useAxios();
-  return useQuery<Review[], Error, Review[], QueryKey>({
+  return useQuery<ReviewRecord[], Error, ReviewRecord[], QueryKey>({
     queryKey: ['reviews', 'getReviews', args || {}] as const,
-    queryFn: async (): Promise<Review[]> => {
+    queryFn: async (): Promise<ReviewRecord[]> => {
       const response = await axios.get(`${API_BASE_URL}/reviews`, {
         params: args,
         headers: {
@@ -65,13 +65,13 @@ export const useReviewsGetReviewsQuery = (
 
 export const useReviewsGetAssignedReviewsQuery = (
   args: GetAssignedReviewsArgs,
-  options?: Omit<UseQueryOptions<Review[], Error, Review[], QueryKey>, 'queryKey' | 'queryFn'>
+  options?: Omit<UseQueryOptions<ReviewRecord[], Error, ReviewRecord[], QueryKey>, 'queryKey' | 'queryFn'>
 ) => {
   const { userId } = args;
   const { axios, ready } = useAxios();
-  return useQuery<Review[], Error, Review[], QueryKey>({
+  return useQuery<ReviewRecord[], Error, ReviewRecord[], QueryKey>({
     queryKey: ['reviews', 'getAssignedReviews', userId] as const,
-    queryFn: async (): Promise<Review[]> => {
+    queryFn: async (): Promise<ReviewRecord[]> => {
       const response = await axios.get(`${API_BASE_URL}/reviews/assignees/${userId}`, {
         headers: {
           'Content-Type': 'application/json',
@@ -86,13 +86,13 @@ export const useReviewsGetAssignedReviewsQuery = (
 
 export const useReviewsGetReviewQuery = (
   args: GetReviewArgs,
-  options?: Omit<UseQueryOptions<Review | null, Error, Review | null, QueryKey>, 'queryKey' | 'queryFn'>
+  options?: Omit<UseQueryOptions<ReviewRecord | null, Error, ReviewRecord | null, QueryKey>, 'queryKey' | 'queryFn'>
 ) => {
   const { id } = args;
   const { axios, ready } = useAxios();
-  return useQuery<Review | null, Error, Review | null, QueryKey>({
+  return useQuery<ReviewRecord | null, Error, ReviewRecord | null, QueryKey>({
     queryKey: ['reviews', 'getReview', id] as const,
-    queryFn: async (): Promise<Review | null> => {
+    queryFn: async (): Promise<ReviewRecord | null> => {
       const response = await axios.get(`${API_BASE_URL}/reviews/${id}`, {
         headers: {
           'Content-Type': 'application/json',
@@ -106,10 +106,10 @@ export const useReviewsGetReviewQuery = (
 };
 
 export const useReviewsAssignReviewMutation = (
-  options?: UseMutationOptions<Review, Error, AssignReviewArgs>
+  options?: UseMutationOptions<ReviewRecord, Error, AssignReviewArgs>
 ) => {
   const { axios } = useAxios();
-  return useMutation<Review, Error, AssignReviewArgs>({
+  return useMutation<ReviewRecord, Error, AssignReviewArgs>({
     mutationFn: async (args: AssignReviewArgs) => {
       const response = await axios.patch(`${API_BASE_URL}/reviews/${args.id}/assignees/${args.assigneeId}`, {}, {
         headers: {
@@ -123,10 +123,10 @@ export const useReviewsAssignReviewMutation = (
 };
 
 export const useReviewsUpdateReviewMutation = (
-  options?: UseMutationOptions<Review, Error, UpdateReviewsRequest>
+  options?: UseMutationOptions<ReviewRecord, Error, UpdateReviewsRequest>
 ) => {
   const { axios } = useAxios();
-  return useMutation<Review, Error, UpdateReviewsRequest>({
+  return useMutation<ReviewRecord, Error, UpdateReviewsRequest>({
     mutationFn: async (args: UpdateReviewsRequest) => {
       const { id, ...bodyData } = args;
       const response = await axios.put(`${API_BASE_URL}/reviews/${id}`, bodyData, {
@@ -141,10 +141,10 @@ export const useReviewsUpdateReviewMutation = (
 };
 
 export const useReviewsApproveReviewMutation = (
-  options?: UseMutationOptions<Review, Error, ApproveReviewRequest>
+  options?: UseMutationOptions<ReviewRecord, Error, ApproveReviewRequest>
 ) => {
   const { axios } = useAxios();
-  return useMutation<Review, Error, ApproveReviewRequest>({
+  return useMutation<ReviewRecord, Error, ApproveReviewRequest>({
     mutationFn: async (args: ApproveReviewRequest) => {
       const { id, ...bodyData } = args;
       const response = await axios.patch(`${API_BASE_URL}/reviews/${id}/approve`, bodyData, {
@@ -159,10 +159,10 @@ export const useReviewsApproveReviewMutation = (
 };
 
 export const useReviewsRejectReviewMutation = (
-  options?: UseMutationOptions<Review, Error, RejectReviewRequest>
+  options?: UseMutationOptions<ReviewRecord, Error, RejectReviewRequest>
 ) => {
   const { axios } = useAxios();
-  return useMutation<Review, Error, RejectReviewRequest>({
+  return useMutation<ReviewRecord, Error, RejectReviewRequest>({
     mutationFn: async (args: RejectReviewRequest) => {
       const { id, ...bodyData } = args;
       const response = await axios.patch(`${API_BASE_URL}/reviews/${id}/reject`, bodyData, {
@@ -177,10 +177,10 @@ export const useReviewsRejectReviewMutation = (
 };
 
 export const useReviewsRequestAdditionalDataMutation = (
-  options?: UseMutationOptions<Review, Error, RequestAdditionalDataRequest>
+  options?: UseMutationOptions<ReviewRecord, Error, RequestAdditionalDataRequest>
 ) => {
   const { axios } = useAxios();
-  return useMutation<Review, Error, RequestAdditionalDataRequest>({
+  return useMutation<ReviewRecord, Error, RequestAdditionalDataRequest>({
     mutationFn: async (args: RequestAdditionalDataRequest) => {
       const { id, ...bodyData } = args;
       const response = await axios.post(`${API_BASE_URL}/reviews/${id}/additional-data`, bodyData, {

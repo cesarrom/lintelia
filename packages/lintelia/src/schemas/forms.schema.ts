@@ -308,6 +308,7 @@ export const separatorConfigSchema = z.object({
   type: z.literal('separator'),
   title: z.string().optional().default(''),
   showTitle: z.boolean().default(false),
+  orientation: z.enum(['horizontal', 'vertical']).default('horizontal'),
 });
 
 export type SeparatorConfig = z.infer<typeof separatorConfigSchema>;
