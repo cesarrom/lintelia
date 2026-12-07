@@ -7,7 +7,6 @@ import { SeparatorConfig } from '@repo/lintelia/schemas';
 import { EditorProps } from '../../schemas';
 
 export function SeparatorEditor({
-  id,
   config,
   isSelected,
   onSelect,

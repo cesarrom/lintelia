@@ -3,9 +3,8 @@
 import { Image } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useDraggable } from '@dnd-kit/core';
-import { ToolbarProps } from '../../schemas';
 
-export function ImageToolbar({ onDragStart, onDragEnd }: ToolbarProps) {
+export function ImageToolbar() {
   const { attributes, listeners, setNodeRef } = useDraggable({
     id: 'image',
     data: {

@@ -5,7 +5,7 @@ import { PageSeparatorEditor } from './editor';
 import { PageSeparatorViewer } from './viewer';
 import { PageSeparatorProperties } from './properties';
 import { PageSeparatorToolbar } from './toolbar';
-import { pageSeparatorConfigSchema } from '@repo/lintelia/schemas';
+import { PageSeparatorConfig, pageSeparatorConfigSchema } from '@repo/lintelia/schemas';
 
 /**
  * Page Separator Component
@@ -33,7 +33,7 @@ export const pageSeparatorComponent: IFormComponent = {
   },
 
   createValidationSchema(config: PageSeparatorConfig) {
-    const schema = new PageSeparatorComponentSchema(config.propertyName);
+    const schema = new PageSeparatorComponentSchema();
     return schema.fromConfig(config);
   },
 }; 

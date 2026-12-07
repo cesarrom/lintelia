@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 import { EditorProps } from '../../schemas';
 import { NumberConfig } from '@repo/lintelia/schemas';
 
-export function NumberEditor({ id, config, isSelected, onSelect }: EditorProps<NumberConfig>) {
+export function NumberEditor({ config, isSelected, onSelect }: EditorProps<NumberConfig>) {
   return (
     <div 
       className={cn(

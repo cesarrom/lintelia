@@ -1,10 +1,9 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { ViewerProps } from '../../schemas';
 import { ImageConfig } from '@repo/lintelia/schemas';
 import { useController, ControllerFieldState, ControllerRenderProps } from 'react-hook-form';
-import { v4 as uuid } from 'uuid';
 import { PhotoField } from './imported-viewer';
 import { useFilesGetObject, useFilesPutObject } from '@/lib/services/files.hooks';
 
@@ -20,7 +19,6 @@ export function ImageViewer({
   formState,
   control
 }: ViewerProps<ImageConfig, string>) {
-  const ref = useRef(uuid());
   const { mutateAsync: putFile } = useFilesPutObject();
   const [file, setFile] = useState<string | null>(null);
   const [localError, setLocalError] = useState<string | undefined>(propError);

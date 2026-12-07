@@ -19,13 +19,12 @@ import {
 } from '@/components/ui/select';
 import { useVariables } from '../../context/variables';
 import { PlusCircle, Trash2 } from 'lucide-react';
-import { nanoid } from 'nanoid';
 
 export function SelectProperties({
   config,
   onChange,
 }: PropertiesProps<SelectConfig>) {
-  const { variables: vrbs, definitions } = useVariables();
+  const { definitions } = useVariables();
   const [newOptionLabel, setNewOptionLabel] = useState('');
   const [newOptionValue, setNewOptionValue] = useState('');
 
@@ -67,7 +66,6 @@ export function SelectProperties({
     if (config.source?.type !== 'static') return;
     
     const newOption: SelectOption = {
-      id: nanoid(),
       label: newOptionLabel,
       value: newOptionValue,
     };
@@ -85,7 +83,7 @@ export function SelectProperties({
   }, [config, newOptionLabel, newOptionValue, onChange]);
 
   const handleRemoveOption = useCallback(
-    (id: string) => {
+    (index: number) => {
       if (config.source?.type !== 'static') return;
       
       onChange({
@@ -93,7 +91,7 @@ export function SelectProperties({
         source: {
           ...config.source,
           options: (config.source.options || []).filter(
-            (option) => option.id !== id
+            (_, optionIndex) => optionIndex !== index
           ),
         },
       });
@@ -234,9 +232,9 @@ export function SelectProperties({
 
             <div className="space-y-2">
               <Label>Options</Label>
-              {config.source.options?.map((option) => (
+              {config.source.options?.map((option, index) => (
                 <div
-                  key={option.id}
+                  key={`${option.value}-${index}`}
                   className="flex items-center justify-between rounded-md border p-2"
                 >
                   <div>
@@ -246,7 +244,7 @@ export function SelectProperties({
                   <Button
                     variant="ghost"
                     size="icon"
-                    onClick={() => handleRemoveOption(option.id)}
+                    onClick={() => handleRemoveOption(index)}
                   >
                     <Trash2 className="h-4 w-4" />
                   </Button>
@@ -264,14 +262,14 @@ export function SelectProperties({
             <PropertyWrapper>
               <Label htmlFor="variableId">Variable</Label>
               <Select
-                value={config.source.variableId || ''}
+                value={config.source.variableName || ''}
                 onValueChange={handleVariableChange}
               >
                 <SelectTrigger>
                   <SelectValue placeholder="Select variable" />
                 </SelectTrigger>
                 <SelectContent>
-                  {Object.entries(definitions || {}).map(([id, value]) => (
+                  {Object.keys(definitions || {}).map((id) => (
                     <SelectItem key={id} value={id}>
                       {id}
                     </SelectItem>

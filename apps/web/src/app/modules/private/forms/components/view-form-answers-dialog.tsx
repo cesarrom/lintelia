@@ -58,11 +58,17 @@ export default function ViewFormAnswersDialog({
                     Create Review
                   </Button>
                 </div>
-                <FormViewer
-                  config={form.config}
-                  initialValues={answer}
-                  readOnly
-                />
+                {form ? (
+                  <FormViewer
+                    config={form.config}
+                    initialValues={answer}
+                    readOnly
+                  />
+                ) : (
+                  <p className="text-sm text-muted-foreground">
+                    {isLoading ? 'Loading form...' : 'Form not found.'}
+                  </p>
+                )}
               </div>
             ))}
           </div>

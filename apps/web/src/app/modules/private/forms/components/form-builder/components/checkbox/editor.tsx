@@ -5,7 +5,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 import { EditorProps } from '../../schemas';
-import { CheckboxConfig } from './schema';
+import { CheckboxConfig } from '@repo/lintelia/schemas';
 
 export function CheckboxEditor({
   id,

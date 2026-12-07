@@ -6,7 +6,6 @@ import { EditorProps } from '../../schemas';
 import { PageSeparatorConfig } from '@repo/lintelia/schemas';
 
 export function PageSeparatorEditor({
-  id,
   config,
   isSelected,
   onSelect,

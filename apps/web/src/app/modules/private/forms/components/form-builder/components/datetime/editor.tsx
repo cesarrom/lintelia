@@ -8,7 +8,6 @@ import { EditorProps } from '../../schemas';
 import { DatetimeConfig } from '@repo/lintelia/schemas';
 
 export function DatetimeEditor({
-  id,
   config,
   isSelected,
   onSelect,

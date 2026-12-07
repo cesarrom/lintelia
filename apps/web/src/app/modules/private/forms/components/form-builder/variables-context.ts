@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react';
-import { FormVariable } from './schemas';
+import type { FormVariable } from '@repo/lintelia/schemas';
 
 export interface VariablesContextValue {
   values: Record<string, unknown>;

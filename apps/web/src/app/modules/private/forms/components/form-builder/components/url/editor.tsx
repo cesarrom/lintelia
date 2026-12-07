@@ -8,7 +8,6 @@ import { EditorProps } from '../../schemas';
 import { UrlConfig } from '@repo/lintelia/schemas';
 
 export function UrlEditor({
-  id,
   config,
   isSelected,
   onSelect,

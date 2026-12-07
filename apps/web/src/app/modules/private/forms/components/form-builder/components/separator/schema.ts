@@ -8,7 +8,7 @@ export class SeparatorComponentSchema extends BaseLayoutSchema<z.ZodNull, Separa
     super(z.null());
   }
 
-  fromConfig(config: SeparatorConfig): this {
+  fromConfig(_config: SeparatorConfig): this {
     // Separator doesn't need validation as it's just a visual element
     return this;
   }

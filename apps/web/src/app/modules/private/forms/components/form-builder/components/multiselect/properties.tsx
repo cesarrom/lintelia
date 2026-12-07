@@ -7,7 +7,6 @@ import { Plus, Trash2, GripVertical } from 'lucide-react';
 import { DndContext, DragEndEvent, useSensor, useSensors, PointerSensor } from '@dnd-kit/core';
 import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { cn } from '@/lib/utils';
 import { Switch } from '@/components/ui/switch';
 import { useVariables } from '../../context/variables';
 import {
@@ -19,89 +18,6 @@ import {
 } from '@/components/ui/select';
 import { PropertiesProps } from '../../schemas';
 import { MultiselectConfig } from '@repo/lintelia/schemas';
-
-interface SortableOptionProps {
-  id: string;
-  label: string;
-  value: string;
-  onLabelChange: (value: string) => void;
-  onValueChange: (value: string) => void;
-  onRemove: () => void;
-  isSelected?: boolean;
-  onToggle?: () => void;
-}
-
-function SortableOption({ 
-  id, 
-  label, 
-  value, 
-  onLabelChange, 
-  onValueChange, 
-  onRemove,
-  isSelected,
-  onToggle,
-}: SortableOptionProps) {
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-    isDragging,
-  } = useSortable({ id });
-
-  const style = {
-    transform: CSS.Transform.toString(transform),
-    transition,
-  };
-
-  return (
-    <div
-      ref={setNodeRef}
-      style={style}
-      className={cn(
-        'flex items-center gap-2 p-2 rounded-lg border bg-card',
-        isDragging && 'opacity-50'
-      )}
-    >
-      <button
-        className="p-1 hover:bg-accent rounded-md cursor-grab"
-        {...attributes}
-        {...listeners}
-      >
-        <GripVertical className="h-4 w-4" />
-      </button>
-      <div className="flex-1 flex gap-2">
-        <Input
-          placeholder="Label"
-          value={label}
-          onChange={(e) => onLabelChange(e.target.value)}
-        />
-        <Input
-          placeholder="Value"
-          value={value}
-          onChange={(e) => onValueChange(e.target.value)}
-        />
-      </div>
-      <Button
-        variant={isSelected ? 'secondary' : 'ghost'}
-        size="sm"
-        onClick={onToggle}
-        className="px-2"
-      >
-        Selected
-      </Button>
-      <Button
-        variant="ghost"
-        size="icon"
-        onClick={onRemove}
-        className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
-      >
-        <Trash2 className="h-4 w-4" />
-      </Button>
-    </div>
-  );
-}
 
 function OptionItem({
   option,
@@ -298,7 +214,7 @@ export function MultiselectProperties({
               updateConfig({
                 source: {
                   type: 'variable',
-                  variableId: '',
+                  variableName: '',
                 },
               });
             }
@@ -397,12 +313,12 @@ export function MultiselectProperties({
               <div className="space-y-2">
                 <Label>Variable</Label>
                 <Select
-                  value={source.variableId}
+                  value={source.variableName}
                   onValueChange={(value) => {
                     updateConfig({
                       source: {
                         type: 'variable',
-                        variableId: value,
+                        variableName: value,
                         labelPath: source.labelPath,
                         valuePath: source.valuePath,
                       },
@@ -432,7 +348,7 @@ export function MultiselectProperties({
                     updateConfig({
                       source: {
                         type: 'variable',
-                        variableId: source.variableId,
+                        variableName: source.variableName,
                         labelPath: e.target.value,
                         valuePath: source.valuePath,
                       },
@@ -450,7 +366,7 @@ export function MultiselectProperties({
                     updateConfig({
                       source: {
                         type: 'variable',
-                        variableId: source.variableId,
+                        variableName: source.variableName,
                         labelPath: source.labelPath,
                         valuePath: e.target.value,
                       },

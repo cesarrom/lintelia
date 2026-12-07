@@ -9,7 +9,8 @@ import { useFormGetFormById } from '@/lib/services/form.hooks';
 export default function FormInstancesPage() {
   const params = useParams<{ formId: string }>();
   const navigate = useNavigate();
-  const { data: form, isLoading } = useFormGetFormById({ id: params.formId! });
+  const formId = params.formId ?? '';
+  const { data: form, isLoading } = useFormGetFormById({ id: formId });
 
   if (isLoading) {
     return <div>Loading...</div>;
@@ -42,7 +43,7 @@ export default function FormInstancesPage() {
         </div>
       </div>
 
-      <FormInstancesTable formId={params.formId} />
+      <FormInstancesTable formId={formId} />
     </div>
   );
 }

@@ -8,7 +8,6 @@ import { EditorProps } from '../../schemas';
 import { TimeConfig } from '@repo/lintelia/schemas';
 
 export function TimeEditor({
-  id,
   config,
   isSelected,
   onSelect,

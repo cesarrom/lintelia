@@ -8,7 +8,6 @@ import { EditorProps } from '../../schemas';
 import { ColorConfig } from '@repo/lintelia/schemas';
 
 export function ColorEditor({
-  id,
   config,
   isSelected,
   onSelect,

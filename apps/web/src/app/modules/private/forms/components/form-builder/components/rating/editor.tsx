@@ -7,7 +7,6 @@ import { EditorProps } from '../../schemas';
 import { RatingConfig } from '@repo/lintelia/schemas';
 
 export function RatingEditor({
-  id,
   config,
   isSelected,
   onSelect,

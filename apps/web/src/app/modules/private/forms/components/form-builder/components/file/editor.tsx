@@ -7,7 +7,6 @@ import { EditorProps } from '../../schemas';
 import { FileConfig } from '@repo/lintelia/schemas';
 
 export function FileEditor({
-  id,
   config,
   isSelected,
   onSelect,

@@ -8,7 +8,6 @@ import { Badge } from '@/components/ui/badge';
 import { MultiselectConfig } from '@repo/lintelia/schemas';
 
 export function MultiselectEditor({
-  id,
   config,
   isSelected,
   onSelect,

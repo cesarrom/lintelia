@@ -8,7 +8,6 @@ import { EditorProps } from '../../schemas';
 import { EmailConfig } from '@repo/lintelia/schemas';
 
 export function EmailEditor({
-  id,
   config,
   isSelected,
   onSelect,

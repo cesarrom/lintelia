@@ -8,7 +8,6 @@ import { EditorProps } from '../../schemas';
 import { PasswordConfig } from '@repo/lintelia/schemas';
 
 export function PasswordEditor({
-  id,
   config,
   isSelected,
   onSelect,

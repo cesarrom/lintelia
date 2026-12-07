@@ -3,8 +3,8 @@
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { ViewerProps } from '../../schemas';
-import { CheckboxConfig } from './schema';
-import { useController, ControllerFieldState } from 'react-hook-form';
+import { CheckboxConfig } from '@repo/lintelia/schemas';
+import { useController } from 'react-hook-form';
 
 export function CheckboxViewer({
   id,

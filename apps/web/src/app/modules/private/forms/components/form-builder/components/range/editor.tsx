@@ -8,7 +8,6 @@ import { EditorProps } from '../../schemas';
 import { RangeConfig } from '@repo/lintelia/schemas';
 
 export function RangeEditor({
-  id,
   config,
   isSelected,
   onSelect,

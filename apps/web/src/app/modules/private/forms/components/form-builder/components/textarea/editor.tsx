@@ -8,7 +8,6 @@ import { EditorProps } from '../../schemas';
 import { TextareaConfig } from '@repo/lintelia/schemas';
 
 export function TextareaEditor({
-  id,
   config,
   isSelected,
   onSelect,

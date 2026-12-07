@@ -7,7 +7,6 @@ import { ImageConfig } from '@repo/lintelia/schemas';
 import { EditorProps } from '../../schemas';
 
 export function ImageEditor({
-  id,
   config,
   isSelected,
   onSelect,

@@ -41,7 +41,7 @@ export function RichtextEditor({
 }: EditorProps<RichtextConfig> & {
   formComponents?: FormComponentConfig[];
 }) {
-  const { variables, definitions } = useVariables();
+  const { definitions } = useVariables();
   const { theme } = useTheme();
   const [formFields, setFormFields] = useState<Array<{ id: string; label: string; propertyName: string }>>([]);
 
@@ -71,7 +71,7 @@ export function RichtextEditor({
       class: 'mention',
       'data-type': 'mention',
     },
-    renderLabel({ options, node }) {
+    renderLabel({ node }) {
       return `{{${node.attrs.id}}}`;
     },
     suggestion: {

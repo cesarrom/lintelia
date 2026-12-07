@@ -32,7 +32,6 @@ export const separatorComponent: IFormComponent = {
   },
 
   createValidationSchema(config: SeparatorConfig) {
-    const schema = new SeparatorComponentSchema();
-    return schema;
+    return new SeparatorComponentSchema().fromConfig(config);
   },
 }; 

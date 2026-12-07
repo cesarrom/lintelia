@@ -10,7 +10,6 @@ import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { ViewerProps } from '../../schemas';
 import { useVariables } from '../../context/variables';
-import { get } from 'lodash';
 import { useController, ControllerFieldState, ControllerRenderProps } from 'react-hook-form';
 import { MultiselectConfig } from '@repo/lintelia/schemas';
 
@@ -91,17 +90,6 @@ export function MultiselectViewer({
       return variableValue.map((item: any) => ({
         label: item.toString(),
         value: item.toString(),
-      }));
-    }
-
-    // Handle API source
-    if (source.type === 'api') {
-      const variableValue = variables[source.endpoint] || [];
-      if (!Array.isArray(variableValue)) return [];
-  
-      return variableValue.map((item: any) => ({
-        label: source.labelPath ? get(item, source.labelPath) : item.toString(),
-        value: source.valuePath ? get(item, source.valuePath) : item.toString(),
       }));
     }
 

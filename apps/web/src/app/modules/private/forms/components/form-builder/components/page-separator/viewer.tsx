@@ -4,7 +4,6 @@ import { ViewerProps } from '../../schemas';
 import { PageSeparatorConfig } from '@repo/lintelia/schemas';
 
 export function PageSeparatorViewer({
-  id,
   config,
 }: ViewerProps<PageSeparatorConfig, undefined>) {
   return (

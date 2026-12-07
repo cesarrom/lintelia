@@ -12,16 +12,9 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { PropertiesProps } from '../../schemas';
-import { SeparatorConfig } from './schema';
+import { SeparatorConfig } from '@repo/lintelia/schemas';
 
 export function SeparatorProperties({ config, onChange }: PropertiesProps<SeparatorConfig>) {
-  const handlePropertyNameChange = useCallback((value: string) => {
-    onChange({
-      ...config,
-      propertyName: value,
-    });
-  }, [config, onChange]);
-
   const handleTitleChange = useCallback((value: string) => {
     onChange({
       ...config,
@@ -45,14 +38,6 @@ export function SeparatorProperties({ config, onChange }: PropertiesProps<Separa
 
   return (
     <div className="space-y-4">
-      <div className="space-y-2">
-        <Label>Property Name</Label>
-        <Input
-          value={config.propertyName}
-          onChange={(e) => handlePropertyNameChange(e.target.value)}
-          placeholder="Enter property name"
-        />
-      </div>
       <div className="flex items-center space-x-2">
         <Switch
           checked={config.showTitle}

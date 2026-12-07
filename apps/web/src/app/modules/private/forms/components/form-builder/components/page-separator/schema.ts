@@ -4,11 +4,11 @@ import { PageSeparatorConfig } from '@repo/lintelia/schemas';
 
 // Value validation schema generator
 export class PageSeparatorComponentSchema extends BaseLayoutSchema<z.ZodString, PageSeparatorConfig> {
-  constructor(propertyName: string) {
-    super(z.string(), propertyName);
+  constructor() {
+    super(z.string());
   }
 
-  fromConfig(config: PageSeparatorConfig): this {
+  fromConfig(_config: PageSeparatorConfig): this {
     // Page separators don't need validation as they're not input fields
     // But we still need to handle required flag for consistency
     return this;

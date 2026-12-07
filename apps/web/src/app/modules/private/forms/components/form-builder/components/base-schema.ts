@@ -31,7 +31,7 @@ export abstract class BaseComponentSchema<T extends z.ZodType, C extends BaseCon
     return zodToJsonSchema(this.getSchema());
   }
 
-  static fromJSON<T extends z.ZodType>(json: any, propName: string) {
+  static fromJSON(json: any, propName: string) {
     const Type = this as any;
     const zodSchema = jsonSchemaToZod(json);
     // Extract the inner schema for the property
@@ -74,7 +74,7 @@ export abstract class BaseLayoutSchema<T extends z.ZodType, C> {
     return zodToJsonSchema(this.getSchema());
   }
 
-  static fromJSON<T extends z.ZodType>(json: any, propName: string) {
+  static fromJSON(json: any, propName: string) {
     const Type = this as any;
     const zodSchema = jsonSchemaToZod(json);
     // Extract the inner schema for the property

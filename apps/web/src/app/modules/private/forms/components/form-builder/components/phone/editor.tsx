@@ -8,7 +8,6 @@ import { EditorProps } from '../../schemas';
 import { PhoneConfig } from '@repo/lintelia/schemas';
 
 export function PhoneEditor({
-  id,
   config,
   isSelected,
   onSelect,

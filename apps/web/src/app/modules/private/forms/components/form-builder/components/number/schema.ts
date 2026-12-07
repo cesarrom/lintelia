@@ -22,7 +22,7 @@ export class NumberComponentSchema extends BaseComponentSchema<z.ZodNumber, Numb
     return this;
   }
 
-  setStep(step: number | undefined): this {
+  setStep(_step: number | undefined): this {
     // Step is handled by the input element, not in validation
     return this;
   }
