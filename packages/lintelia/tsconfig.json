@@ -2,12 +2,14 @@
   "extends": "@repo/typescript-config/base.json",
   "compilerOptions": {
     "lib": [
-      "ES2015"
+      "ES2023"
     ],
+    "target": "esnext",
     "outDir": "./dist",
     "types": [
       "jest",
-      "node"
+      "node",
+      "bun"
     ]
   },
   "include": [
